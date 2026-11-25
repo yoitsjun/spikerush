@@ -29,6 +29,7 @@ local MemoryStoreService = game:GetService("MemoryStoreService")
 local MessagingService = game:GetService("MessagingService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Funnel = require(script.Parent.Funnel)
 local Config = require(Shared.Config)
 local Lobbies = require(Shared.Lobbies)
 local Tutorial = require(Shared.Tutorial)
@@ -768,6 +769,7 @@ function LobbyService.practice(plr, drillId, tutorial, charId)
 end
 
 function LobbyService.tutorial(plr)
+	Funnel.step(plr, "tutorial")
 	LobbyService.practice(plr, nil, true)
 end
 
@@ -1468,6 +1470,11 @@ function LobbyService.launch(l)
 	local ok, why = Lobbies.canStart(l)
 	if not ok then
 		return false, why
+	end
+	if not l.tutorial and not l.practice then
+		for _, plr in ipairs(members(l)) do
+			Funnel.step(plr, "match")
+		end
 	end
 	if l.event then
 		l.hidden = true -- started: out of the list

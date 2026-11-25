@@ -19,6 +19,7 @@ local Util = require(Shared.Util)
 local HitLogic = require(Shared.HitLogic)
 local BallPhysics = require(Shared.BallPhysics)
 local Characters = require(Shared.Characters)
+local Funnel = require(script.Parent.Funnel)
 local Tutorial = require(Shared.Tutorial)
 
 local PracticeService = {}
@@ -379,6 +380,7 @@ function PracticeService.run(lobby)
 		end
 		if lobby.tutorial then
 			reg.ProfileService.tutorialStep(plr, { drill.id })
+			Funnel.step(plr, "drill" .. i)
 		end
 		if i == #drills then
 			status.finished = true

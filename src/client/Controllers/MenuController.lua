@@ -1149,6 +1149,13 @@ local function placeHome()
 	hm.profile.Position = UDim2.fromOffset(M, top)
 	hm.column.Position = UDim2.fromOffset(M, top + PILLS_H + 16)
 	hm.extras.Position = UDim2.new(1, -M + 12, 0, (Extra.navBottom or NAV_BOTTOM) + 22)
+	-- the row with Decorate and the Winter Pass sat under the event's card on a short screen, so phones
+	-- couldn't open the Pass (2026-11-25): there it stands right of the left column
+	if Extra.corner then
+		local rowTop = canvas.Size.Y.Offset - M - 60 - 74
+		local under = rowTop < top + PILLS_H + 16 + 546 + 6
+		Extra.corner.Position = under and UDim2.new(0, M + 470 + 14, 1, -M - 14) or UDim2.new(0, M - 14, 1, -M - 60)
+	end
 end
 
 -- A sub-screen's back button and title reach into the top bar on short screens: there they slide
@@ -1861,9 +1868,12 @@ end
 -- they can change them at any time in the settings... force new players in to the tutorial"):
 -- every control on this device (a keyboard's with your own keys), and Start the tutorial. It
 -- opens before every tutorial; a new player (no tutorial finished, no match played, not a
--- developer) gets it by itself and can't close it, and the match modes send them to it.
+-- developer) gets it by itself, short, and the match modes offer it until it's closed once.
 function Extra.mustTutorial(prof)
 	prof = prof or profile()
+	if RunService:IsStudio() and workspace:GetAttribute("ForceNew") == true then
+		return Extra.howToClosed ~= true -- (tests: see it as a new player does)
+	end
 	return prof.tutorial ~= nil and prof.tutorial.done ~= true and not prof.dev and ((prof.record and prof.record.matches) or 0) == 0
 end
 
@@ -1896,6 +1906,7 @@ function Extra.buildHowTo()
 			skipL.Text = "Skip tutorial"
 			Extra.howToLocked = false
 			m.hide()
+			State.setSetting("beginner", true) -- (the jump circle and an easier spike; Settings turns it off)
 			Net.get("Profile"):FireServer("skipTutorial")
 		else
 			Extra.skipTutArmed = os.clock()
@@ -1914,14 +1925,14 @@ function Extra.buildHowTo()
 			mods.UIController.openControls()
 		end
 	end)
-	-- a new player can't close it (the shade or Close just open it again)
+	-- closing it lets a new player straight into the game (2026-11-25: Close opened it again, which read
+	-- as a broken button; Home's card and Help still offer the tutorial)
 	m.root:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not m.root.Visible and Extra.howToLocked then
-			task.defer(function()
-				if Extra.howToLocked and shown then
-					m.root.Visible = true
-				end
-			end)
+			Extra.howToLocked = false
+			Extra.howToClosed = true -- (and the tour's short version points at their first match)
+			State.setSetting("beginner", true)
+			MenuController.refresh()
 		end
 	end)
 	ui.howTo = { modal = m, sub = sub, rows = rows, note = note, edit = edit, skip = skip }
@@ -1963,8 +1974,16 @@ function Extra.refreshHowTo()
 		HT.note.Text = "Change any key in Settings > Controls, any time."
 		HT.edit.Visible = true
 	end
+	-- a new player's is short: the first four, and the two buttons (nine rows of controls was a wall)
+	local short = Extra.howToLocked == true
+	HT.modal.panel.Size = UDim2.fromOffset(960, short and 400 or 660)
+	HT.note.Visible = not short
+	HT.edit.Visible = HT.edit.Visible and not short
 	for i, r in ipairs(HT.rows) do
 		local e = list[i]
+		if short and i > 4 then
+			e = nil
+		end
 		r.frame.Visible = e ~= nil
 		if e then
 			r.name.Text = e[1]
@@ -1974,15 +1993,18 @@ function Extra.refreshHowTo()
 	end
 	local tut = profile().tutorial
 	HT.skip.Visible = tut ~= nil and tut.done ~= true -- (only while it's still to do)
-	HT.sub.Text = Extra.mustTutorial() and "Welcome to Volleyball Rush! Here are the controls; the tutorial teaches them one at a time (a couple of minutes, with a reward)." or "The controls; the tutorial teaches them one at a time."
+	HT.sub.Text = Extra.mustTutorial() and "Welcome to Volleyball Rush! The tutorial teaches you to spike, block, serve and dig: 50 VP, 1,000 Gold and 5 free recruits." or "The controls; the tutorial teaches them one at a time."
 end
 
--- forced: a new player's (no closing it).
+-- forced: a new player's (short; closing it lets them play).
 function Extra.openHowTo(forced)
 	if not ui.howTo then
 		return
 	end
 	Extra.howToLocked = forced == true
+	if forced then
+		Net.get("Profile"):FireServer("funnel", "howto")
+	end
 	Extra.refreshHowTo()
 	ui.howTo.modal.root.Visible = true
 end
@@ -7065,7 +7087,7 @@ local function pickMatchCard(c)
 	if mine and (mine.tutorial or mine.practice) then
 		mine = nil
 	end
-	if c.key ~= "Practice" and Extra.mustTutorial() then
+	if c.key ~= "Practice" and Extra.mustTutorial() and not Extra.howToClosed then
 		toast("Play the tutorial first: it's quick, and it pays.")
 		Extra.openHowTo(true)
 		return
@@ -9902,16 +9924,44 @@ end
 local TOUR_DONE = 4
 
 function Extra.setTour(n)
+	if RunService:IsStudio() and workspace:GetAttribute("ForceTour") ~= nil then
+		Extra.tourForced = n -- (a test leaves the saved step alone)
+		return
+	end
 	State.setSetting("tour", n)
+end
+
+function Extra.tourStep()
+	if RunService:IsStudio() and workspace:GetAttribute("ForceTour") ~= nil then
+		return Extra.tourForced or 0
+	end
+	return math.floor(State.settings.tour or 0)
 end
 
 -- The tour runs for a player who finished the tutorial and hasn't played a match yet (or, for
 -- tests, with Studio's ForceTour workspace attribute).
+-- Skipped the tutorial, or closed How to play (the owner, 2026-11-25: "most people skip the tutorial
+-- and dont know what to do next"): a short tour. Straight to a first match (FirstMatchGuide says what to
+-- press in it), then a recruit. The long one's first step was recruits they don't have.
+function Extra.tourShort(prof)
+	local tut = prof.tutorial
+	if not tut then
+		return false
+	elseif RunService:IsStudio() and workspace:GetAttribute("ForceTour") == "short" then
+		return true
+	end
+	return not prof.dev and (tut.skipped == true or (tut.done ~= true and Extra.howToClosed == true))
+end
+
 function Extra.tourOn(prof)
 	prof = prof or profile()
-	local n = math.floor(State.settings.tour or 0)
+	local n = Extra.tourStep()
 	if n >= TOUR_DONE then
 		return false
+	elseif workspace:GetAttribute("ForceTour") == "short" and RunService:IsStudio() then
+		return true
+	elseif Extra.tourShort(prof) then
+		return ((prof.record and prof.record.matches) or 0) < 3
 	elseif workspace:GetAttribute("ForceTour") == true and RunService:IsStudio() then
 		return true
 	elseif not prof.tutorial or prof.tutorial.done ~= true then
@@ -9957,7 +10007,12 @@ function Extra.buildTour()
 	-- your first match ends the tour
 	State.signals.Match:Connect(function()
 		if State.isPlaying and State.match.inMatch and type(State.match.practice) ~= "table" and State.profile and Extra.tourOn() then
-			Extra.setTour(TOUR_DONE)
+			-- (the short tour goes on to a recruit)
+			if not Extra.tourShort(State.profile) then
+				Extra.setTour(TOUR_DONE)
+			elseif Extra.tourStep() < 2 then
+				Extra.setTour(2)
+			end
 		end
 	end)
 end
@@ -9968,7 +10023,7 @@ function Extra.tourNow()
 	if not shown or seqActive or Extra.howToLocked or not State.profile or not Extra.tourOn() then
 		return nil
 	end
-	local n = math.max(1, math.floor(State.settings.tour or 0))
+	local n = math.max(1, Extra.tourStep())
 	local mine = lobbies.mine
 	if mine and (mine.tutorial or mine.practice) then
 		mine = nil
@@ -9977,6 +10032,48 @@ function Extra.tourNow()
 		local pg = ui.pages[screen]
 		local nav = pg and pg:FindFirstChild("Nav")
 		return nav and nav:FindFirstChild("Home")
+	end
+	if Extra.tourShort(profile()) then
+		if ui.match.modal.root.Visible then
+			return nil -- (it sat over the lobby window's Start with bots)
+		end
+		if n == 1 then
+			local s = { n = 1, of = 2, title = "Play your first match" }
+			if mine then
+				s.body = "You're in! The match starts in a moment."
+			else
+				s.body = "2v2 against easy bots. The screen tells you what to press as you play."
+				s.nextText = "Play now"
+				s.next = function()
+					Net.get("Lobby"):FireServer("quick", 2)
+				end
+				if screen == "home" then
+					s.targets = { ui.home.match }
+				end
+			end
+			return s
+		end
+		local prof = profile()
+		if (prof.freeSpins or 0) == 0 and (prof.vp or 0) < Spins.cost(1) then
+			return nil
+		end
+		local s = { n = 2, of = 2, title = "Get a better player" }
+		if screen == "home" then
+			s.body = "You can afford a recruit. Press Recruit Player to pull a new character."
+			s.targets = { ui.home.recruitBtn }
+		elseif screen == "recruit" then
+			s.body = "Press Recruit x1. Who you pull joins your team in Players."
+			s.targets = { ui.recruit.x1 }
+			s.at = "left"
+			s.nextText = "Done"
+			s.next = function()
+				Extra.setTour(TOUR_DONE)
+				MenuController.go("home")
+			end
+		else
+			return nil
+		end
+		return s
 	end
 	if n == 1 then
 		local s = { n = 1, title = "Recruit players" }
@@ -10056,10 +10153,11 @@ function Extra.updateTour()
 	if not s then
 		return
 	end
-	t.step.Text = string.format("GETTING STARTED  %d / 3", s.n)
+	t.step.Text = string.format("GETTING STARTED  %d / %d", s.n, s.of or 3)
 	t.title.Text = s.title
 	t.body.Text = s.body
 	t.nextB.Visible = s.next ~= nil
+	t.nextL.Text = s.nextText or "Next"
 	local at = s.at or "right"
 	if at == "center" then
 		t.card.AnchorPoint = Vector2.new(0.5, 1)

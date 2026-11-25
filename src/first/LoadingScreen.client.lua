@@ -3,8 +3,8 @@
 -- with a black ball at its top, and the VOLLEYBALL RUSH logo top left. While the game loads, a quiet line on
 -- the right says so (and a tip sits bottom left). Once the controllers run (Main.client sets
 -- "SpikeRushLoaded") and your avatar has loaded, its silhouette rises into the pillar and holds
--- the bow-draw, the pointing hand just under the ball: the frame freezes on "Click to continue".
--- A click, tap or key plays the swing: the ball blasts away under an impact flash and the screen
+-- the bow-draw, the pointing hand just under the ball: the frame freezes for a moment (HOLD; a click,
+-- tap or key cuts it short), then it swings: the ball blasts away under an impact flash and the screen
 -- fades into the game.
 -- The silhouette is your avatar posed by AnimationController (cloned by SceneController); without
 -- one the ball and the pillar play alone. Everything is GUI objects and parts: nothing to upload.
@@ -18,8 +18,10 @@ local ContentProvider = game:GetService("ContentProvider")
 local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
-local MAX_WAIT = 25 -- never hold a player on the loading part longer than this
-local MIN_LOAD = 1.5 -- the loading line shows at least this long
+local MAX_WAIT = 15 -- never hold a player on the loading part longer than this
+local MIN_LOAD = 0.6 -- the loading line shows at least this long
+local HOLD = 0.9 -- the frozen frame holds this long, then plays by itself (2026-11-25: it waited for a click, and playtime fell)
+local AVATAR_WAIT = 1.2 -- no longer than this for the avatar's silhouette
 
 local ORANGE = Color3.fromRGB(255, 132, 34)
 local INK = Color3.fromRGB(16, 18, 34)
@@ -100,6 +102,14 @@ local gui = make("ScreenGui", {
 
 pcall(function()
 	ReplicatedFirst:RemoveDefaultLoadingScreen()
+end)
+
+-- the chat sat over the logo: away until the game is up
+local StarterGui = game:GetService("StarterGui")
+local chatWas = true
+pcall(function()
+	chatWas = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Chat)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
 end)
 
 local bg = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, gui)
@@ -467,13 +477,17 @@ local function avatarRig(C)
 	if not C then
 		return nil
 	end
-	local deadline = os.clock() + 6
+	local deadline = os.clock() + AVATAR_WAIT
 	while os.clock() < deadline do
 		local char = player.Character
 		if char and char:FindFirstChild("HumanoidRootPart") and player:HasAppearanceLoaded() then
 			break
 		end
 		task.wait(0.1)
+	end
+	-- (a half-loaded avatar's limbs don't follow the pose: the ball and the pillar play alone)
+	if not player:HasAppearanceLoaded() then
+		return nil
 	end
 	local ok, rig = pcall(C.scene.cloneAvatar, true)
 	return ok and rig or nil
@@ -532,8 +546,23 @@ local function stageRig(AC, rig, pose)
 		model.Parent = nil
 		return nil
 	end
-	handWorld = hand.Position + Vector3.new(0, hand.Size.Y * 0.3, 0)
-	feetY = math.min(table.unpack(feet))
+	-- (wings and the like would fill the screen in black)
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d:FindFirstAncestorWhichIsA("Accoutrement") and math.max(d.Size.X, d.Size.Y, d.Size.Z) > 4.5 then
+			d.Transparency = 1
+		end
+	end
+	local handAt = hand.Position + Vector3.new(0, hand.Size.Y * 0.3, 0)
+	local floorY = math.min(table.unpack(feet))
+	-- the raised hand has to be well over the feet: when a limb wasn't posed it isn't, and the camera
+	-- came so close that the avatar filled the screen as a black hill (a player's screenshot, 2026-11-25)
+	local head = model:FindFirstChild("Head")
+	local tall = handAt.Y - floorY
+	if tall < 3.5 or tall > 16 or not head or handAt.Y < head.Position.Y then
+		model.Parent = nil
+		return nil
+	end
+	handWorld, feetY = handAt, floorY
 	layout()
 	-- out of sight until it rises
 	AC.poseModel(rig, pose, CFrame.new(0, standY - 60, 0))
@@ -708,7 +737,7 @@ beam.BackgroundTransparency = 0
 
 -- frozen: "Click to continue" until a click, tap or key
 promptOut:Cancel()
-prompt.Text = (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) and "Tap to continue" or "Click to continue"
+prompt.Text = "Let's play!"
 local catcher = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 25 }, gui)
 -- (back from the AFK Lounge's refresh, a teleport: straight in, nobody's there to click)
 local go = false
@@ -725,8 +754,8 @@ local keys = UserInputService.InputBegan:Connect(function(input)
 	end
 end)
 local waitStart = os.clock()
-while not go do
-	-- only the prompt breathes; the frame holds
+while not go and os.clock() - waitStart < HOLD do
+	-- only the prompt breathes; the frame holds a moment (a click, tap or key goes at once)
 	prompt.TextTransparency = 0.3 + 0.25 * (0.5 + 0.5 * math.cos((os.clock() - waitStart) * 3))
 	RunService.RenderStepped:Wait()
 end
@@ -738,6 +767,15 @@ local ok3, err3 = pcall(strike, C, AC, rig, pose, standY)
 if not ok3 then
 	warn("[SpikeRush] loading screen: " .. tostring(err3))
 end
+
+if chatWas then
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true)
+	end)
+end
+pcall(function()
+	require(game:GetService("ReplicatedStorage").Shared.Net).get("Profile"):FireServer("funnel", "intro")
+end)
 
 -- fade out into the game
 local info = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

@@ -2099,6 +2099,29 @@ do
 	for _, d in ipairs(Tutorial.Drills) do
 		done[d.id] = true
 	end
+	-- skipped it: the first matches' line of what to press (FirstMatch)
+	local FM = require("FirstMatch")
+	local pick = FM.pick
+	check(pick({ serving = true, held = true }) == "serve" and pick({ serving = true }) == "toss" and pick({ phase = "Serving" }) == "goal",
+		"first match tips: your serve, your toss, and what the game is while they serve")
+	check(pick({ phase = "Rally", live = true, grounded = true, incoming = true, last = "theirs", nearNet = true, hitType = "Spike" }) == "receive"
+		and pick({ phase = "Rally", live = true, grounded = true, last = "mine", hitType = "Set" }) == "jump"
+		and pick({ phase = "Rally", live = true, grounded = false, inZone = true, last = "mine", hitType = "Set" }) == "spike"
+		and pick({ phase = "Rally", live = true, grounded = true, canSet = true, last = "mine", hitType = "Bump" }) == "set"
+		and pick({ phase = "Rally", live = true, grounded = true, nearNet = true, last = "theirs", hitType = "Set" }) == "block",
+		"first match tips: receive, set, jump, spike and block each come when they're the thing to do")
+	check(pick({ phase = "Rally", live = true, grounded = true, last = "mine", lastMe = true, blocked = true, hitType = "Set" }) == "team"
+		and pick({ phase = "Rally", live = true, grounded = false, inZone = true, last = "mine", blocked = true }) == nil
+		and pick({ phase = "Point", live = true, incoming = true, grounded = true }) == nil and pick({ phase = "Rally", incoming = true, grounded = true }) == nil,
+		"first match tips: nothing to press when you can't touch it or the rally's over")
+	local every = true
+	for _, l in pairs(FM.Lines) do
+		local filled = Tutorial.fill(l.key, function()
+			return "X"
+		end)
+		every = every and type(l.pad) == "string" and type(l.touch) == "string" and not string.find(filled, "[{}]")
+	end
+	check(every, "first match tips: every line has its keyboard, controller and touch words")
 	local vp, gold, spins = Tutorial.reward()
 	check(Tutorial.complete(done) and Tutorial.isStep("dig") and not Tutorial.isStep("point") and vp == 50 and gold == 1000 and spins == 5,
 		"finishing the four drills completes the tutorial; the reward is 50 VP, 1,000 Gold and 5 free recruits")

@@ -44,6 +44,7 @@ local order = {
 	"ActionController",
 	"SetterAim",
 	"BeginnerGuide",
+	"FirstMatchGuide",
 	"UIController",
 	"ScoreboardController",
 	"SceneController",

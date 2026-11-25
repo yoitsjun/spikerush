@@ -83,6 +83,7 @@ local Lounge = require(Shared.Lounge)
 local Story = require(Shared.Story)
 local Missions = require(Shared.Missions)
 local Winter = require(Shared.Winter)
+local Funnel = require(script.Parent.Funnel)
 local FreshStart = require(Shared.FreshStart)
 local Net = require(Shared.Net)
 
@@ -406,6 +407,7 @@ local function sanitizeProfile(data)
 	end
 	if type(data.tutorial) == "table" then
 		out.tutorial.done = data.tutorial.done == true
+		out.tutorial.skipped = data.tutorial.skipped == true or nil -- (the first matches' tips: FirstMatch)
 		if type(data.tutorial.steps) == "table" then
 			for id, v in pairs(data.tutorial.steps) do
 				if v == true and Tutorial.isStep(id) then
@@ -639,6 +641,10 @@ local function load(plr)
 		profile.gold = math.max(profile.gold, Config.Developers.TestFunds)
 	end
 	profile.dev = isDeveloper(plr)
+	-- a player with no match yet: where they get to is counted (Funnel)
+	if ok and not profile.dev and ((profile.record and profile.record.matches) or 0) == 0 then
+		Funnel.newPlayer(plr)
+	end
 	-- the Fresh Start (Config.FreshStart): once, a profile from before it starts the character and
 	-- cosmetic grind over and gets its Veteran card (a skin's character comes back with it).
 	-- Developers are left alone; only a profile that loaded is touched, and only while it's on
@@ -1150,7 +1156,7 @@ function ProfileService.snapshot(plr)
 		playTime = profile.playTime or 0,
 		playToday = profile.playToday and { day = profile.playToday.day, secs = profile.playToday.secs, claimed = table.clone(profile.playToday.claimed or {}) } or nil,
 		record = table.clone(profile.record),
-		tutorial = { steps = table.clone(profile.tutorial.steps), done = profile.tutorial.done },
+		tutorial = { steps = table.clone(profile.tutorial.steps), done = profile.tutorial.done, skipped = profile.tutorial.skipped },
 		levels = levels,
 		owned = owned,
 		equip = table.clone(profile.equip),
@@ -2157,6 +2163,7 @@ function ProfileService.recordResult(plr, won, st, beatDev)
 	profile.bestStreak = math.max(profile.bestStreak or 0, profile.winStreak)
 	local r = profile.record
 	r.matches = r.matches + 1
+	Funnel.step(plr, "matchDone")
 	r.wins = r.wins + (won and 1 or 0)
 	if won and beatDev then
 		r.devWins = (r.devWins or 0) + 1
@@ -3061,6 +3068,12 @@ local function onRequest(plr, kind, a, b, c)
 		push(plr)
 		return
 	end
+	if kind == "funnel" then
+		if Funnel.FromClient[a] then
+			Funnel.step(plr, a)
+		end
+		return
+	end
 	if kind == "tz" then
 		-- the client's UTC offset (seconds), for the playtime day (Config.PlayRewards); the real range
 		-- of time zones is UTC-12 to UTC+14
@@ -3459,7 +3472,9 @@ local function onRequest(plr, kind, a, b, c)
 		-- still be played from How to play
 		if not profile.tutorial.done then
 			profile.tutorial.done = true
+			profile.tutorial.skipped = true
 			dirty[plr] = true
+			Funnel.note(plr, "TutorialSkipped")
 			push(plr, "Tutorial skipped. Play it any time from How to play.")
 		end
 	elseif kind == "pityPick" then

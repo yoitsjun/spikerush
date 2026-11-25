@@ -1802,6 +1802,7 @@ local function buildCoach()
 		if armedAt and os.clock() - armedAt < 4 then
 			armedAt = nil
 			skip.Text = "Skip tutorial"
+			State.setSetting("beginner", true) -- (the jump circle and an easier spike; Settings turns it off)
 			Net.get("Profile"):FireServer("skipTutorial")
 			Net.get("Forfeit"):FireServer()
 		else
