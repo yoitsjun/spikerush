@@ -5617,14 +5617,14 @@ do
 						if not Config.Abilities[ab] or not has(s.Mates, id) then table.insert(bad2, s.Key .. " " .. id) end
 					end
 					if not (s.MateWeak and s.MateWeak < 0) then table.insert(bad2, s.Key .. " weak") end
-				elseif woke and Story.isMatch(s) then
+				elseif woke and Story.isMatch(s) and has(s.Mates, "daichi") then
 					table.insert(bad2, s.Key .. " lost its abilities")
 				end
 				if s.MateTier then
 					local t = Characters.tierIndex(s.MateTier)
-					if not t or t < Characters.tierIndex("C-") or t > Characters.tierIndex("C+") or t < lastTier then table.insert(bad2, s.Key .. " tier") end
+					if not t or t < Characters.tierIndex("C-") or t > Characters.tierIndex(c.Key == "c3" and "B" or "C+") or t < lastTier then table.insert(bad2, s.Key .. " tier") end
 					lastTier = t or lastTier
-				elseif lastTier > 0 and Story.isMatch(s) then
+				elseif lastTier > 0 and Story.isMatch(s) and has(s.Mates, "daichi") then
 					table.insert(bad2, s.Key .. " no tier")
 				end
 				if s.MateBreaks then
@@ -5671,6 +5671,40 @@ do
 			and Story.foeLevel(Story.stage("2-1")) < Story.foeLevel(Story.stage("2-12")) and m[1] > 0.2 and m[2] >= m[1],
 			"story: the other team starts as fresh recruits and grows through each chapter (never maxed), and mistimes a share of its blocks that shrinks",
 			#bad3 > 0 and table.concat(bad3, "; ") or string.format("1-1's middle Jump %d of %d; blocks timed right %.0f%% in 1-1, %.0f%% in 1-10", fresh.Jump, full.Jump, Story.foeBlock(s1) * 100, Story.foeBlock(s10) * 100))
+	end
+
+	-- chapter 3 (2026-11-25): YeJun never plays, Seho climbs and is never maxed, Low Tide clears on
+	-- points, and at the homecoming Kanta and Noeul are across the net, awake and stronger than their D
+	do
+		local c3 = Story.chapter("c3")
+		local okC, lastL3, lockN = c3 ~= nil and #c3.Stages == 13 and not c3.Stages[13].Foes, 0, 0
+		for _, s in ipairs(c3 and c3.Stages or {}) do
+			for _, id in ipairs(s.Foes or {}) do
+				if id == "yejun" then okC = false end
+				if id == "yeonho" then
+					local l = s.FoeHold and s.FoeHold.yeonho and s.FoeHold.yeonho.Level or 1
+					if l <= lastL3 or l >= 1 then okC = false end
+					lastL3 = l
+				end
+			end
+			for id, t in pairs(s.FoeTiers or {}) do
+				local there = false
+				for _, f in ipairs(s.Foes) do there = there or f == id end
+				if not there or not Characters.isTier(t) then okC = false end
+			end
+			for id, ab in pairs(s.FoeAbilities or {}) do
+				if not s.FoeTiers[id] or not Config.Abilities[ab] then okC = false end
+			end
+			if s.Lock then lockN = lockN + 1 end
+		end
+		local home = Story.stage("3-9")
+		local cards = home and Story.foes(home) or {}
+		local up = 0
+		for _, f in ipairs(cards) do
+			if f.id == "daichi" or f.id == "hana" then up = up + (f.tier == "B-" and 1 or 0) end
+		end
+		check(okC and lockN == 2 and up == 2 and home.FoeWeak < 0 and Story.starsFor(false, 3, 10, Story.stage("3-8")) == 1,
+			"story: chapter 3's thirteen stages: no YeJun, Seho climbs, Low Tide clears on points, the homecoming's Kanta and Noeul across the net")
 	end
 
 	-- a stage the story loses (the final's first and third sets): its stars are the points you took,

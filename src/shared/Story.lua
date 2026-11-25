@@ -319,7 +319,7 @@ function Story.foes(stage)
 	for _, id in ipairs((stage and stage.Foes) or {}) do
 		local c = Roster.get(id)
 		if c then
-			table.insert(out, { id = c.Id, name = Story.castName(c.Id), role = c.Role, tier = c.Tier }) -- (the story's name for them)
+			table.insert(out, { id = c.Id, name = Story.castName(c.Id), role = c.Role, tier = (stage.FoeTiers and stage.FoeTiers[c.Id]) or c.Tier }) -- (the story's name for them)
 		end
 	end
 	return out

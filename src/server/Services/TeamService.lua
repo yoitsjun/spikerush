@@ -1079,6 +1079,12 @@ local function addBot(team, index, role, captain, pickId, picker)
 	local foe = st and c and c == picked and table.find(st.Foes or {}, c.Id) ~= nil and not table.find(st.Mates or {}, c.Id)
 	if hold and hold.Level then
 		tier, build = Story.heldBuild(c, hold.Level)
+	elseif foe and st.FoeTiers and Characters.isTier(st.FoeTiers[c.Id]) then
+		-- the story's own across the net (chapter 3's homecoming): a tier of their own, and their ability
+		tier = st.FoeTiers[c.Id]
+		build = Characters.sanitize(tier, Characters.template(tier, c.Role, c.Height))
+		storyAbility = st.FoeAbilities and st.FoeAbilities[c.Id] or nil
+		storyWeak = st.FoeWeak
 	elseif foe then
 		tier, build = Story.heldBuild(c, Story.foeLevel(st))
 	end

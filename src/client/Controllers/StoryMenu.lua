@@ -923,7 +923,7 @@ end
 
 -- (Studio only: setting workspace attribute TestStory to a chapter's key, e.g. "w1", plays every
 -- scene of it in order, each stage's opening and, after a match, its ending, with no matches: to
--- read a chapter through. Skip moves on to the next scene.)
+-- read a chapter through. Skip moves on to the next scene. TestStoryFrom, a stage key, starts there.)
 if game:GetService("RunService"):IsStudio() then
 	workspace:GetAttributeChangedSignal("TestStory"):Connect(function()
 		local ch = Story.chapter(workspace:GetAttribute("TestStory"))
@@ -931,7 +931,11 @@ if game:GetService("RunService"):IsStudio() then
 			return
 		end
 		local list = {}
+		local from = workspace:GetAttribute("TestStoryFrom") -- (a stage key: start there)
 		for _, st in ipairs(ch.Stages) do
+			if st.Key == from then
+				list = {}
+			end
 			local sc = StoryScript[st.Key] or {}
 			if sc.intro and #sc.intro > 0 then
 				table.insert(list, { scene = sc.intro, title = { label = "Story " .. Story.label(st.Key), name = st.Name } })
