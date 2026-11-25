@@ -382,6 +382,21 @@ function Lobbies.courtFor(l, last)
 	return C.Rotation[1]
 end
 
+-- The bot tier of a new player's next Quick Match (Match.NewPlayerTiers), by the matches they've
+-- played; nil once they're past them. A party: the matches of each, new only when all of them are, at
+-- the newest one's tier.
+function Lobbies.newPlayerTier(played)
+	local tiers = Config.Match.NewPlayerTiers
+	local least = nil
+	for _, n in ipairs(played) do
+		if n >= #tiers then
+			return nil
+		end
+		least = math.min(least or n, n)
+	end
+	return least and tiers[least + 1] or nil
+end
+
 -- A Quick Match's bot level: the strongest of its players' character tiers, kept between
 -- Match.QuickBotFloor and QuickBotCeiling.
 function Lobbies.quickBotTier(tiers)

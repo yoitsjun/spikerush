@@ -2395,7 +2395,10 @@ Config.Match = {
 	SetEndTime = 3.5,
 	MatchEndTime = 11, -- the showcase (your team, their stats); Continue closes it sooner
 	DefaultBotTier = "A",
-	FirstMatchTier = "D", -- a player's first Quick Match is against bots of their own tier (this when unknown)
+	-- a new player's first Quick Matches, by how many they've played: straight in against bots of these
+	-- tiers, nobody else in (the owner, 2026-11-25: "match them for their first few games, d tiers and c
+	-- tiers so they dont go straight into a s+ and leave"; before, only the first, at their own tier)
+	NewPlayerTiers = { "D", "D", "C", "C", "C" },
 	-- Quick Match bots play at the strongest player's character tier, between these (the owner:
 	-- "right now queues only have A+ tiers i want it up to S+")
 	QuickBotFloor = "A",

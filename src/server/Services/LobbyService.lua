@@ -38,7 +38,6 @@ local Halloween = require(Shared.Halloween)
 local Story = require(Shared.Story)
 local Winter = require(Shared.Winter)
 local Ranked = require(Shared.Ranked)
-local Roster = require(Shared.Roster)
 local Util = require(Shared.Util)
 local Net = require(Shared.Net)
 
@@ -1347,20 +1346,36 @@ function LobbyService.quick(plr, mode, localOnly, ranked)
 			return nil
 		end
 	end
-	if not ranked and #party == 1 then
-		-- a player's first match ever (the owner, 2026-10-21: "make your first match against bots on
-		-- your level so people dont leave and get matched up with s+"): straight in, on their own,
-		-- against bots of their own character's tier
-		local prof = reg.ProfileService.get(plr)
-		local played = prof and prof.record and tonumber(prof.record.matches) or 1
-		if played == 0 then
-			local c = Roster.get(prof.char or "")
-			local first = LobbyService.create(plr, { mode = mode, privacy = "Public", fill = true, botTier = c and c.Tier or Config.Match.FirstMatchTier }, false)
-			if first then
-				first.hidden = true -- (nobody else joins it)
-				notify(plr, "Your first match: against bots at your level.")
-				LobbyService.launch(first)
-				return first
+	if not ranked then
+		-- a new player's first few matches (Config.Match.NewPlayerTiers; the owner, 2026-10-21: "make
+		-- your first match against bots on your level so people dont leave and get matched up with
+		-- s+", then 2026-11-25): straight in, on their own (or with a party that's all new), against
+		-- D and C bots
+		local counts, most = {}, 0
+		for _, p in ipairs(party) do
+			local prof = reg.ProfileService.get(p)
+			local n = prof and not prof.dev and prof.record and tonumber(prof.record.matches) or math.huge
+			table.insert(counts, n)
+			most = math.max(most, n)
+		end
+		local tier = Lobbies.newPlayerTier(counts)
+		if tier then
+			local easy = LobbyService.create(plr, { mode = mode, privacy = "Public", fill = true, botTier = tier }, false)
+			if easy then
+				easy.hidden = true -- (nobody else joins it)
+				local side = Lobbies.teamOf(easy, plr.UserId)
+				for i = 2, #party do
+					LobbyService.leave(party[i])
+					if Lobbies.seat(easy, party[i].UserId, side) then
+						memberOf[party[i].UserId] = easy.id
+					end
+				end
+				markDirty()
+				for _, p in ipairs(party) do
+					notify(p, most == 0 and "Your first match: easy bots to warm up on." or "Still new: this one's against " .. tier .. "-tier bots.")
+				end
+				LobbyService.launch(easy)
+				return easy
 			end
 		end
 	end

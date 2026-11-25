@@ -1926,6 +1926,10 @@ do
 	-- Quick Match bots play at the strongest player's tier, from A up to S+
 	check(Lobbies.quickBotTier({ "D", "B" }) == Config.Match.QuickBotFloor and Lobbies.quickBotTier({ "D", "S" }) == "S" and Lobbies.quickBotTier({ "S+" }) == "S+" and Lobbies.quickBotTier({}) == Config.Match.QuickBotFloor,
 		"Quick Match bots play at the strongest player's level, A up to S+")
+	-- a new player's first five: D, D, then C; a party only when everyone in it is new
+	local npt = Lobbies.newPlayerTier
+	check(npt({ 0 }) == "D" and npt({ 1 }) == "D" and npt({ 2 }) == "C" and npt({ 4 }) == "C" and npt({ 5 }) == nil and npt({ 3, 0 }) == "D" and npt({ 0, 40 }) == nil and npt({ math.huge }) == nil and npt({}) == nil,
+		"new players' first Quick Matches are against D then C bots, never a party with someone experienced")
 	-- a tutorial lobby is hidden: only its player sees it, nobody can join
 	local tl = Lobbies.new(20, 1, "a", Lobbies.settings({ mode = 1, botTier = "D-" }))
 	tl.hidden = true
