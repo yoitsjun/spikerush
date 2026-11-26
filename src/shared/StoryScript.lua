@@ -2258,7 +2258,7 @@ StoryScript["6-5"] = {
 		{ on = { "riku", "dante" } },
 		{ "dante", "You're good. Good doesn't last here.", pose = "Idle" },
 		{ "dante", "Everyone in this league was the best player in their school. Most of them are gone in three years.", pose = "Cross" },
-		{ "dante", "And this isn't the top. Italy. Poland. Brazil. The real leagues. Next year I'm gone too, the other way.", pose = "Point" },
+		{ "dante", "And this isn't the top. Italy. Poland. Japan, right across the water. Next year I'm gone too, the other way.", pose = "Point" },
 		{ "riku", "(There's more above this?)", pose = "Slump", think = true },
 		{ on = { "riku", "taesan" } },
 		{ "taesan", "I blocked Beom twice. Did you see? Twice. Nine months.", pose = "Cheer", emote = "spark", grin = true },
