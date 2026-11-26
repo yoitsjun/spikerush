@@ -3743,6 +3743,9 @@ Config.Story = {
 		-- shu yano and ray"
 		-- Shu (the owner, 2026-11-25: "make him a femboy, who is a tsundere towards the main character.
 		-- he gains feelings after he gets beat. he will come back later, with alexis as his mentor"):
+		-- Ice cold and known for his beauty; everyone, his own team included, thinks Shu is a girl, and
+		-- nobody knows yet ("shu is ice cold, and known for his beauty. nobody knows hes a femboy yet",
+		-- "everyone thinks shu is a girl too"): only after he loses does the tsundere come out.
 		-- his look is a Roblox account's avatar (the owner: "here is shu's avatar"); the rest only if it
 		-- can't load
 		natsuki = { Name = "Shu", UserId = 4240179361, Skin = Color3.fromRGB(245, 205, 170), Hair = 62234425, Kit = "Baekho", Scale = 0.94 },
@@ -3785,11 +3788,11 @@ Config.Story = {
 		-- above about 80% of maxed ("should we nerf them, maybe 70-80% max stats or less"): a fresh
 		-- recruit is about 69%, Seho goes 72 / 77 / 80% (0.1 / 0.25 / 0.35), Dasol 69 / 72 / 75%, Hwan 69%, Sae 74%.
 		-- Hwan whips out a charmer smile every so often (a line's grin; the owner: "shiny teeth face by
-		-- roblox": that bundle's head, Grin) and sunglasses ("give hwan the glasses")
+		-- roblox": its classic face image, Grin) and sunglasses ("give hwan the glasses")
 		-- (and their art: Hwan dark-tanned, silver hair, black sunglasses pushed up on his head, shirtless
 		-- in board shorts (Shirt/Shorts: his story portrait only; a match dresses him in his team's);
 		-- Dasol red hair tied high with bangs)
-		daon = { Name = "Hwan", Skin = Color3.fromRGB(130, 82, 56), Hair = 73656945022983, Kit = "Haeoreum", Shirt = Color3.fromRGB(130, 82, 56), Shorts = Color3.fromRGB(24, 24, 28), Grin = 15554865353, Accessories = { HatAccessory = "18167935068" } },
+		daon = { Name = "Hwan", Skin = Color3.fromRGB(130, 82, 56), Hair = 73656945022983, Kit = "Haeoreum", Shirt = Color3.fromRGB(130, 82, 56), Shorts = Color3.fromRGB(24, 24, 28), Grin = 20722053, Accessories = { HatAccessory = "18167935068" } },
 		haesol = { Name = "Dasol", Skin = Color3.fromRGB(246, 218, 200), Hair = 14124088440, Kit = "Haeoreum", Scale = 1.05 },
 		itsuki = { Name = "Naoki", Kit = "Cheonghae", Scale = 1.06 },
 		zara = { Name = "Amara", Skin = Color3.fromRGB(160, 110, 80), Hair = 878922157, Kit = "NightBoat" },

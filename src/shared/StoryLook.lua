@@ -26,7 +26,7 @@ end
 
 -- A cast member's look. `shirt` and `shorts` (colours) replace the kit's: a match dresses its
 -- bots in their side's colours. Yields the first time a UserId is asked for.
-function StoryLook.describe(id, shirt, shorts, grin)
+function StoryLook.describe(id, shirt, shorts)
 	local c = ST.Cast[id] or {}
 	if c.UserId then
 		local d = fromUser(c.UserId)
@@ -58,9 +58,6 @@ function StoryLook.describe(id, shirt, shorts, grin)
 			d[field] = value
 		end)
 	end
-	if grin and c.Grin then
-		d.Head = c.Grin -- (the face a line can whip out: StoryDialogue)
-	end
 	if c.Scale then
 		pcall(function()
 			d.HeightScale = math.clamp(c.Scale, 0.9, 1.05)
@@ -91,9 +88,9 @@ end
 
 -- A rig of a cast member (R15), or nil when it wouldn't build. `shirt` and `shorts` as
 -- StoryLook.describe's. Yields.
-function StoryLook.build(id, shirt, shorts, grin)
+function StoryLook.build(id, shirt, shorts)
 	local ok, model = pcall(function()
-		return Players:CreateHumanoidModelFromDescription(StoryLook.describe(id, shirt, shorts, grin), Enum.HumanoidRigType.R15)
+		return Players:CreateHumanoidModelFromDescription(StoryLook.describe(id, shirt, shorts), Enum.HumanoidRigType.R15)
 	end)
 	if ok and model then
 		return seatAccessories(model)
