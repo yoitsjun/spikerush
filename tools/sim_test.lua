@@ -1320,6 +1320,9 @@ do
 				or (c.Role == "MB" and c.Ability == "Ironclad") or (c.Role == "SE" and c.Ability == "Tyrant"))
 		elseif c.Tier == "S" then
 			okAbility = okAbility and want[c.Role][c.Ability or ""] == true and Config.Abilities[c.Ability].Role == c.Role
+		elseif c.Story then
+			-- (the story's awakened cards: an ability of their role at a B or an A)
+			okAbility = okAbility and Config.Abilities[c.Ability or ""] ~= nil and Config.Abilities[c.Ability].Role == c.Role
 		else
 			okAbility = okAbility and c.Ability == nil
 		end
@@ -4272,7 +4275,7 @@ do
 	end
 	local missing = {}
 	for _, a in ipairs(Config.AbilityOrder) do
-		if not abilities[a] then
+		if not abilities[a] and not Config.Abilities[a].Story then -- (a story card's own has none)
 			table.insert(missing, a)
 		end
 	end
@@ -6438,6 +6441,74 @@ do
 		and poseWay == "Pass" and starWay == "Advent" and trailWay == "Advent" and roomWay == "Pass" and not inShopList
 		and Winter.skinWay("CandyClaw") == "Winter Pass tier " .. W.Pass.Tiers and Winter.skinWay("StarTopper") == "Advent door 25",
 		"the Winter Pass's and the advent calendar's things (Candy Claw, Star Topper, the poses, the door cosmetics) come from there and nowhere else", table.concat(leaks, "; "))
+end
+
+print("== the story's awakened cards (Kanta, Noeul, Rui) ==")
+do
+	local BTq = require("Breakthrough")
+	local StoryQ = require("Story")
+	-- The Quiet (Rui): Adrenaline's trigger at an A's strength, its spikes through the block, harder
+	-- with his breakthroughs
+	local rui = Roster.get("rui")
+	local st = Characters.derive(Characters.fromRoster(rui, "max"))
+	local low, high = { value = 20, max = 100 }, { value = 80, max = 100 }
+	local qs, on = HitLogic.effectiveStats(st, "TheQuiet", low)
+	local _, off = HitLogic.effectiveStats(st, "TheQuiet", high)
+	local as = HitLogic.effectiveStats(st, "Adrenaline", low)
+	local root = apexRoot(qs, 3.5 * K)
+	local b = ballAt(root, Z.SpikeCenterDz, Z.SpikeCenterDy)
+	local ok0, q0 = spike(root, b, { ability = "TheQuiet", stats = st, stamina = low })
+	local ok5, q5 = spike(root, b, { ability = "TheQuiet", stats = st, stamina = low, breakLevel = 5 })
+	local rootC = apexRoot(st, 3.5 * K)
+	local okC, calm = spike(rootC, ballAt(rootC, Z.SpikeCenterDz, Z.SpikeCenterDy), { ability = "TheQuiet", stats = st, stamina = high })
+	check(rui and rui.Tier == "A" and rui.Story and on and not off and qs.Attack > st.Attack and qs.Attack < as.Attack
+		and ok0 and ok5 and okC and q0.meta.quiet and q0.meta.underBlock and not calm.meta.quiet and not calm.meta.underBlock and q5.meta.kmh > q0.meta.kmh + 3,
+		"The Quiet: under 40% stamina Rui's spikes slip the block, a smaller boost than Adrenaline's, harder with breakthroughs",
+		string.format("Attack %d (Adrenaline %d); %.1f km/h at +0, %.1f at +5", qs.Attack, as.Attack, q0 and q0.meta.kmh or -1, q5 and q5.meta.kmh or -1))
+	-- Kanta's and Noeul's borrowed S abilities: 45% at +0, 65% at +5 (the owner: "60-70%")
+	local kanta, noeul = Roster.get("kanta"), Roster.get("noeul")
+	local full = Config.Abilities.RallyCry.Boost
+	local k0 = BTq.ab("RallyCry", "Boost", Characters.abilityLevel(kanta, 0))
+	local k5 = BTq.ab("RallyCry", "Boost", Characters.abilityLevel(kanta, 5))
+	local f5 = BTq.ab("Featherfall", "MaxBoost", Characters.abilityLevel(noeul, 5))
+	local plain = Characters.abilityLevel(Roster.get("joon"), 3)
+	check(kanta.Tier == "B" and noeul.Tier == "B" and math.abs(k0 / full - 0.45) < 1e-6 and math.abs(k5 / full - 0.65) < 1e-6
+		and math.abs(f5 / Config.Abilities.Featherfall.MaxBoost - 0.65) < 1e-6 and plain == 3,
+		"the awakened Kanta and Noeul play their borrowed S abilities at 45% (+0) to 65% (+5); everyone else at their breakthroughs",
+		string.format("Rally Cry %.0f%% -> %.0f%%, Featherfall %.0f%% at +5", k0 / full * 100, k5 / full * 100, f5 / Config.Abilities.Featherfall.MaxBoost * 100))
+	-- never on a banner or a pity, never a random bot
+	local pooled = false
+	for _, kind in ipairs({ "Normal", "Top", "Lucky" }) do
+		for _, id in ipairs(Spins.pityPool and Spins.pityPool(kind) or {}) do
+			pooled = pooled or id == "kanta" or id == "noeul" or id == "rui"
+		end
+	end
+	local bot = false
+	for _, tier in ipairs({ "B", "A" }) do
+		for _, role in ipairs({ "WS", "MB", "SE" }) do
+			for _, c in ipairs(Characters.botPool(Roster, tier, role)) do
+				bot = bot or c.Story == true
+			end
+		end
+	end
+	local item = Spins.item("Char", "rui")
+	check(not pooled and not bot and item and item.Limited ~= nil, "the awakened cards are on no banner, pity or bot pool (only the story gives them)")
+	-- 2-12's first clear gives Kanta and Noeul; anyone already past it is owed them
+	local prog = StoryQ.clean(nil)
+	local stage = StoryQ.stage("2-12")
+	local granted = {}
+	if stage and stage.First and stage.First.Chars then
+		for _, id in ipairs(stage.First.Chars) do
+			granted[id] = true
+		end
+	end
+	prog.stars["2-12"] = 1
+	local owed = StoryQ.owedChars(prog, {})
+	local none = StoryQ.owedChars(prog, { kanta = true, noeul = true })
+	local fresh = StoryQ.owedChars(StoryQ.clean(nil), {})
+	local text = StoryQ.grantText({ VP = 250, Chars = { "kanta" } })
+	check(granted.kanta and granted.noeul and #owed == 2 and #none == 0 and #fresh == 0 and text:find("Awakened Kanta joins you", 1, true) ~= nil,
+		"2-12's first clear gives the awakened Kanta and Noeul; a player already past it gets them on joining", text)
 end
 
 print("== determinism ==")

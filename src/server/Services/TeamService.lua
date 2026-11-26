@@ -155,7 +155,7 @@ end
 local function playerEntity(plr, team)
 	local c, tier, build, brk = reg.ProfileService.characterBuild(plr)
 	local e = newEntity("P_" .. tostring(plr.UserId), plr.DisplayName, false, plr, team, tier, c.Ability, build)
-	e.breakLevel = brk or 0 -- breakthroughs: its ability grows (Breakthrough.ab)
+	e.breakLevel = Characters.abilityLevel(c, brk) -- breakthroughs: its ability grows (Breakthrough.ab; an awakened story card's plays below the real thing)
 	e.charId, e.charName, e.prefRole = c.Id, c.Name, c.Role
 	usedChars[team][c.Id] = true
 	TeamService.dealHex(e)
@@ -386,7 +386,7 @@ function TeamService.applyToModel(e)
 			inst:SetAttribute("IronCracks", has(e, "Ironclad") and (e.ironCracks or 0) or nil)
 			inst:SetAttribute("Grounded", e.grounded or nil)
 			inst:SetAttribute("SunshineUntil", has(e, "Sunshine") and (e.sunUntil or -1) or nil)
-			inst:SetAttribute("Break", (e.breakLevel or 0) > 0 and e.breakLevel or nil) -- (its own ability's)
+			inst:SetAttribute("Break", (e.breakLevel or 0) ~= 0 and e.breakLevel or nil) -- (its own ability's; below 0 for an awakened story card)
 			-- each active's own window and cooldown (nil for one it doesn't play: none left from an
 			-- earlier match's card); the old single pair follows its first active
 			for _, name in ipairs(ACTIVES) do
@@ -466,7 +466,10 @@ function TeamService.refreshBoosts(team)
 			end
 		end
 		if model then
-			model:SetAttribute("Adrenaline", on or nil)
+			-- (The Quiet, Rui's, comes on as Adrenaline does: its own flag, its own look)
+			local quiet = on and TeamService.has(e, "TheQuiet") and not TeamService.has(e, "Adrenaline")
+			model:SetAttribute("Adrenaline", (on and not quiet) or nil)
+			model:SetAttribute("Quiet", quiet or nil)
 			model:SetAttribute("SunLevel", TeamService.has(e, "RisingSun") and HitLogic.sunLevel(extra.enemyPoints) or nil)
 		end
 	end
@@ -1174,7 +1177,7 @@ local function addBot(team, index, role, captain, pickId, picker)
 		usedChars[team][c.Id] = true
 		e = newEntity(id, c.Name, true, nil, team, tier, storyAbility or c.Ability, build)
 		e.charId, e.charName = c.Id, c.Name
-		e.breakLevel = storyAbility and (storyWeak or 0) or brk or 0 -- (the captain's own build of it, breakthroughs too; a story teammate's ability its weaker level)
+		e.breakLevel = storyAbility and (storyWeak or 0) or Characters.abilityLevel(c, brk) -- (the captain's own build of it, breakthroughs too; a story teammate's ability its weaker level)
 		e.skinOwner = (fromPick and captain) or (c == picked and picker) or nil -- (and the captain's or host's skin on it)
 		e.noActive = hold and hold.NoActive or nil
 		e.blockOk = foe and Story.foeBlock(st) or nil
@@ -1490,7 +1493,7 @@ function TeamService.swapCharacter(plr)
 	if not Characters.isTier(tier) then
 		return
 	end
-	e.breakLevel = brk or 0
+	e.breakLevel = Characters.abilityLevel(c, brk)
 	e.tier = tier
 	e.ability = Characters.isAbility(c.Ability) and c.Ability or nil
 	e.build = Characters.sanitize(tier, build)

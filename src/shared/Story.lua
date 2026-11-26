@@ -184,8 +184,34 @@ local function addGrant(into, g)
 	for k, v in pairs(g or {}) do
 		if type(v) == "number" then
 			into[k] = (into[k] or 0) + v
+		elseif k == "Chars" and type(v) == "table" then
+			-- (characters: the story's awakened cards, Kanta and Noeul at 2-12)
+			into.Chars = into.Chars or {}
+			for _, id in ipairs(v) do
+				table.insert(into.Chars, id)
+			end
 		end
 	end
+end
+
+-- The characters a story stage gives (First.Chars) that `progress` has earned and `owned` (a
+-- profile's owned.Char) is missing: for a player who cleared the stage before it gave them (the
+-- owner, 2026-11-26: Kanta and Noeul at 2-12, given late). A list of ids, maybe empty.
+function Story.owedChars(progress, owned)
+	local out = {}
+	for _, ch in ipairs(ST.Chapters) do
+		for _, st in ipairs(ch.Stages) do
+			local list = st.First and st.First.Chars
+			if type(list) == "table" and Story.stars(progress, st.Key) >= 1 then
+				for _, id in ipairs(list) do
+					if not (type(owned) == "table" and owned[id]) then
+						table.insert(out, id)
+					end
+				end
+			end
+		end
+	end
+	return out
 end
 
 -- Write a result into `progress` (`stars` 0..3: the best is kept). Returns what it earned:
@@ -229,6 +255,12 @@ function Story.grantText(g)
 		local v = g and g[k]
 		if type(v) == "number" and v > 0 then
 			table.insert(parts, "+" .. comma(v) .. " " .. (k == "Lucky" and (v == 1 and "Lucky Spin" or "Lucky Spins") or k))
+		end
+	end
+	for _, id in ipairs((g and g.Chars) or {}) do
+		local c = Roster.get(id)
+		if c then
+			table.insert(parts, c.Name .. " joins you")
 		end
 	end
 	return table.concat(parts, ", ")

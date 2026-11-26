@@ -22,7 +22,8 @@ local items, index, starters = {}, {}, {}
 items.Char = {}
 for _, c in ipairs(Roster) do
 	-- (Limited: an event's own character, Joker: only its event's banner gives it; the pools below skip it)
-	table.insert(items.Char, { Key = c.Id, Name = c.Name, Rarity = Spins.tierRarity(c.Tier), Char = c, Limited = c.Limited })
+	-- (Story: the story's awakened cards, only a story stage gives them: off every pool the same way)
+	table.insert(items.Char, { Key = c.Id, Name = c.Name, Rarity = Spins.tierRarity(c.Tier), Char = c, Limited = c.Limited or (c.Story and "Story") or nil })
 end
 starters.Char = {}
 for _, id in ipairs(Roster.Starters) do

@@ -1208,7 +1208,7 @@ local FEATURED = {}
 for _, c in ipairs(Roster) do
 	-- (not an event's character: Jaja can't come from the Characters banner the card's Recruit
 	-- opens, so it read "0% per recruit"; the event's own card and window feature him)
-	if c.Tier == "S+" and not c.Limited then
+	if c.Tier == "S+" and not c.Limited and not c.Story then
 		table.insert(FEATURED, c)
 	end
 end

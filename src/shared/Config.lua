@@ -469,6 +469,7 @@ Config.Breakthrough = {
 		RallyCry = { Boost = { Grow = 0.5, Label = "Rally Cry boost", Show = "pct" }, Duration = { Grow = 0.2, Label = "Rally Cry lasts", Show = "s" } },
 		Counter = { ReleaseBoost = { Grow = 0.2, Label = "Counter Edge release", Show = "pct" } },
 		Plunge = { PowerBoost = { Grow = 0.5, Label = "Plunge power", Show = "pct" } },
+		TheQuiet = { PowerBoost = { Grow = 3, Label = "Quiet spike power", Show = "pct" }, AttackBonus = { Grow = 0.4, Label = "Quiet Attack", Show = "num" } },
 		-- (the owner, 2026-10-22: "seora breakthrough should obviously increase jump not attack"): her
 		-- highest hitting point climbs (MaxLift, metres), her Attack at the top stays
 		Skyward = { MaxLift = { Grow = 0.6, Label = "Highest lift", Show = "m" } },
@@ -1756,6 +1757,24 @@ Config.Abilities = {
 		AttackBonus = 18, -- stat points while active
 		JumpBonus = 16,
 	},
+	-- Rui's, the story's awakened card (the owner, 2026-11-26: Adrenaline under him, "the one where it
+	-- slips through", "buff power at higher breakthroughs"): when the team's stamina runs low he goes
+	-- into the quiet: Adrenaline's boost at an A's strength, his spikes PowerBoost harder (x4 at +5)
+	-- and through any block but a perfect one (meta.underBlock: Iron Wall, Bulwark still stop it).
+	-- The arena greys and goes quiet for QuietFor seconds as it comes on (VFXController).
+	TheQuiet = {
+		Name = "The Quiet",
+		Tier = "A",
+		Role = "WS",
+		Blurb = "When your team's stamina drops low, you go into the quiet: you jump higher and hit harder, and your spikes slip through the block (a perfect block, Iron Wall's or Bulwark's, still stops them). Breakthroughs make them hit harder.",
+		Color = Color3.fromRGB(226, 232, 244),
+		StaminaBelow = 0.4, -- fraction of the team's bar, as Adrenaline
+		AttackBonus = 12, -- stat points while it's on (Adrenaline's 18 / 16 at an S)
+		JumpBonus = 10,
+		PowerBoost = 0.04, -- its spikes this much harder (Breakthrough: 0.16 at +5)
+		QuietFor = 1.6, -- seconds the arena greys and muffles as it comes on
+		Story = true, -- (only the story's card plays it: no Halloween Match card of it)
+	},
 	-- Dongha (the owner: an S+ middle blocker "with the iron wall ability but as a passive. he has 3
 	-- lives, and each time his block gets broken he loses 1. after he loses all 3 lives, he awakens
 	-- and he becomes more of an offensive based hitter. jumping before the ball is set, he hovers
@@ -2388,7 +2407,7 @@ Config.Retired = {
 	TicketTier = "S",
 }
 
-Config.AbilityOrder = { "Thunder", "Azure", "Feral", "Enflamed", "ZeroPoint", "Corona", "Squall", "Ironclad", "Tyrant", "Adrenaline", "IronWall", "Sunshine", "ChainReaction", "Vector", "Featherfall", "FallingStar", "Turnabout", "RisingSun", "RallyCry", "Counter", "Plunge", "Skyward" }
+Config.AbilityOrder = { "Thunder", "Azure", "Feral", "Enflamed", "ZeroPoint", "Corona", "Squall", "Ironclad", "Tyrant", "Adrenaline", "TheQuiet", "IronWall", "Sunshine", "ChainReaction", "Vector", "Featherfall", "FallingStar", "Turnabout", "RisingSun", "RallyCry", "Counter", "Plunge", "Skyward" }
 
 Config.Roles = {
 	WS = { Name = "Wing spiker", Short = "WS", Blurb = "Attacks from the wing: the highest jump and the hardest spike on the team." },
@@ -3674,7 +3693,7 @@ Config.Story = {
 				-- and Noeul wake up (their abilities, still under the real thing) and YeJun plays it all, Storm Call too
 				{ Key = "2-10", Name = "Set One", Kind = "Match", MateTier = "C+", Lock = true, Gold = true, FoeHold = { yejun = { Level = 0.15, NoActive = true } }, Score = { 2, 4, 6 }, Versus = "Byeorak High", Kit = "Thunder", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "yoonseo", "genji" }, Bots = "B+", Points = 7, Court = "Nationals", First = { VP = 150, Gold = 3000 }, Three = { VP = 90, Gold = 2000 } },
 				{ Key = "2-11", Name = "Set Two", Kind = "Match", MateTier = "C+", Lock = true, FoeHold = { yejun = { Level = 0.3, NoActive = true } }, Versus = "Byeorak High", Kit = "Thunder", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "yoonseo", "genji" }, Bots = "B", Points = 10, Court = "Nationals", First = { VP = 180, Gold = 3500 }, Three = { VP = 100, Gold = 2500 } },
-				{ Key = "2-12", Name = "Still Standing", Kind = "Match", MateTier = "C+", Lock = true, MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Gold = true, Entrance = "yejun", FoeHold = { yejun = { Level = 0.45 } }, Score = { 4, 8, 12 }, Versus = "Byeorak High", Kit = "Thunder", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "yoonseo", "genji" }, Bots = "B+", Points = 15, Court = "Nationals", First = { VP = 250, Gold = 5000, Lucky = 1 }, Three = { VP = 150, Gold = 4000 } },
+				{ Key = "2-12", Name = "Still Standing", Kind = "Match", MateTier = "C+", Lock = true, MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Gold = true, Entrance = "yejun", FoeHold = { yejun = { Level = 0.45 } }, Score = { 4, 8, 12 }, Versus = "Byeorak High", Kit = "Thunder", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "yoonseo", "genji" }, Bots = "B+", Points = 15, Court = "Nationals", First = { VP = 250, Gold = 5000, Lucky = 1, Chars = { "kanta", "noeul" } }, Three = { VP = 150, Gold = 4000 } },
 				{ Key = "2-13", Name = "Runners-Up", Kind = "Story", First = { VP = 120, Gold = 2500 } },
 			},
 		},
@@ -3738,9 +3757,12 @@ Config.Story = {
 				{ Key = "4-1", Name = "The Draw", Kind = "Story", First = { VP = 120, Gold = 2500 } },
 				{ Key = "4-2", Name = "Round One", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Eunha High", Kit = "Eunha", As = "riku", Mates = { "daichi", "hana" }, Foes = { "junseo", "mateus", "haein" }, FoeHold = { junseo = { Level = 0.3 }, mateus = { Level = 0.3 } }, Bots = "A-", Points = 12, Court = "Nationals", First = { VP = 200, Gold = 4000 }, Three = { VP = 120, Gold = 3000 } },
 				{ Key = "4-3", Name = "Five A.M., Again", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Baekho Tech", Kit = "Baekho", As = "riku", Mates = { "daichi", "hana" }, Foes = { "natsuki", "insoo", "theo" }, FoeTiers = { natsuki = "S-", insoo = "B+", theo = "B+" }, Bots = "A-", Points = 12, Court = "Nationals", First = { VP = 220, Gold = 4500 }, Three = { VP = 130, Gold = 3000 } },
-				{ Key = "4-4", Name = "Iron Wall", Kind = "Match", Gold = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Cheolbyeok High", Kit = "Cheolbyeok", As = "riku", Mates = { "daichi", "hana" }, Foes = { "tetsuo", "siwoo", "donghae" }, FoeHold = { tetsuo = { Level = 0.35 } }, Bots = "A", Points = 15, Court = "Nationals", First = { VP = 260, Gold = 5500 }, Three = { VP = 150, Gold = 4000 } },
-				{ Key = "4-5", Name = "Haeyang", Kind = "Match", Lock = true, Entrance = "kaien", Gold = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { kaien = { Level = 0.4 } }, Score = { 5, 10, 13 }, Versus = "Haeyang Marine High", Kit = "Haeyang", As = "riku", Mates = { "daichi", "hana" }, Foes = { "kaien", "eunbi", "rin" }, Bots = "A", Points = 15, Court = "Nationals", First = { VP = 320, Gold = 6500, Lucky = 1 }, Three = { VP = 190, Gold = 4500 } },
-				{ Key = "4-6", Name = "The Smile", Kind = "Story", First = { VP = 160, Gold = 3500 } },
+				{ Key = "4-4", Name = "Room 304", Kind = "Story", First = { VP = 130, Gold = 2500 } },
+				{ Key = "4-5", Name = "Iron Wall", Kind = "Match", Gold = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Cheolbyeok High", Kit = "Cheolbyeok", As = "riku", Mates = { "daichi", "hana" }, Foes = { "tetsuo", "siwoo", "donghae" }, FoeHold = { tetsuo = { Level = 0.35 } }, Bots = "A", Points = 15, Court = "Nationals", First = { VP = 260, Gold = 5500 }, Three = { VP = 150, Gold = 4000 } },
+				{ Key = "4-6", Name = "Haeyang", Kind = "Match", Lock = true, Entrance = "kaien", Gold = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { kaien = { Level = 0.4 } }, Score = { 5, 10, 13 }, Versus = "Haeyang Marine High", Kit = "Haeyang", As = "riku", Mates = { "daichi", "hana" }, Foes = { "kaien", "eunbi", "rin" }, Bots = "A", Points = 15, Court = "Nationals", First = { VP = 320, Gold = 6500, Lucky = 1 }, Three = { VP = 190, Gold = 4500 } },
+				{ Key = "4-7", Name = "The Card", Kind = "Story", First = { VP = 150, Gold = 3000 } },
+				{ Key = "4-8", Name = "The Smile", Kind = "Story", First = { VP = 160, Gold = 3500 } },
+				{ Key = "4-9", Name = "After Nationals", Kind = "Story", First = { VP = 180, Gold = 4000 } },
 			},
 		},
 		-- the Winter event's side story (the owner, 2026-11-16: "a christmas theme mini-story? maybe
@@ -3898,6 +3920,11 @@ Config.Story = {
 		kyungmin = { Name = "Sangwoo", Kit = "Dock", Scale = 1.08 },
 		kotaro = { Name = "Daigo", Skin = Color3.fromRGB(204, 142, 105), Hair = 343584973, Kit = "Dock" },
 		akari = { Name = "Saki", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Thunder" },
+		-- (Director Han, the Seoul Skyhawks' scout from 3-14's card; the owner: "give director han a
+		-- suit", then "a proper suit not a vest. just a black one with a white collared shirt": the
+		-- catalog's "Black suit +" (Byte's suits: black jacket, white collar, thin tie) and Roblox's
+		-- Black Slacks)
+		han = { Name = "Director Han", Skin = Color3.fromRGB(226, 180, 148), Hair = 343584973, Shirt = Color3.fromRGB(20, 20, 24), Shorts = Color3.fromRGB(20, 20, 24), Accessories = { Shirt = 7185409467, Pants = 129459077 } },
 		teacher = { Name = "Mr. Bae", Skin = Color3.fromRGB(224, 172, 140), Hair = 402302859, Kit = "Teacher" },
 		-- the Winter side story's (Snowed In): Jaja as his own avatar; the other teams by their roster
 		-- names, in their stage's kit

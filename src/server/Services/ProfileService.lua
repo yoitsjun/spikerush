@@ -660,6 +660,14 @@ local function load(plr)
 	end
 	syncRankedEffects(profile)
 	keepOwned(profile)
+	-- a story stage's characters for anyone who cleared it before it gave them (Story.owedChars:
+	-- Kanta and Noeul at 2-12)
+	if ok and profile.story then
+		local owed = Story.owedChars(profile.story, profile.owned and profile.owned.Char)
+		if #owed > 0 then
+			Economy.apply(profile, Economy.cleanGrant({ Chars = owed }), os.time())
+		end
+	end
 	-- a player who left while the DataStore answered must not be cached (nothing would clear it)
 	if plr.Parent then
 		profiles[plr] = profile
@@ -1091,7 +1099,8 @@ function ProfileService.applyActive(plr)
 		Characters.writeAttributes(inst, tier, build)
 		inst:SetAttribute("Ability", ability)
 		inst:SetAttribute("Skin", ProfileService.skinFor(plr, c.Id))
-		inst:SetAttribute("Break", brk > 0 and brk or nil)
+		local lvl = Characters.abilityLevel(c, brk) -- (an awakened story card's plays below the real thing)
+		inst:SetAttribute("Break", lvl ~= 0 and lvl or nil)
 		inst:SetAttribute("CharId", c.Id)
 		inst:SetAttribute("CharName", c.Name)
 		inst:SetAttribute("CharRole", c.Role)

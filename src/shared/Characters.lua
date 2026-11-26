@@ -67,6 +67,30 @@ function Characters.isAbility(ability)
 	return type(ability) == "string" and Config.Abilities[ability] ~= nil
 end
 
+-- The level roster character `c`'s ability plays at with `brk` breakthroughs (0..5): its
+-- breakthroughs, or for a card with AbilityPower (the story's awakened Kanta and Noeul, with their
+-- borrowed S abilities: { at +0, at +5 }, a share of the real thing; the owner, 2026-11-26) the
+-- level below 0 where its headline setting (the fastest-growing one) plays at that share
+-- (Breakthrough.ab: x (1 + Grow x level / Max)). Other settings follow at their own Grow.
+function Characters.abilityLevel(c, brk)
+	brk = math.max(0, math.floor(tonumber(brk) or 0))
+	local power = c and c.AbilityPower
+	local BT = Config.Breakthrough
+	local specs = c and BT.Ability[c.Ability or ""]
+	if type(power) ~= "table" or not specs then
+		return brk
+	end
+	local grow = 0
+	for _, spec in pairs(specs) do
+		grow = math.max(grow, tonumber(spec.Grow) or 0)
+	end
+	if grow <= 0 then
+		return brk
+	end
+	local share = (power[1] or 1) + ((power[2] or 1) - (power[1] or 1)) * math.min(brk, BT.Max) / BT.Max
+	return (share - 1) * BT.Max / grow
+end
+
 -- Stacked abilities (the owner, 2026-10-15: the Halloween Match's ability cards "stack" with the
 -- character's own): a character plays an ordered list, its own ability (the primary, "Ability")
 -- first, then each card's in hand order, known names only, none twice. The list rides on the
@@ -363,7 +387,7 @@ function Characters.botPool(roster, tier, role, skip)
 	local spread = (ti >= #Config.Tiers and Config.Bots.TopTierSpread[want]) or 0
 	local best, bestD = {}, 3
 	for _, c in ipairs(roster) do
-		if c.Role == want and not c.Limited and not (skip and skip(c)) then
+		if c.Role == want and not c.Limited and not c.Story and not (skip and skip(c)) then
 			local d = math.abs((Characters.tierIndex(c.Tier) or 1) - ti)
 			if d <= spread then
 				d = 0

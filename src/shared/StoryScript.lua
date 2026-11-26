@@ -1384,8 +1384,24 @@ StoryScript["3-14"] = {
 StoryScript["4-1"] = {
 	intro = {
 		{ bg = "black" },
-		{ note = "Nationals. The capital arena, nine days after the invitational. Forty-eight schools." },
+		{ note = "Nationals. Nine days after the invitational." },
+		{ bg = "dusk" },
+		{ note = "The train to the capital. Kanta has read the tournament booklet four times." },
+		{ on = { "riku", "daichi", "hana" } },
+		{ "daichi", "Page twelve has a photo of the arena from a HELICOPTER.", pose = "Cheer", emote = "spark" },
+		{ "hana", "Page twelve has the bracket. Read that part.", pose = "Cross", emote = "..." },
+		{ on = { "riku" } },
+		{ note = "Behind Rui's phone case, a card. He has taken it out eleven times since the bus home." },
+		{ "riku", "(Director Han. Seoul Skyhawks. 'The one who doesn't play safe.')", pose = "Think", think = true },
+		{ "riku", "(He saw the final. He saw the one who left his setter on the floor.)", pose = "Slump", emote = "gloom", think = true },
+		{ on = { "riku", "teacher" } },
+		{ "teacher", "Scouts come to nationals. Universities, pro teams. They sit up in the {press box} with notebooks.", pose = "Idle" },
+		{ "teacher", "Don't look up there. Play like they aren't.", pose = "Point" },
+		{ "riku", "...What if they came for the wrong person?", pose = "Slump" },
+		{ "teacher", "Then they'll write that down too. That's their job. Not yours.", pose = "Cross", emote = "..." },
+		{ on = {} },
 		{ bg = "arena" },
+		{ note = "The capital arena. Forty-eight schools." },
 		{ on = { "riku", "daichi", "hana" } },
 		{ "daichi", "It's the BIG one. The really big one. The one with cameras on wires!", pose = "Cheer", emote = "spark" },
 		{ "hana", "Eunha first. Then Baekho, probably. Then whoever gets past Gaku.", pose = "Think" },
@@ -1402,6 +1418,8 @@ StoryScript["4-1"] = {
 		{ "riku", "...Why are you dressed as a dinosaur?", pose = "Idle", emote = "?" },
 		{ "kaien", "Why aren't you?", pose = "Shrug", emote = ":3" },
 		{ "kaien", "I'm Kaien. Haeyang Marine. We're at the top of your bracket. See you in the semis! Probably! Unless you lose. Don't lose!", pose = "Cheer", emote = "note" },
+		{ "kaien", "Oh! And if you ever want to transfer, Haeyang has a pool. And a seal. The seal isn't ours. It just comes.", pose = "Point", emote = ":3" },
+		{ "riku", "...We're good.", pose = "Shy", emote = "sweat" },
 		{ on = { "riku", "daichi" } },
 		{ "daichi", "Rui. That's him. The youth champion. The one in the suit.", pose = "Shy", emote = "sweat" },
 		{ "riku", "(He's laughing. Two hundred people watching him stretch, and he's laughing.)", pose = "Think", think = true },
@@ -1427,6 +1445,13 @@ StoryScript["4-2"] = {
 		{ "hana", "Rui. The last set. It went quiet for a second. I saw you hit the safe one.", pose = "Idle" },
 		{ "riku", "...It went in.", pose = "Cross" },
 		{ "hana", "It did.", pose = "Idle", emote = "..." },
+		{ on = {} },
+		{ note = "Up in the press box, a man in a grey suit closes his notebook before the handshakes are done, and leaves." },
+		{ on = { "riku" } },
+		{ "riku", "(He left.)", pose = "Slump", emote = "gloom", think = true },
+		{ on = { "riku", "daichi" } },
+		{ "daichi", "Who are you looking at? Is it someone famous? Is it the helicopter guy?", pose = "Point", emote = "?" },
+		{ "riku", "Nobody.", pose = "Idle" },
 	},
 }
 
@@ -1462,7 +1487,47 @@ StoryScript["4-3"] = {
 	},
 }
 
+-- (4-4, the owner: "pick up on the recruitment thing from chapter 3": the card comes out, and
+-- Noeul takes back the blame for the final)
 StoryScript["4-4"] = {
+	intro = {
+		{ bg = "black" },
+		{ note = "The team hotel. Room 304. Eleven at night. The quarterfinal is tomorrow." },
+		{ bg = "dusk" },
+		{ on = { "riku", "daichi", "hana" } },
+		{ "daichi", "I can't sleep. Gaku blocked forty-one balls at regionals. FORTY-ONE. I've blocked eleven in my LIFE.", pose = "Slump", emote = "sweat" },
+		{ "hana", "Twelve. You blocked Shu's line today.", pose = "Idle" },
+		{ "daichi", "...Twelve.", pose = "Cheer", emote = "spark" },
+		{ note = "Rui's phone buzzes on the bed. Kanta gets to it first." },
+		{ "daichi", "It's Seho! 'Heard you're through. Don't hit it safe against Gaku. He eats safe ones for breakfast.'", pose = "Point", emote = "!" },
+		{ "daichi", "Wait. Who else knows you've been playing safe?", pose = "Think", emote = "?" },
+		{ "hana", "Everyone who's watched him, Kanta.", pose = "Cross" },
+		{ note = "When Kanta hands the phone back, the card slips out of the case and lands face up." },
+		{ "daichi", "Director Han... SEOUL SKYHAWKS?! Rui! A PRO TEAM?!", pose = "Cheer", emote = "spark" },
+		{ "riku", "Give it back.", pose = "Point", emote = "anger" },
+		{ "daichi", "Why didn't you SAY? This is the biggest thing that's ever happened to anyone I know!", pose = "Fist", emote = "!" },
+		{ "riku", "Because it isn't mine. 'The one who doesn't play safe.' That's the one from the final. The one who landed on her.", pose = "Slump", emote = "gloom" },
+		{ on = { "riku", "hana" } },
+		{ "hana", "I know. I saw it on the bus home. It fell out then too.", pose = "Idle", emote = "..." },
+		{ "riku", "...You didn't say anything.", pose = "Idle", emote = "?" },
+		{ "hana", "I was waiting to see if you'd tell us. You didn't. You started hitting the safe one instead.", pose = "Cross" },
+		{ "hana", "Rui. Are you playing safe for me?", pose = "Idle" },
+		{ "riku", "...", pose = "Slump", emote = "..." },
+		{ "hana", "My wrist is fine. And the cover in the final wasn't you leaving me. I called it late. That one's {mine}.", pose = "Point" },
+		{ "hana", "Calling it is my job. Going in is yours. Don't take mine and stop doing yours.", pose = "Cross", emote = "anger" },
+		{ "riku", "(She's been carrying that for nine days.)", pose = "Think", think = true },
+		{ on = { "riku", "daichi", "hana" } },
+		{ "daichi", "I'm going to say something really cool now.", pose = "Fist", emote = "spark" },
+		{ "hana", "Please don't.", pose = "Slump", emote = "sweat" },
+		{ "daichi", "If it goes quiet tomorrow, we'll be {loud}. You'll hear us. Even in there.", pose = "Fist", emote = "spark" },
+		{ "hana", "...That was actually fine.", pose = "Shy", emote = "blush" },
+		{ "riku", "Go to sleep, Kanta.", pose = "Shy", emote = "note" },
+		{ on = {} },
+		{ note = "Nobody sleeps. Kanta practises being loud into a pillow until two." },
+	},
+}
+
+StoryScript["4-5"] = {
 	bark = { "tetsuo", "Nothing comes through. Nothing has, all year." },
 	intro = {
 		{ bg = "arena" },
@@ -1483,10 +1548,14 @@ StoryScript["4-4"] = {
 		{ "tetsuo", "You found the gap without going looking. Clever. Not the scary thing they said you had.", pose = "Idle" },
 		{ "riku", "I don't have it any more.", pose = "Slump" },
 		{ "tetsuo", "Hm. Haeyang next. The dinosaur has a way of making people find things.", pose = "Cross" },
+		{ on = {} },
+		{ note = "Up in the press box, the man in the grey suit stayed this time. His pen hasn't moved." },
+		{ on = { "riku" } },
+		{ "riku", "(Clever isn't what he wrote on the card.)", pose = "Think", think = true },
 	},
 }
 
-StoryScript["4-5"] = {
+StoryScript["4-6"] = {
 	bark = { "kaien", "This is the best day ever. Is it? I think it's the best day ever." },
 	intro = {
 		{ bg = "black" },
@@ -1528,7 +1597,37 @@ StoryScript["4-5"] = {
 	},
 }
 
-StoryScript["4-6"] = {
+-- (4-7: Director Han finds him after the loss; the card still stands)
+StoryScript["4-7"] = {
+	intro = {
+		{ bg = "arena" },
+		{ note = "The corridor under the stands. Garam's bags are packed. The final is in an hour." },
+		{ on = { "riku" } },
+		{ "riku", "(We lost. And I went in. And I came back.)", pose = "Think", think = true },
+		{ note = "A man in a grey suit is waiting by the vending machine with two cans of barley tea." },
+		{ on = { "riku", "han" } },
+		{ "han", "Rui. {Director Han}, Seoul Skyhawks. You kept the card.", pose = "Idle" },
+		{ "riku", "You left. In round one. Before the handshakes.", pose = "Cross" },
+		{ "han", "You hit the safe one at twenty-three all. I'd seen that one. I came back for the one on the card.", pose = "Shrug" },
+		{ "han", "The line at set point against Haeyang. In the quiet. {That one}.", pose = "Point" },
+		{ "riku", "We lost that set.", pose = "Slump" },
+		{ "han", "I don't scout scoreboards. I scout what people do when it goes quiet.", pose = "Cross" },
+		{ "han", "Kaien's been on my list since he was fourteen. YeJun since last year. You since the final, when you went in and didn't come out in time.", pose = "Think" },
+		{ "riku", "I hurt my setter.", pose = "Slump", emote = "gloom" },
+		{ "han", "And today you went in and came back for her. That's the difference between dangerous and good.", pose = "Idle" },
+		{ "han", "The card still stands. After nationals. Watch the final first.", pose = "Wave" },
+		{ on = {} },
+		{ note = "He leaves one can of barley tea on the bench and walks back up to the press box." },
+		{ on = { "riku", "daichi", "hana" } },
+		{ "daichi", "WAS THAT HIM. WAS THAT THE SKYHAWKS. I HID BEHIND THE VENDING MACHINE.", pose = "Cheer", emote = "spark" },
+		{ "hana", "Everyone in the corridor saw you hide behind the vending machine.", pose = "Cross", emote = "..." },
+		{ "hana", "Come on. Top row. We're watching the final.", pose = "Point" },
+		{ on = { "riku" } },
+		{ "riku", "(He bought two. He knew I'd come this way.)", pose = "Shy", think = true },
+	},
+}
+
+StoryScript["4-8"] = {
 	intro = {
 		{ bg = "black" },
 		{ note = "The final. Byeorak High against Haeyang Marine. Garam watch from the top row." },
@@ -1563,6 +1662,49 @@ StoryScript["4-6"] = {
 		{ "yejun", "Isao. The highest one you've got.", pose = "Point" },
 		{ "genji", "...Finally.", pose = "Fist", emote = "spark" },
 		{ cutscene = "thunderclap" },
+		{ bg = "black" },
+		{ note = "For a long time, nobody in the top row says anything." },
+	},
+}
+
+-- (4-9: after nationals, the call; the Skyhawks' winter camp, and he won't go without them)
+StoryScript["4-9"] = {
+	intro = {
+		{ bg = "black" },
+		{ note = "The final went to five sets. On the bus home, nobody from Garam can remember the score. They all remember the smile." },
+		{ bg = "dusk" },
+		{ note = "Nine at night. Kanta fell asleep against the window an hour ago, and has woken up just for this." },
+		{ on = { "riku", "daichi", "hana" } },
+		{ "hana", "It's after nationals.", pose = "Idle" },
+		{ "riku", "I know.", pose = "Idle" },
+		{ "daichi", "Call him. CALL HIM. I'll be very quiet. I'm being quiet now.", pose = "Fist", emote = "sweat" },
+		{ note = "Three rings." },
+		{ on = { "riku", "han" } },
+		{ "han", "Han.", pose = "Idle" },
+		{ "riku", "It's Rui. From Garam. It's after nationals.", pose = "Shy", emote = "sweat" },
+		{ "han", "So it is. The Skyhawks run a {winter camp} in January. Two weeks. The twenty-four best players in the country under nineteen. Pros coach it.", pose = "Idle" },
+		{ "han", "I'd like you there.", pose = "Point" },
+		{ "riku", "(Two weeks. Away from them. Again.)", pose = "Slump", think = true },
+		{ "riku", "...Can I ask something?", pose = "Idle" },
+		{ "han", "Go on.", pose = "Cross" },
+		{ "riku", "My setter. And our captain. I don't go in there without them any more. I know how that sounds.", pose = "Slump", emote = "sweat" },
+		{ "han", "Your setter's already on my list. She set a semifinal with a taped wrist, and nobody in that arena noticed but me.", pose = "Cross" },
+		{ "han", "The captain. Can he block?", pose = "Think", emote = "?" },
+		{ on = { "riku", "daichi", "hana" } },
+		{ "daichi", "I CAN BLOCK!", pose = "Fist", emote = "anger" },
+		{ "hana", "Twelve. In his life.", pose = "Shrug" },
+		{ on = { "riku", "han" } },
+		{ "han", "...I heard that. Bring the loud one. He can push the ball cart.", pose = "Shrug", emote = ":3" },
+		{ "han", "One more thing. YeJun said yes this afternoon. So did the boy in the dinosaur suit.", pose = "Idle" },
+		{ "han", "The third of January. Don't be late.", pose = "Wave" },
+		{ on = { "riku", "daichi", "hana" } },
+		{ "daichi", "A PRO CAMP. WITH YEJUN. AND THE DINOSAUR. Noeul. NOEUL.", pose = "Cheer", emote = "spark" },
+		{ "hana", "I heard, Kanta. The whole bus heard.", pose = "Cross", emote = "..." },
+		{ note = "Noeul is smiling at the window, where she thinks nobody can see." },
+		{ on = { "riku" } },
+		{ "riku", "(It's quiet on the bus. A different quiet.)", pose = "Idle", think = true },
+		{ "riku", "(I can hear both of them.)", pose = "Shy", emote = "note", think = true },
+		{ on = {} },
 		{ bg = "black" },
 		{ note = "Chapter 4: The Smile. End." },
 	},

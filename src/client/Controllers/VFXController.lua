@@ -1438,7 +1438,7 @@ HW.Breakthrough = require(Shared.Breakthrough)
 HW.sets = {} -- an "Abilities" string -> its set (read every frame)
 HW.abilityRow = {} -- entityId -> its last ability popup, { t, n } (VFXController.ability)
 HW.statusHl = {} -- model -> its one status Highlight (the status auras')
-HW.HL_ORDER = { "Storm", "Blood", "Corona", "Squall", "Molten", "Sunlit", "Dictate", "Rally", "Dictated", "Adrenaline" } -- which one it shows
+HW.HL_ORDER = { "Storm", "Blood", "Corona", "Squall", "Molten", "Sunlit", "Dictate", "Rally", "Dictated", "Adrenaline", "Quiet" } -- which one it shows
 function HW.has(inst, name)
 	if not inst then
 		return false
@@ -2220,6 +2220,30 @@ local walls = {} -- entityId -> { part, untilT, side }
 local statusFx = {} -- model -> kind -> { att, aura } (the highlight: HW.statusHl)
 local sunTrails = {} -- Corona: model -> { trail, a0, a1 }, the path he leaves through the air
 local sunSeen = {} -- model -> the Sunrise level last shown
+HW.quietSeen = {} -- model -> whether The Quiet was on at the last look
+
+-- The Quiet coming on (Rui's, the owner's "the quiet" from the story): for QuietFor seconds the
+-- arena drains of colour and every sound goes muffled, then it comes back.
+function HW.quietMoment()
+	local def = Config.Abilities.TheQuiet
+	local hold = def.QuietFor or 1.6
+	HW.quietGrade = HW.quietGrade or Instance.new("ColorCorrectionEffect")
+	local quietGrade = HW.quietGrade
+	quietGrade.Name = "SpikeRushQuiet"
+	quietGrade.Saturation = -0.85
+	quietGrade.Brightness = -0.02
+	quietGrade.Contrast = 0.08
+	quietGrade.Parent = game:GetService("Lighting")
+	TweenService:Create(quietGrade, TweenInfo.new(hold * 0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, hold * 0.4), { Saturation = 0, Brightness = 0, Contrast = 0 }):Play()
+	local sfx = game:GetService("SoundService"):FindFirstChild("SpikeRushSFX")
+	if sfx then
+		local eq = sfx:FindFirstChild("SpikeRushQuietEq") or Instance.new("EqualizerSoundEffect")
+		eq.Name = "SpikeRushQuietEq"
+		eq.HighGain, eq.MidGain, eq.LowGain = -40, -14, -4
+		eq.Parent = sfx
+		TweenService:Create(eq, TweenInfo.new(hold * 0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, hold * 0.4), { HighGain = 0, MidGain = 0, LowGain = 0 }):Play()
+	end
+end
 
 -- Rising Sun levels up: a pillar of light strikes the player out of the sky (the owner's
 -- reference: a tall orange-to-red column over them). Two camera-facing beams, a wide hot column
@@ -2439,6 +2463,7 @@ local WAVE_FORWARD = 1 -- the imported wave's curl faces +z (checked in Studio)
 -- Auras for boosts the server flags on characters (and the team's Rally Cry): flame colours,
 -- how hard they burn, and a highlight for the loud ones.
 local STATUS = {
+	Quiet = { fire = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 200, 220) }, rate = 10, fill = Color3.fromRGB(235, 240, 250), edge = Color3.fromRGB(255, 255, 255) }, -- (The Quiet: pale and still)
 	Adrenaline = { fire = { Color3.fromRGB(255, 90, 60), Color3.fromRGB(255, 30, 40) }, rate = 28, fill = Color3.fromRGB(255, 60, 50), edge = Color3.fromRGB(255, 90, 70) },
 	Sun = { fire = { Color3.fromRGB(255, 230, 140), Config.Abilities.RisingSun.Color }, rate = 9, size = 2.6 },
 	Rally = { fire = { Color3.fromRGB(255, 255, 220), Config.Abilities.RallyCry.Color }, rate = 14, fill = Config.Abilities.RallyCry.Color, edge = Color3.fromRGB(255, 240, 170) },
@@ -3731,6 +3756,18 @@ local function updateAbilityFx(dt)
 				if model:GetAttribute("Adrenaline") then
 					w.Adrenaline = 1
 				end
+				local quiet = model:GetAttribute("Quiet") == true
+				if quiet then
+					w.Quiet = 1
+					if not HW.quietSeen[model] then
+						local hrp = model:FindFirstChild("HumanoidRootPart")
+						if hrp then
+							VFXController.popup(hrp.Position + Vector3.new(0, 6, 0), "The Quiet", Config.Abilities.TheQuiet.Color, 1.2)
+						end
+						HW.quietMoment()
+					end
+				end
+				HW.quietSeen[model] = quiet
 				local sun = model:GetAttribute("SunLevel") or 0
 				if sun > 0 then
 					w.Sun = sun
@@ -5294,7 +5331,9 @@ local function onHit(snap)
 			end
 		end
 	end
-	if meta.adrenaline then
+	if meta.quiet then
+		VFXController.popup(pos + Vector3.new(0, 3, 0), "Through!", Config.Abilities.TheQuiet.Color, 0.8)
+	elseif meta.adrenaline then
 		VFXController.popup(pos + Vector3.new(0, 3, 0), "Adrenaline!", Config.Abilities.Adrenaline.Color, 0.8)
 	end
 	if ht == "Set" and meta.charged then

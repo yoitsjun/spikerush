@@ -118,6 +118,19 @@ FIXED = [
     # other S+ spikers' Attack and quicker. Limited: never on the Characters banner, in a pity or
     # as a random bot (Spins, TeamService); only the Winter event's banner gives him
     {"Name": "Jaja", "Role": "WS", "Tier": "S+", "Height": 184, "Attack": 200, "Defense": 124, "Speed": 168, "Jump": 186, "Ability": "Joker", "Limited": "Winter"},
+    # Kaien, the Tidebreaker (45f674c; added to Roster.lua by hand then, carried here 2026-11-26)
+    {"Name": "Kaien", "Role": "WS", "Tier": "S+", "Height": 187, "Attack": 206, "Defense": 134, "Speed": 150, "Jump": 184, "Ability": "Tidebreaker"},
+    # The story's awakened three (the owner, 2026-11-26: "when kanta and noeul awakened their
+    # abilities, you should have given it to the players too", "they are weaker though", "having them
+    # at bt 5 puts them somewhere near the s tiers base"; Rui's own ability in chapter 5, "a b tier or
+    # a tier with an ability"; separate cards beside the D starters). Story: never on a banner, in a
+    # pity or as a random bot; a story stage's first clear gives them (Config.Story, First.Chars).
+    # AbilityPower: how strong its ability plays, at +0 and at +5, against the real thing (Kanta's and
+    # Noeul's borrowed S abilities; the owner: "maybe 70%-80% at bt 5? they are b tiers so it is
+    # pretty easy to get. might actually make it 60-70%": 45% at +0, 65% at +5)
+    {"Name": "Kanta", "Role": "MB", "Tier": "B", "Height": 199, "Attack": 138, "Defense": 119, "Speed": 100, "Jump": 140, "Ability": "RallyCry", "Story": True, "AbilityPower": [0.45, 0.65]},
+    {"Name": "Noeul", "Role": "SE", "Tier": "B", "Height": 170, "Attack": 104, "Defense": 139, "Speed": 140, "Jump": 114, "Ability": "Featherfall", "Story": True, "AbilityPower": [0.45, 0.65]},
+    {"Name": "Rui", "Role": "WS", "Tier": "A", "Height": 192, "Attack": 178, "Defense": 118, "Speed": 124, "Jump": 168, "Ability": "TheQuiet", "Story": True},
 ]
 
 # free for everyone: a D-tier character in each role
@@ -274,12 +287,19 @@ DISPLAY = {
     "riku": "Rui",
     "daichi": "Kanta",
     "hana": "Noeul",
+    "rui": "Awakened Rui",
+    "kanta": "Awakened Kanta",
+    "noeul": "Awakened Noeul",
 }
 
 
 def lua_entry(c):
     ability = '"%s"' % c["Ability"] if c.get("Ability") else "nil"
     limited = ', Limited = "%s"' % c["Limited"] if c.get("Limited") else ""
+    if c.get("Story"):
+        limited += ", Story = true"
+    if c.get("AbilityPower"):
+        limited += ", AbilityPower = { %s, %s }" % tuple(c["AbilityPower"])
     return (
         '\t{ Id = "%s", Name = "%s", Role = "%s", Tier = "%s", Height = %d, Attack = %d, Defense = %d, Speed = %d, Jump = %d, Ability = %s%s },'
         % (slug(c["Name"]), DISPLAY.get(slug(c["Name"]), c["Name"]), c["Role"], c["Tier"], c["Height"], c["Attack"], c["Defense"], c["Speed"], c["Jump"], ability, limited)
@@ -311,7 +331,9 @@ def main():
         "-- The named preset characters you roll for with V Points. Each has a role (WS wing",
         "-- spiker, MB middle blocker, SE setter), a tier, a height (cm), four stats and maybe an",
         "-- ability (Config.Abilities). Starters are owned by everyone. Limited: an event's own",
-        "-- character (never on the Characters banner, in a pity or as a random bot).",
+        "-- character (never on the Characters banner, in a pity or as a random bot). Story: the story's",
+        "-- own (the same, and a story stage gives it); AbilityPower: its ability's strength against",
+        "-- the real thing, at +0 and at +5 (Characters.abilityLevel).",
         "",
         "local Roster = {",
     ]
@@ -326,7 +348,7 @@ def main():
         "-- (the owner, 2026-11-15: \"publish the data reset without any of the event progress yet\").",
         "-- In Studio it's always there, to build and test with.",
         "local Config = require(script.Parent.Config)",
-        "local inStudio = game ~= nil and game:GetService(\"RunService\"):IsStudio()",
+        "local inStudio = game ~= nil and (game:GetService(\"RunService\"):IsStudio() or game.GameId == Config.Developers.TestGame) -- (and the testers' game)",
         "for i = #Roster, 1, -1 do",
         "\tlocal ev = Roster[i].Limited and Config[Roster[i].Limited]",
         "\tif Roster[i].Limited and not inStudio and not (type(ev) == \"table\" and ev.Enabled == true) then",

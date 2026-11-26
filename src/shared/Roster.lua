@@ -2,7 +2,9 @@
 -- The named preset characters you roll for with V Points. Each has a role (WS wing
 -- spiker, MB middle blocker, SE setter), a tier, a height (cm), four stats and maybe an
 -- ability (Config.Abilities). Starters are owned by everyone. Limited: an event's own
--- character (never on the Characters banner, in a pity or as a random bot).
+-- character (never on the Characters banner, in a pity or as a random bot). Story: the story's
+-- own (the same, and a story stage gives it); AbilityPower: its ability's strength against
+-- the real thing, at +0 and at +5 (Characters.abilityLevel).
 
 local Roster = {
 	{ Id = "dante", Name = "Valen", Role = "WS", Tier = "S+", Height = 186, Attack = 222, Defense = 120, Speed = 152, Jump = 184, Ability = "Feral" },
@@ -41,6 +43,7 @@ local Roster = {
 	{ Id = "rin", Name = "Tsumugi", Role = "SE", Tier = "A+", Height = 179, Attack = 125, Defense = 157, Speed = 167, Jump = 126, Ability = nil },
 	{ Id = "hinata", Name = "Kosei", Role = "WS", Tier = "A", Height = 185, Attack = 176, Defense = 121, Speed = 123, Jump = 167, Ability = nil },
 	{ Id = "rei", Name = "Nayu", Role = "WS", Tier = "A", Height = 189, Attack = 183, Defense = 110, Speed = 123, Jump = 171, Ability = nil },
+	{ Id = "rui", Name = "Awakened Rui", Role = "WS", Tier = "A", Height = 192, Attack = 178, Defense = 118, Speed = 124, Jump = 168, Ability = "TheQuiet", Story = true },
 	{ Id = "ryusei", Name = "Shogo", Role = "WS", Tier = "A", Height = 191, Attack = 176, Defense = 121, Speed = 127, Jump = 165, Ability = nil },
 	{ Id = "hayeon", Name = "Ara", Role = "MB", Tier = "A", Height = 198, Attack = 154, Defense = 127, Speed = 111, Jump = 152, Ability = nil },
 	{ Id = "hotaru", Name = "Yuzuki", Role = "MB", Tier = "A", Height = 198, Attack = 146, Defense = 128, Speed = 103, Jump = 157, Ability = nil },
@@ -67,11 +70,13 @@ local Roster = {
 	{ Id = "ganghyun", Name = "Kangjun", Role = "WS", Tier = "B", Height = 184, Attack = 163, Defense = 107, Speed = 115, Jump = 142, Ability = nil },
 	{ Id = "zara", Name = "Amara", Role = "WS", Tier = "B", Height = 181, Attack = 159, Defense = 104, Speed = 118, Jump = 151, Ability = nil },
 	{ Id = "elias", Name = "Tobias", Role = "MB", Tier = "B", Height = 202, Attack = 140, Defense = 120, Speed = 95, Jump = 141, Ability = nil },
+	{ Id = "kanta", Name = "Awakened Kanta", Role = "MB", Tier = "B", Height = 199, Attack = 138, Defense = 119, Speed = 100, Jump = 140, Ability = "RallyCry", Story = true, AbilityPower = { 0.45, 0.65 } },
 	{ Id = "seulgi", Name = "Bora", Role = "MB", Tier = "B", Height = 203, Attack = 137, Defense = 117, Speed = 103, Jump = 141, Ability = nil },
 	{ Id = "yoonseo", Name = "Yeeun", Role = "MB", Tier = "B", Height = 197, Attack = 135, Defense = 117, Speed = 102, Jump = 136, Ability = nil },
 	{ Id = "genji", Name = "Isao", Role = "SE", Tier = "B", Height = 180, Attack = 106, Defense = 138, Speed = 134, Jump = 114, Ability = nil },
 	{ Id = "marco", Name = "Luca", Role = "SE", Tier = "B", Height = 175, Attack = 103, Defense = 141, Speed = 138, Jump = 112, Ability = nil },
 	{ Id = "nico", Name = "Enzo", Role = "SE", Tier = "B", Height = 177, Attack = 105, Defense = 137, Speed = 145, Jump = 117, Ability = nil },
+	{ Id = "noeul", Name = "Awakened Noeul", Role = "SE", Tier = "B", Height = 170, Attack = 104, Defense = 139, Speed = 140, Jump = 114, Ability = "Featherfall", Story = true, AbilityPower = { 0.45, 0.65 } },
 	{ Id = "minho", Name = "Taemin", Role = "WS", Tier = "B-", Height = 185, Attack = 158, Defense = 98, Speed = 106, Jump = 137, Ability = nil },
 	{ Id = "nagi", Name = "Ryou", Role = "WS", Tier = "B-", Height = 188, Attack = 149, Defense = 107, Speed = 108, Jump = 145, Ability = nil },
 	{ Id = "yerin", Name = "Sarang", Role = "WS", Tier = "B-", Height = 185, Attack = 159, Defense = 100, Speed = 106, Jump = 136, Ability = nil },

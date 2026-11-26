@@ -370,6 +370,7 @@ Assets.Images = {
 	AbilityCounter = "12902637748", -- decal 12902637801, crossed swords (Creator Store): back from our own redraw (the owner, 2026-10-29: "they all seem to have downgraded")
 	AbilityPlunge = "91077038757273", -- our own: an arrow, flat then a sharp dip (decal 108217333632357; assets/ui, tools/generate_ui_icons.py)
 	AbilityZeroPoint = "114247601826218", -- our own: a pinpoint (assets/ui, tools/generate_ui_icons.py)
+	AbilityTheQuiet = "114247601826218", -- (for now Zero Point's pinpoint: the gap it finds; its own to come)
 	AbilitySkyward = "124450783350830", -- our own: climbing chevrons (assets/ui, tools/generate_ui_icons.py)
 	AbilityTigerClaw = "10707998279", -- decal 10707998291, a white tiger's head (Creator Store)
 	AbilityFever = "13954029980", -- decal 13954030020, a snowflake (Creator Store)

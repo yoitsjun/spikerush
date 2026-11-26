@@ -83,7 +83,11 @@ local function playLevel(v)
 	if v ~= v then
 		return 0
 	end
-	return clamp(math.floor(v), -BT.Max, BT.Max)
+	if v < 0 then
+		-- (below 0 it may be a fraction, and further down: a card's AbilityPower, Characters.abilityLevel)
+		return clamp(v, -BT.Max * 4, 0)
+	end
+	return clamp(math.floor(v), 0, BT.Max)
 end
 
 -- An ability's setting `key` at breakthrough `level` (the plain setting when it doesn't grow).
@@ -158,6 +162,8 @@ function Breakthrough.describe(c, i)
 		end
 	end
 	local specs = hasAbility(c) and BT.Ability[c.Ability] or nil
+	-- (the level its ability plays at: an awakened story card's below the real thing)
+	local lvl = require(script.Parent.Characters).abilityLevel(c, i)
 	if specs then
 		local keys = {}
 		for key in pairs(specs) do
@@ -165,10 +171,10 @@ function Breakthrough.describe(c, i)
 		end
 		table.sort(keys)
 		for _, key in ipairs(keys) do
-			table.insert(out.ability, { specs[key].Label, show(specs[key], Breakthrough.ab(c.Ability, key, i)) })
+			table.insert(out.ability, { specs[key].Label, show(specs[key], Breakthrough.ab(c.Ability, key, lvl)) })
 		end
 	end
-	local cd = hasAbility(c) and Config.Abilities[c.Ability].Active and Breakthrough.cooldown(c.Ability, i)
+	local cd = hasAbility(c) and Config.Abilities[c.Ability].Active and Breakthrough.cooldown(c.Ability, lvl)
 	if cd then
 		table.insert(out.ability, { "Cooldown", string.format("%.1f s", cd) })
 	end

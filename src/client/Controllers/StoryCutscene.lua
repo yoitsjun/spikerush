@@ -348,6 +348,8 @@ local function shakeStep(st, t)
 end
 
 -- the character on the court, posed by the frame
+local HEADLESS = { yejun = true }
+
 local function actor(st, id)
 	local model = StoryLook.build(id, nil, nil, true) -- (yields; a plain body: the whole figure shows)
 	if not model then
@@ -370,6 +372,19 @@ local function actor(st, id)
 			if p:IsA("BasePart") then
 				local n = p.Name
 				p.Color = (n == "Head" or n:find("Arm") or n:find("Hand")) and bc.HeadColor3 or (n:find("Torso") and bc.TorsoColor3 or bc.LeftLegColor3)
+			end
+		end
+	end
+	-- (the owner: "he's bald... give him headless": YeJun's avatar is Headless, so his cutscene
+	-- body hides its head and face, as on his own avatar)
+	if HEADLESS[id] then
+		local head = model:FindFirstChild("Head")
+		if head then
+			head.Transparency = 1
+			for _, d in ipairs(head:GetDescendants()) do
+				if d:IsA("Decal") then
+					d.Transparency = 1
+				end
 			end
 		end
 	end

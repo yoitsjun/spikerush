@@ -43,6 +43,7 @@ local AZURE = Config.Abilities.Azure
 local FERAL = Config.Abilities.Feral
 local ENFL = Config.Abilities.Enflamed
 local ADRENALINE = Config.Abilities.Adrenaline
+local QUIET = Config.Abilities.TheQuiet
 local CHAIN = Config.Abilities.ChainReaction
 local VECTOR = Config.Abilities.Vector
 local FEATHER = Config.Abilities.Featherfall
@@ -752,11 +753,13 @@ end
 
 -- Adrenaline: active while the team's stamina is below the threshold. (set: every ability played,
 -- HitLogic.has's ctx.abilities, so a card's Adrenaline counts)
+-- (The Quiet, Rui's, comes on the same way: QUIET.StaminaBelow)
 function HitLogic.adrenaline(ability, stamina, set)
-	if not hasIn(ability, set, "Adrenaline") or type(stamina) ~= "table" or not stamina.max or stamina.max <= 0 then
+	local def = (hasIn(ability, set, "Adrenaline") and ADRENALINE) or (hasIn(ability, set, "TheQuiet") and QUIET) or nil
+	if not def or type(stamina) ~= "table" or not stamina.max or stamina.max <= 0 then
 		return false
 	end
-	return stamina.value / stamina.max < ADRENALINE.StaminaBelow
+	return stamina.value / stamina.max < def.StaminaBelow
 end
 
 -- The share of its bar a team gets back after losing `streak` points in a row (1: just this
@@ -879,8 +882,9 @@ function HitLogic.effectiveStats(stats, ability, stamina, extra)
 	end
 	local adrenaline = HitLogic.adrenaline(ability, stamina, set)
 	if adrenaline then
-		add.Attack = math.floor(ab("Adrenaline", "AttackBonus", lv("Adrenaline")) + 0.5)
-		add.Jump = math.floor(ab("Adrenaline", "JumpBonus", lv("Adrenaline")) + 0.5)
+		local boost = on("Adrenaline") and "Adrenaline" or "TheQuiet" -- (The Quiet: its own, smaller)
+		add.Attack = math.floor(ab(boost, "AttackBonus", lv(boost)) + 0.5)
+		add.Jump = math.floor(ab(boost, "JumpBonus", lv(boost)) + 0.5)
 		any = true
 	end
 	if on("RisingSun") then
@@ -1484,10 +1488,17 @@ local function attack(kind, input, ctx, rng, stats, scale)
 		gale = ctx.auto and SQUALL.AutoGale or clamp(tonumber(input.gale) or 0, 0, 1)
 		kmh = kmh * (1 + ab("Squall", "SpikeBoost", levelOf(ctx, "Squall"))) * (1 + ab("Squall", "HoverBoost", levelOf(ctx, "Squall")) * gale) -- (Shear: every spike of hers harder)
 	end
+	-- The Quiet (Rui): in the quiet his spikes hit harder (with his breakthroughs) and slip through
+	-- the block (meta.underBlock, below)
+	local quiet = kind == "Spike" and ctx.adrenaline and has(ctx, "TheQuiet")
+	if quiet then
+		kmh = kmh * (1 + ab("TheQuiet", "PowerBoost", levelOf(ctx, "TheQuiet")))
+	end
 	local meta = meta0(kind, q)
 	meta.height = heightM
 	meta.contact = qContact
 	meta.adrenaline = ctx.adrenaline or nil
+	meta.quiet = quiet or nil
 	meta.tierDrain = HitLogic.tierDrain(stats.tier)
 	if zero then
 		meta.zero = true
@@ -1843,6 +1854,9 @@ local function attack(kind, input, ctx, rng, stats, scale)
 		-- the line it really takes (the net assist may have pushed it deeper)
 		local angle = math.deg(math.atan(math.max(ball.Y - R, 0) / math.max(math.abs(landed.Z - ball.Z), 1)))
 		meta.underBlock = angle >= SUNSHINE.UnderAngle or nil
+	end
+	if meta.quiet then
+		meta.underBlock = true -- (The Quiet: through any block but a perfect one)
 	end
 	return launchResult(meta, ball, v, Vector3.new(0, -g, 0), t, hold)
 end
@@ -2502,7 +2516,10 @@ function HitLogic.compute(input, ctx)
 			-- Chain Reaction charges it; never in 1v1, where she'd set herself, the owner, 2026-10-16:
 			-- "disable chain reaction in 1v1s")
 			meta.charged = (has(ctx, "ChainReaction") and (ctx.teamSize or 3) > 1) or nil
-			meta.setBreak = (tonumber(ctx.breakLevel) or 0) > 0 and Breakthrough.level(ctx.breakLevel) or nil -- (Chain Reaction, Vector, Featherfall grow with it)
+			-- (Chain Reaction, Vector, Featherfall grow with it; below 0, a story card's or teammate's
+			-- weaker one, it shrinks)
+			local sb = tonumber(ctx.breakLevel) or 0
+			meta.setBreak = (sb > 0 and Breakthrough.level(sb)) or (sb < 0 and sb) or nil
 			meta.setBreakFor = meta.setBreak and ctx.ability or nil -- (her own ability's: setLevel)
 			meta.vectorSet = has(ctx, "Vector") or nil -- the pulsing ball
 			-- the Tyrant's Set: every set of his (the spike off it: SetMul and Armor Break); Absolute
