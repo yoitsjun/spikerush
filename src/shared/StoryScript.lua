@@ -2206,6 +2206,10 @@ StoryScript["6-3"] = {
 		{ on = { "riku", "taesan" } },
 		{ "taesan", "That's him? From your tapes? He's faster now. A lot faster.", pose = "Think" },
 		{ "riku", "(I know.)", pose = "Slump", think = true },
+		{ on = { "riku", "tetsuo" } },
+		{ "tetsuo", "Garam's spiker. Without the loud one.", pose = "Cross" },
+		{ "riku", "He's coming.", pose = "Idle" },
+		{ "tetsuo", "Hm. Tell him I'm still counting.", pose = "Idle" },
 	},
 	outro = {
 		{ bg = "arena" },
