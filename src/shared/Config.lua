@@ -3712,6 +3712,35 @@ Config.Story = {
 				{ Key = "3-14", Name = "Five in the Morning", Kind = "Story", First = { VP = 150, Gold = 3000 } },
 			},
 		},
+		-- Chapter 4 (2026-11-25; the owner's outline: "2 s- first round. 2nd round is shu. 3rd round is
+		-- gaku and his iron defense. yejun's team is on the other side of the bracket. then fourth round
+		-- is kaien. they lose. then they watch kaien and yejun play. yejun finally starts to try, and
+		-- he smiles", with a cutscene of his spike, "the black thunderclap and then a cut to black").
+		-- Rui starts it afraid of the quiet (he landed on Noeul in it); against Kaien he goes in and
+		-- hears them, and Garam still lose (4-5 is a story loss: Score). Kaien: S+, a goofball in a dino
+		-- onesie ("theres too many cool calm characters already"), held at 0.4. Shu comes back an S-
+		-- (FoeTiers), coached by Alexis. 4-6 is watched: StoryScript's cutscene steps (StoryCutscene).
+		{
+			Key = "c4",
+			Number = 4,
+			Season = "s1",
+			Name = "The Smile",
+			Blurb = "Nationals. Forty-eight schools, Noeul's wrist in tape, and Rui hitting the safe one every time it goes quiet. At the top of their bracket, a boy in a dinosaur suit who has never once looked nervous.",
+			Color = Color3.fromRGB(40, 100, 200),
+			School = "Garam Academy",
+			FoeLevel = { 0.6, 0.85 },
+			FoeBlock = { 0.55, 0.8 },
+			Face = "kaien",
+			FacePose = "Cheer",
+			Stages = {
+				{ Key = "4-1", Name = "The Draw", Kind = "Story", First = { VP = 120, Gold = 2500 } },
+				{ Key = "4-2", Name = "Round One", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Eunha High", Kit = "Eunha", As = "riku", Mates = { "daichi", "hana" }, Foes = { "junseo", "mateus", "haein" }, FoeHold = { junseo = { Level = 0.3 }, mateus = { Level = 0.3 } }, Bots = "A-", Points = 12, Court = "Nationals", First = { VP = 200, Gold = 4000 }, Three = { VP = 120, Gold = 3000 } },
+				{ Key = "4-3", Name = "Five A.M., Again", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Baekho Tech", Kit = "Baekho", As = "riku", Mates = { "daichi", "hana" }, Foes = { "natsuki", "insoo", "theo" }, FoeTiers = { natsuki = "S-", insoo = "B+", theo = "B+" }, Bots = "A-", Points = 12, Court = "Nationals", First = { VP = 220, Gold = 4500 }, Three = { VP = 130, Gold = 3000 } },
+				{ Key = "4-4", Name = "Iron Wall", Kind = "Match", Gold = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Cheolbyeok High", Kit = "Cheolbyeok", As = "riku", Mates = { "daichi", "hana" }, Foes = { "tetsuo", "siwoo", "donghae" }, FoeHold = { tetsuo = { Level = 0.35 } }, Bots = "A", Points = 15, Court = "Nationals", First = { VP = 260, Gold = 5500 }, Three = { VP = 150, Gold = 4000 } },
+				{ Key = "4-5", Name = "Haeyang", Kind = "Match", Lock = true, Gold = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { kaien = { Level = 0.4 } }, Score = { 5, 10, 13 }, Versus = "Haeyang Marine High", Kit = "Haeyang", As = "riku", Mates = { "daichi", "hana" }, Foes = { "kaien", "eunbi", "rin" }, Bots = "A", Points = 15, Court = "Nationals", First = { VP = 320, Gold = 6500, Lucky = 1 }, Three = { VP = 190, Gold = 4500 } },
+				{ Key = "4-6", Name = "The Smile", Kind = "Story", First = { VP = 160, Gold = 3500 } },
+			},
+		},
 		-- the Winter event's side story (the owner, 2026-11-16: "a christmas theme mini-story? maybe
 		-- about jaja coming in from volleyball evolution"): Side, so it stands apart from the main
 		-- story (its first stage is always open, the rest open one by one, Story.next skips it);
@@ -3852,7 +3881,7 @@ Config.Story = {
 		-- Kaien (chapter 4's boss): a goofball in a blue dino onesie, the avatar of the owner's friend
 		-- (the owner: "make kaien look like my friend dinobiz"; "theres too many cool calm characters
 		-- already"), copied piece by piece as it was on 2026-11-25 so it doesn't follow their account
-		kaien = { Name = "Kaien", Skin = Color3.fromRGB(248, 248, 248), Hair = 16630147, Kit = "Tidal", Accessories = { HatAccessory = "5797139950", Shirt = 9487915610, Pants = 5882995868 } },
+		kaien = { Name = "Kaien", Skin = Color3.fromRGB(248, 248, 248), Hair = 16630147, Kit = "Haeyang", Accessories = { HatAccessory = "5797139950", Shirt = 9487915610, Pants = 5882995868 } },
 		-- Sae, Haeoreum's setter (he: nonchalant, calculated, very smart): the catalog's Sae Itoshi hair (the owner: "there is itoshi sae hair on the
 		-- market just use that")
 		haeri = { Name = "Sae", Skin = Color3.fromRGB(240, 208, 186), Hair = 89964471534523, Kit = "Haeoreum" },
@@ -3887,7 +3916,9 @@ Config.Story = {
 		NightBoat = { Color3.fromRGB(34, 40, 60), Color3.fromRGB(236, 190, 70) },
 		Cheonghae = { Color3.fromRGB(30, 140, 170), Color3.fromRGB(245, 250, 250) }, -- Seho's
 		Haeoreum = { Color3.fromRGB(242, 242, 238), Color3.fromRGB(200, 40, 40) }, -- Hwan, Dasol and Sae's (haeoreum: sunrise): white and red like their jerseys, apart from Garam's orange
-		Tidal = { Color3.fromRGB(24, 44, 92), Color3.fromRGB(240, 244, 250) }, -- Kaien's school (chapter 4): deep-sea navy and white
+		Haeyang = { Color3.fromRGB(24, 44, 92), Color3.fromRGB(240, 244, 250) }, -- Kaien's Haeyang Marine High (chapter 4): deep-sea navy and white
+		Eunha = { Color3.fromRGB(120, 90, 200), Color3.fromRGB(30, 26, 60) }, -- (chapter 4's round one: eunha, the galaxy)
+		Cheolbyeok = { Color3.fromRGB(110, 118, 130), Color3.fromRGB(36, 38, 46) }, -- Gaku's (cheolbyeok: an iron wall)
 		Teacher = { Color3.fromRGB(120, 96, 72), Color3.fromRGB(60, 52, 46) },
 		-- Snowed In (the Winter side story)
 		Joker = { Color3.fromRGB(214, 30, 44), Color3.fromRGB(26, 22, 30) }, -- Jaja's (only if his avatar can't load)

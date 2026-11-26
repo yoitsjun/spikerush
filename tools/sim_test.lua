@@ -5651,7 +5651,7 @@ do
 				end
 				if s.MateTier then
 					local t = Characters.tierIndex(s.MateTier)
-					if not t or t < Characters.tierIndex("C-") or t > Characters.tierIndex(c.Key == "c3" and "B" or "C+") or t < lastTier then table.insert(bad2, s.Key .. " tier") end
+					if not t or t < Characters.tierIndex("C-") or t > Characters.tierIndex((c.Key == "c3" and "B") or (c.Key == "c4" and "B+") or "C+") or t < lastTier then table.insert(bad2, s.Key .. " tier") end
 					lastTier = t or lastTier
 				elseif lastTier > 0 and Story.isMatch(s) and has(s.Mates, "daichi") then
 					table.insert(bad2, s.Key .. " no tier")

@@ -953,6 +953,13 @@ function StoryDialogue.play(scene, opts, onDone)
 			elseif st.on then
 				setStage(st.on)
 				task.wait(0.12)
+			elseif st.cutscene then
+				-- a cutscene (StoryCutscene) over the scene; the scene's Skip ends it too
+				if mods.StoryCutscene then
+					mods.StoryCutscene.play(st.cutscene, function()
+						return s.cancelled
+					end)
+				end
 			elseif st.note then
 				say(s, nil, st.note, st)
 			elseif type(st[1]) == "string" and type(st[2]) == "string" then

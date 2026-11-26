@@ -55,6 +55,7 @@ local order = {
 	"RankedMenu",
 	"LoungeMenu",
 	"StoryDialogue",
+	"StoryCutscene",
 	"StoryMenu",
 	"MissionMenu",
 	"WinterMenu",
