@@ -62,6 +62,16 @@ local function blend(a, b, t)
 	return out
 end
 
+-- the ball squashed flat into the floor where it lands (the owner: "make the ball flatten, like
+-- pancake kind of")
+local function pancake(ball, at)
+	local mesh = ball:FindFirstChildOfClass("SpecialMesh") or Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Scale = Vector3.new(1.9, 0.28, 1.9)
+	mesh.Parent = ball
+	ball.CFrame = CFrame.new(at.X, 0.2, at.Z)
+end
+
 local function ease(t)
 	t = math.clamp(t, 0, 1)
 	return 1 - (1 - t) * (1 - t)
@@ -325,7 +335,27 @@ SCENES.thunderclap = function(st, at, cancelled)
 				st.glow.ImageTransparency = 1
 				st.vp.Ambient = Color3.fromRGB(110, 100, 70)
 				st.vp.LightColor = Color3.fromRGB(255, 236, 160)
-				st.ball.CFrame = CFrame.new(1.5, 0.45, 9)
+				pancake(st.ball, Vector3.new(1.5, 0, 9))
+				-- the impact: a scorched crater, a ring of light, rubble, and the beam it came down
+				local at0 = Vector3.new(1.5, 0.03, 9)
+				local function bit(size, cf, color, mat, shape)
+					local q = make("Part", { Anchored = true, Size = size, CFrame = cf, Color = color, Material = mat or Enum.Material.SmoothPlastic }, st.vp)
+					if shape then
+						q.Shape = shape
+					end
+					return q
+				end
+				bit(Vector3.new(0.1, 4.6, 4.6), CFrame.new(at0) * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(40, 28, 20), nil, Enum.PartType.Cylinder)
+				bit(Vector3.new(0.12, 6.2, 6.2), CFrame.new(at0 - Vector3.new(0, 0.02, 0)) * CFrame.Angles(0, 0, rad(90)), YELLOW, Enum.Material.Neon, Enum.PartType.Cylinder)
+				bit(Vector3.new(0.14, 5.4, 5.4), CFrame.new(at0 - Vector3.new(0, 0.01, 0)) * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(40, 28, 20), nil, Enum.PartType.Cylinder)
+				for i = 1, 10 do
+					local ang = i / 10 * math.pi * 2
+					local r = 2.6 + math.random() * 1.2
+					bit(Vector3.new(0.5, 0.35 + math.random() * 0.4, 0.6), CFrame.new(at0 + Vector3.new(math.cos(ang) * r, 0.25, math.sin(ang) * r)) * CFrame.Angles(math.random(), math.random() * 6, math.random()), Color3.fromRGB(120, 78, 42))
+				end
+				local top = Vector3.new(-3, 22, -6)
+				local beam = bit(Vector3.new(0.5, 0.5, (top - at0).Magnitude), CFrame.lookAt((top + at0) / 2, at0), YELLOW, Enum.Material.Neon)
+				beam.Transparency = 0.1
 				st.cam.CFrame = CFrame.lookAt(Vector3.new(12, 6, 2), Vector3.new(0, 1, 8)) * CFrame.Angles(0, 0, rad(18))
 				st.shake.Position = UDim2.new()
 				sound("ScoreThunder", 0.6)
@@ -411,11 +441,12 @@ SCENES.tsunami = function(st, at, cancelled)
 		if t < 1.0 then
 			local k = math.clamp((t - 0.45) / 0.5, 0, 1)
 			st.ball.CFrame = CFrame.new(0, 3 + 8 * ease(k), Z0 + 1.6)
-		else
+		elseif not hit then
 			local k = math.clamp((t - 1.0) / 0.22, 0, 1)
 			st.ball.CFrame = CFrame.new(0, 11 - 10.4 * k, Z0 + 1.6 + 13 * k)
 			if k >= 1 and not hit then
 				hit = true
+				pancake(st.ball, Vector3.new(0, 0, Z0 + 14.6))
 				sound("TsunamiCrash", 0.9)
 				for i = 1, 26 do
 					local d = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.4 + math.random() * 0.6), Color = (i % 3 == 0) and WHITE or WATER, Material = Enum.Material.SmoothPlastic }, st.vp)
