@@ -104,18 +104,46 @@ local function stage()
 		table.insert(court, p)
 		return p
 	end
-	-- the floor, its lines, the net (z = 0), the far side (+z) where the ball comes down
-	part(Vector3.new(30, 1, 44), CFrame.new(0, -0.5, 0), Color3.fromRGB(150, 96, 52))
-	for _, z in ipairs({ -18, -6, 6, 18 }) do
-		part(Vector3.new(18, 0.05, 0.25), CFrame.new(0, 0.02, z), WHITE)
+	-- an arena like the game's (the owner: "touch up the terrain its so ugly"): an orange court in a
+	-- blue free zone, its lines, a padded net (z = 0), and stands full of people behind it (-x, the
+	-- side the camera looks toward); the far side (+z) is where the ball comes down
+	part(Vector3.new(80, 1, 100), CFrame.new(0, -0.5, 0), Color3.fromRGB(28, 110, 150))
+	part(Vector3.new(18, 0.06, 36), CFrame.new(0, 0.01, 0), Color3.fromRGB(232, 120, 44))
+	for _, z in ipairs({ -18, -6, 0, 6, 18 }) do
+		part(Vector3.new(18.3, 0.08, 0.3), CFrame.new(0, 0.03, z), WHITE)
 	end
-	part(Vector3.new(0.25, 0.05, 36), CFrame.new(-9, 0.02, 0), WHITE)
-	part(Vector3.new(0.25, 0.05, 36), CFrame.new(9, 0.02, 0), WHITE)
-	for _, x in ipairs({ -10, 10 }) do
-		part(Vector3.new(0.4, 8.5, 0.4), CFrame.new(x, 4.25, 0), Color3.fromRGB(230, 90, 40))
+	for _, x in ipairs({ -9, 9 }) do
+		part(Vector3.new(0.3, 0.08, 36.3), CFrame.new(x, 0.03, 0), WHITE)
 	end
-	part(Vector3.new(20, 2.4, 0.08), CFrame.new(0, 6.6, 0), Color3.fromRGB(30, 30, 36))
-	part(Vector3.new(20, 0.25, 0.1), CFrame.new(0, 7.8, 0), WHITE)
+	for _, x in ipairs({ -10.5, 10.5 }) do
+		part(Vector3.new(0.45, 8.6, 0.45), CFrame.new(x, 4.3, 0), Color3.fromRGB(205, 210, 220))
+		part(Vector3.new(1, 2.4, 1), CFrame.new(x, 1.2, 0), Color3.fromRGB(240, 110, 40)) -- the padding
+	end
+	-- the net: a dark mesh (strands), a white tape over it, a band under it
+	part(Vector3.new(21, 0.3, 0.12), CFrame.new(0, 7.85, 0), WHITE)
+	part(Vector3.new(21, 0.12, 0.08), CFrame.new(0, 5.4, 0), Color3.fromRGB(30, 30, 36))
+	for i = 0, 5 do
+		part(Vector3.new(21, 0.05, 0.05), CFrame.new(0, 5.4 + i * 0.42, 0), Color3.fromRGB(26, 26, 32))
+	end
+	for i = -20, 20 do
+		part(Vector3.new(0.05, 2.45, 0.05), CFrame.new(i * 0.5, 6.62, 0), Color3.fromRGB(26, 26, 32))
+	end
+	-- the stands: steps rising away from the court, a crowd on them, a wall with a banner
+	local rng = Random.new(7)
+	local CROWD = { Color3.fromRGB(240, 120, 50), Color3.fromRGB(60, 140, 230), Color3.fromRGB(250, 220, 80), WHITE, Color3.fromRGB(230, 70, 90), Color3.fromRGB(90, 200, 120) }
+	for row = 0, 6 do
+		local x = -17 - row * 2.2
+		local y = 0.9 + row * 1.6
+		part(Vector3.new(2.2, 1.6, 70), CFrame.new(x, y - 0.8, 0), Color3.fromRGB(34, 44, 76))
+		for i = 1, 26 do
+			local z = -33 + i * 2.5 + rng:NextNumber(-0.6, 0.6)
+			local c = CROWD[rng:NextInteger(1, #CROWD)]
+			part(Vector3.new(0.9, 1.3, 0.9), CFrame.new(x + rng:NextNumber(-0.3, 0.3), y + 0.65, z), c)
+			part(Vector3.new(0.7, 0.7, 0.7), CFrame.new(x, y + 1.65, z), Color3.fromRGB(240, 200, 170))
+		end
+	end
+	part(Vector3.new(1, 22, 100), CFrame.new(-34, 11, 0), Color3.fromRGB(20, 24, 44))
+	part(Vector3.new(0.3, 2, 60), CFrame.new(-33.3, 13.5, 0), Color3.fromRGB(240, 120, 50))
 	local ball = part(Vector3.new(1.3, 1.3, 1.3), CFrame.new(0, -20, 0), Color3.fromRGB(250, 230, 90), Enum.PartType.Ball)
 	return { gui = gui, vp = vp, cam = cam, fx = fx, fade = fade, shake = shake, back = back, court = court, ball = ball, glow = glow }
 end
@@ -301,6 +329,7 @@ SCENES.thunderclap = function(st, at, cancelled)
 			end)
 			sound("ScoreThunder", 1)
 			for _, p in ipairs(st.court) do
+				p:SetAttribute("T0", p:GetAttribute("T0") or p.Transparency)
 				p.Transparency = 1
 			end
 			st.vp.BackgroundTransparency = 1
@@ -330,7 +359,7 @@ SCENES.thunderclap = function(st, at, cancelled)
 				phase = "back"
 				silhouette(rig.model, false, YELLOW, saved)
 				for _, p in ipairs(st.court) do
-					p.Transparency = 0
+					p.Transparency = p:GetAttribute("T0") or 0
 				end
 				st.vp.BackgroundTransparency = 0
 				st.glow.ImageTransparency = 1
