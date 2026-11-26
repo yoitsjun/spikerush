@@ -3793,6 +3793,9 @@ Config.Story = {
 		-- in board shorts (Shirt/Shorts: his story portrait only; a match dresses him in his team's);
 		-- Dasol red hair tied high with bangs)
 		daon = { Name = "Hwan", Skin = Color3.fromRGB(130, 82, 56), Hair = 73656945022983, Kit = "Haeoreum", Shirt = Color3.fromRGB(130, 82, 56), Shorts = Color3.fromRGB(24, 24, 28), Grin = 20722053, Accessories = { HatAccessory = "18167935068" } },
+		-- Alexis, Shu's mentor-to-be (the owner's art: red hair up in a messy high ponytail, tan, all in
+		-- white; portraits only, a match dresses her in her team's)
+		alexis = { Name = "Alexis", Skin = Color3.fromRGB(196, 132, 96), Hair = 122412139359887, Shirt = Color3.fromRGB(245, 245, 245), Shorts = Color3.fromRGB(245, 245, 245) },
 		-- Sae, Haeoreum's setter (he: nonchalant, calculated, very smart): the catalog's Sae Itoshi hair (the owner: "there is itoshi sae hair on the
 		-- market just use that")
 		haeri = { Name = "Sae", Skin = Color3.fromRGB(240, 208, 186), Hair = 89964471534523, Kit = "Haeoreum" },
