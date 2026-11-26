@@ -544,6 +544,7 @@ function MatchService.playRally()
 	end
 	TS.resetStatic() -- and Thunder's Static Charge
 	TS.dealJoker() -- and every Joker throws a new card
+	TS.endGeysers() -- and every Geyser Jump (Kaien's) is over
 	MatchService.dealWinterCard() -- (a Winter Match: the rally's Christmas card)
 	TS.resetPositions(MatchService.servingTeam)
 	if server then

@@ -269,6 +269,8 @@ function HitService.process(entity, input, opts)
 		sunOn = TS.has(entity, "Sunshine") and (entity.sunUntil or -1) >= input.t - 0.05 or nil,
 		counter = TS.has(entity, "Counter") and (entity.counter or 0) or nil,
 		tide = TS.has(entity, "Tidebreaker") and (entity.tide or 0) or nil,
+		tsunamiArmed = armed("Tidebreaker"), -- (Kaien's Tsunami: his next spike)
+		geyser = TS.has(entity, "Tidebreaker") and entity.geyserOn or nil, -- (his Geyser Jump)
 		lift = TS.has(entity, "Skyward") and entity.lift or nil,
 		turnabout = armed("Turnabout"),
 		firstStrike = TS.has(entity, "Feral") and not entity.firstStrikeUsed or nil,
@@ -282,6 +284,7 @@ function HitService.process(entity, input, opts)
 		joker = TS.has(entity, "Joker") and entity.joker or nil, -- (his card this rally)
 		clawedBy = entity.clawedBy, -- (Tiger Claw: the Horang whose next attack this one can't receive)
 		discouraged = (entity.discouragedUntil or -1) >= input.t - 0.05 or nil,
+		soaked = (entity.soakedUntil or -1) >= input.t - 0.05 or nil, -- (Kaien's Flood)
 		mood = (entity.moodUntil or -1) >= input.t - 0.05 and entity.mood or nil,
 		fierce = TS.has(entity, "TigerClaw") and TS.fierceOn(entity) or nil,
 		bloodlust = armed("Feral"), -- (Feral Leap's Bloodlust: the gauge may go past full)
@@ -332,6 +335,7 @@ function HitService.process(entity, input, opts)
 		local broke = TS.drainStamina(team, meta.drain)
 		if broke or meta.breaks then
 			Net.get("Announce"):FireAllClients({ kind = "Break", team = team, id = entity.id, name = entity.name })
+			TS.endGeysers(team) -- (Kaien's Geyser Jump ends when his team's guard breaks)
 		end
 	end
 	if meta.kmh and (meta.hitType == "Spike" or meta.hitType == "JumpServe") then
@@ -435,15 +439,28 @@ function HitService.process(entity, input, opts)
 		TS.setCounter(entity, 0) -- her spike released it
 	end
 	if meta.tideGain then
-		-- the Tide Gauge: a clean receive of theirs fills every Tidebreaker's on this team
+		-- the Tide Gauge: a clean receive of theirs fills every Tidebreaker's on this team; full,
+		-- High Tide: the other team soaked, the gauge empty, his Geyser Jump on (until the guard
+		-- breaks or the rally ends)
+		local TB = Config.Abilities.Tidebreaker
 		for _, mate in ipairs(TS.members(team)) do
 			if TS.has(mate, "Tidebreaker") then
-				TS.setTide(mate, math.min(Config.Abilities.Tidebreaker.Max, (mate.tide or 0) + meta.tideGain))
+				local v = (mate.tide or 0) + meta.tideGain
+				if v >= TB.Max then
+					TS.setTide(mate, 0)
+					for _, other in ipairs(TS.members(Court.other(team))) do
+						TS.soak(other, true)
+					end
+					TS.setGeyser(mate, true)
+					HitService.fx(mate.id, "HighTide", Court.other(team))
+				else
+					TS.setTide(mate, v)
+				end
 			end
 		end
 	end
 	if meta.tsunami then
-		TS.setTide(entity, 0) -- the Tsunami Spike spent it
+		HitService.setAbilityWindow(entity, "Tidebreaker", -1) -- spent: his next spike is a spike again
 	end
 	if entity.isBot and HitLogic.hangs(meta) then
 		-- the freeze frame: the hitter hangs where they hit it while the ball holds on the hand (a

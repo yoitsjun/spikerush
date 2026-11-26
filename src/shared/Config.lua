@@ -2190,34 +2190,45 @@ Config.Abilities = {
 		},
 	},
 	-- Kaien, "the Tidebreaker" (the owner, 2026-11-25: planned for Jaja's game, "add him to ours",
-	-- "rework it to fit our style"). One gauge, Tide (0..Max, on the character): every receive his
-	-- team makes of the other team's ball that comes off clean (quality CleanAt or better) adds
-	-- CleanGain, a perfect one PerfectGain (HitLogic's meta.tideGain, given to every Tidebreaker on
-	-- that team: HitService). Full, Surge Jump: SurgeLift metres on his hitting point (effectiveStats'
-	-- Lift); and his next spike is a Tsunami Spike, TsunamiBoost faster (grown by breakthroughs):
-	-- receiving it costs TsunamiDrainMul of the guard it would and always knocks the receiver back
-	-- (meta.tsunami). The spike empties the gauge. Undertow: their attacks he receives himself come in
-	-- UndertowSlow slower (the receive's quality and guard). Left out of the 3D design: aiming
-	-- sideways (a 2D court), and his team's digs pulled toward him (the client's prediction has to
-	-- match the server's to the stud, so nothing bends the ball for him).
+	-- "rework it to fit our style"; then "its a bit too similar to counter edge, maybe spice it up",
+	-- "maybe he pops an ability and his next one is a wave, and by charging up the bar he hits a tide
+	-- effect on the enemies, which slows them or something, and that unlocks your geyser jump until
+	-- stamina break, or end of rally. this should be pretty easy to charge").
+	-- Tsunami (Q, an armed window like Turnabout's): his next spike rides a wave, TsunamiBoost faster
+	-- (grown by breakthroughs); receiving it costs TsunamiDrainMul of the guard it would and always
+	-- knocks the receiver back (meta.tsunami); the spike spends the window.
+	-- The Tide Gauge (Tide, 0..Max on the character): every receive his team makes of the other
+	-- team's ball that comes off clean (quality CleanAt or better) adds CleanGain, a perfect one
+	-- PerfectGain (meta.tideGain, to every Tidebreaker on that team: HitService). Full, High Tide:
+	-- the gauge empties, the other team is soaked (FloodCut off their stats: TeamService.soak) and
+	-- his Geyser Jump is on (GeyserLift metres on his hitting point: effectiveStats' Lift), both
+	-- until the rally ends or his team's guard breaks (the owner: "i want the geyser jump and the
+	-- tide nerf to be until the end of rally or until kaisen's side stamina breaks";
+	-- TeamService.endGeysers).
+	-- Undertow: their attacks he receives himself come in UndertowSlow slower (quality and guard).
+	-- Left out of the 3D design: aiming sideways (a 2D court), and his team's digs pulled toward him
+	-- (the client's prediction has to match the server's, so nothing bends the ball for him).
 	Tidebreaker = {
 		Name = "Tidebreaker",
 		Tier = "S+",
 		Role = "WS",
-		Kind = "Passive: a gauge your team fills",
-		Blurb = "Every clean receive or dig your team makes fills the Tide Gauge, a perfect one more. Full, your next jump is a Surge Jump: a geyser throws you higher and your spike rides a wall of water, harder, and whoever receives it is knocked back and loses more guard. Undertow: their spikes you receive yourself come in slower.",
+		Active = true,
+		Blurb = "Press Q: your next spike is a Tsunami, riding a wall of water: harder, and whoever receives it is knocked back and loses more guard. Every clean receive your team makes fills the Tide Gauge, fast; full, High Tide floods their side (all of them slower and lower) and your Geyser Jump throws you higher, both until the rally ends or your team's guard breaks. Undertow: their spikes you receive come in slower.",
 		Color = Color3.fromRGB(40, 150, 230),
-		Max = 100,
-		CleanAt = 0.35, -- a receive this good or better fills the gauge (the owner, 2026-11-25: "its a little hard to get kaien's meter up": was 0.5, 12 and 25)
-		CleanGain = 20,
-		PerfectGain = 35,
-		SurgeLift = 0.35, -- metres on his hitting point while it's full (Kuro's gold jump)
+		Duration = 8, -- seconds the next spike stays a Tsunami
+		Cooldown = 16,
 		TsunamiBoost = 0.12,
 		TsunamiDrainMul = 1.5,
+		Max = 100,
+		CleanAt = 0.35, -- a receive this good or better fills the gauge
+		CleanGain = 25, -- ("this should be pretty easy to charge": four clean receives, three perfect)
+		PerfectGain = 40,
+		FloodCut = { Speed = 15, Jump = 10 },
+		GeyserLift = 0.35, -- metres on his hitting point (Kuro's gold jump)
 		UndertowSlow = 0.15,
 		Passives = {
-			{ Name = "Tsunami Spike", Blurb = "With a full gauge your spike rides a wave: 12% faster, and receiving it costs 1.5x the guard and knocks the receiver back. It empties the gauge." },
-			{ Name = "Surge Jump", Blurb = "With a full gauge a geyser bursts under your jump: +0.35 m on your hitting point." },
+			{ Name = "High Tide", Blurb = "A full Tide Gauge floods their whole side: every one of them soaked, -15 Speed and -10 Jump, until the rally ends or your team's guard breaks." },
+			{ Name = "Geyser Jump", Blurb = "With High Tide a geyser bursts under every jump: +0.35 m on your hitting point, until the rally ends or your team's guard breaks." },
 			{ Name = "Undertow", Blurb = "Their spikes you receive come in 15% slower: less guard lost and an easier perfect." },
 		},
 	},
@@ -3381,6 +3392,7 @@ Config.Bots = {
 	RallyCryChance = 0.5, -- a Rally Cry bot pops it at a serve this often once it's ready
 	FeverChance = 0.6, -- a Fever bot pops it at a serve this often once it's ready and half charged
 	CoronaChance = 0.3, -- and a Corona bot (Laith) his
+	TidebreakerChance = 0.5, -- and a Kaien bot his Tsunami (armed at the serve, for the rally's first spike of his)
 	SquallChance = 0.4, -- and a Squall bot (Hayul) hers
 	ThunderChance = 0.4, -- and a Thunder bot (YeJun) Storm Call
 	TyrantChance = 0.5, -- and a Tyrant bot (Gunwoo) Emperor's Dictate

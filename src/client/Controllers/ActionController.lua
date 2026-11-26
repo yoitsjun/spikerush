@@ -173,6 +173,8 @@ local function buildCtx(info, action, t)
 		sunOn = has.Sunshine and State.sunOn(player, t) or nil,
 		counter = has.Counter and (player:GetAttribute("Counter") or 0) or nil,
 		tide = has.Tidebreaker and (player:GetAttribute("Tide") or 0) or nil,
+		tsunamiArmed = has.Tidebreaker and AC.abilityActive("Tidebreaker") or nil, -- (Kaien's Tsunami: his next spike)
+		geyser = has.Tidebreaker and player:GetAttribute("Geyser") or nil, -- (his Geyser Jump)
 		lift = has.Skyward and player:GetAttribute("Lift") or nil,
 		turnabout = has.Turnabout and AC.abilityActive("Turnabout") or nil,
 		firstStrike = has.Feral and not player:GetAttribute("FirstStrikeUsed") or nil,
@@ -182,6 +184,7 @@ local function buildCtx(info, action, t)
 		joker = has.Joker and player:GetAttribute("Joker") or nil, -- (his card this rally)
 		clawedBy = player:GetAttribute("Clawed"), -- (Tiger Claw: marked, your next receive of her attack fails)
 		discouraged = (player:GetAttribute("DiscouragedUntil") or -1) >= t - 0.05 or nil,
+		soaked = (player:GetAttribute("SoakedUntil") or -1) >= t - 0.05 or nil, -- (Kaien's Flood)
 		mood = (player:GetAttribute("MoodUntil") or -1) >= t - 0.05 and player:GetAttribute("Mood") or nil,
 		fierce = has.TigerClaw and ActionController.fierceOn() or nil,
 		coronaStacks = has.Corona and (player:GetAttribute("CoronaStacks") or 0) or nil,

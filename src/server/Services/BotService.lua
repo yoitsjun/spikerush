@@ -999,7 +999,7 @@ end
 -- the rally; Corona's penalty after makes it pop his less often). Each one it plays (its own, then
 -- its cards in hand order) rolls its own chance once a serve, on its own cooldown, so two can be
 -- on at once.
-local POP_CHANCE = { RallyCry = "RallyCryChance", Corona = "CoronaChance", Squall = "SquallChance", Thunder = "ThunderChance", Feral = "FeralChance", Tyrant = "TyrantChance", Fever = "FeverChance" }
+local POP_CHANCE = { RallyCry = "RallyCryChance", Corona = "CoronaChance", Squall = "SquallChance", Thunder = "ThunderChance", Feral = "FeralChance", Tyrant = "TyrantChance", Fever = "FeverChance", Tidebreaker = "TidebreakerChance" }
 local function rallyCry(b, now)
 	local e = b.entity
 	if playerLed(e.team) or e.noActive then

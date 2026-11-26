@@ -2446,6 +2446,8 @@ local STATUS = {
 	Edge = { fire = { Color3.fromRGB(255, 255, 255), Config.Abilities.Counter.Color }, rate = 30, size = 1.4 },
 	-- Kaien's Tide Gauge full: water streaming off him
 	Tide = { fire = { Color3.fromRGB(225, 245, 255), Config.Abilities.Tidebreaker.Color }, rate = 26, size = 1.5, fill = Color3.fromRGB(30, 120, 210), edge = Color3.fromRGB(170, 225, 255) },
+	-- soaked by Kaien's Flood: water dripping off them
+	Soaked = { fire = { Color3.fromRGB(235, 248, 255), Color3.fromRGB(60, 150, 230) }, rate = 10, size = 1.1 },
 	Corona = { fire = { Color3.fromRGB(255, 250, 215), Config.Abilities.Corona.Color }, rate = 26, fill = Color3.fromRGB(255, 200, 80), edge = Color3.fromRGB(255, 236, 160) },
 	Squall = { fire = { Color3.fromRGB(235, 255, 250), Config.Abilities.Squall.Color }, rate = 24, fill = Color3.fromRGB(60, 200, 175), edge = Color3.fromRGB(190, 255, 240) },
 	Storm = { fire = { Color3.fromRGB(255, 255, 230), Config.Abilities.Thunder.Color }, rate = 30, fill = Color3.fromRGB(255, 210, 40), edge = Color3.fromRGB(255, 245, 170) },
@@ -3784,8 +3786,11 @@ local function updateAbilityFx(dt)
 				if edge > 0 then
 					w.Edge = edge / 100
 				end
-				if (model:GetAttribute("Tide") or 0) >= Config.Abilities.Tidebreaker.Max then
-					w.Tide = 1 -- Kaien's next spike is a Tsunami
+				if HW.has(model, "Tidebreaker") and (HW.untilOf(model, "Tidebreaker") >= clock or model:GetAttribute("Geyser")) then
+					w.Tide = 1 -- Kaien: his Tsunami armed, or his Geyser Jump on
+				end
+				if (model:GetAttribute("SoakedUntil") or -1) >= clock then
+					w.Soaked = 1 -- Kaien's Flood
 				end
 				want[model] = w
 			end
@@ -5338,12 +5343,11 @@ local function onHit(snap)
 		VFXController.popup(pos + Vector3.new(0, 2, 0), "Turnabout!", tcol, 1.1)
 	end
 	if meta.tsunami then
-		-- Kaien's Tsunami Spike: the geyser under his Surge Jump, the wall behind him, the wake
+		-- Kaien's Tsunami: the wall behind him, the wake off the ball
 		local tcol = Config.Abilities.Tidebreaker.Color
-		tag("TSUNAMI SPIKE", tcol, 1.4)
+		tag("TSUNAMI", tcol, 1.4)
 		local root = model and model:FindFirstChild("HumanoidRootPart")
 		local at = root and root.Position or pos
-		VFXController.tide.geyser(Vector3.new(at.X, 0, at.Z), math.max(2, at.Y - 2.6))
 		VFXController.tide.wall(at, dirZ)
 		VFXController.tide.wake(1.1)
 		if close then
@@ -5352,6 +5356,13 @@ local function onHit(snap)
 	end
 	if meta.wave then
 		VFXController.tide.crash(pos, 0.9) -- the Tsunami Spike breaks on whoever received it
+	end
+	if model and model:GetAttribute("Geyser") and (ht == "Spike" or ht == "JumpServe") then
+		-- the Geyser Jump: a column of water under him as he hits
+		local root = model:FindFirstChild("HumanoidRootPart")
+		if root then
+			VFXController.tide.geyser(Vector3.new(root.Position.X, 0, root.Position.Z), math.max(2, root.Position.Y - 2.6))
+		end
 	end
 	if meta.tideGain and close then
 		VFXController.popup(pos + Vector3.new(0, 2.2, 0), "Tide +" .. math.floor(meta.tideGain + 0.5), Config.Abilities.Tidebreaker.Color, 0.75)
@@ -6581,6 +6592,52 @@ function VFXController.tide.wake(dur)
 			conn:Disconnect()
 			spray.Enabled = false
 			task.delay(1, holder.Destroy, holder)
+		end
+	end)
+end
+
+-- the flood: their half of the court under a sheet of moving water until High Tide ends (a
+-- "TideOut" from the server: VFXController.tide.dry) or `secs` at most, draining away at the end
+-- (`dirZ`: their side)
+local floods = {}
+function VFXController.tide.dry(dirZ)
+	local f = floods[dirZ]
+	if f then
+		f.endAt = math.min(f.endAt, os.clock() - f.t0 + 0.8)
+	end
+end
+function VFXController.tide.flood(dirZ, secs)
+	if floods[dirZ] then
+		floods[dirZ].endAt = secs -- (flooded again: it stays)
+		return
+	end
+	local C = Config.Court
+	local width = C.HalfWidth * 2 + 2
+	local depth = C.SideDepth + 1
+	local sheet = holderPart(Vector3.new(0, 0.18, dirZ * depth / 2))
+	sheet.Size = Vector3.new(width, 0.05, depth)
+	local water = surfaceImage(sheet, Enum.NormalId.Top, "Water", TIDE_BLUE, 1)
+	water.ScaleType = Enum.ScaleType.Tile
+	water.TileSize = UDim2.fromScale(0.25, 0.25)
+	water.Size = UDim2.fromScale(1.25, 1.25)
+	water.Parent.ClipsDescendants = true
+	water.ImageTransparency = 1
+	local f = { t0 = os.clock(), endAt = secs }
+	floods[dirZ] = f
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local e = os.clock() - f.t0
+		local fin = math.clamp(e / 0.4, 0, 1)
+		local fout = math.clamp((e - (f.endAt - 0.8)) / 0.8, 0, 1)
+		water.ImageTransparency = math.min(1, 0.35 + 0.65 * (1 - fin) + 0.65 * fout)
+		local flow = (e * 0.12 * dirZ) % 0.25
+		water.Position = UDim2.fromScale(-0.1, -flow)
+		if e >= f.endAt then
+			conn:Disconnect()
+			sheet:Destroy()
+			if floods[dirZ] == f then
+				floods[dirZ] = nil
+			end
 		end
 	end)
 end
@@ -10039,6 +10096,17 @@ function VFXController.init(m)
 			else
 				VFXController.ability(entityId, extra)
 			end
+		elseif kind == "HighTide" then
+			-- Kaien's High Tide: their side floods (extra: the flooded team)
+			local side = (type(extra) == "string" and Court.sideOf(extra)) or 1
+			VFXController.tide.flood(side, 90) -- (until the server's "TideOut")
+			local root = model and model:FindFirstChild("HumanoidRootPart")
+			if root then
+				VFXController.popup(root.Position + Vector3.new(0, 3.2, 0), "HIGH TIDE", Config.Abilities.Tidebreaker.Color, 1.3)
+				VFXController.tide.crash(Vector3.new(0, 0.2, side * Config.Court.SideDepth * 0.5), 1.4)
+			end
+		elseif kind == "TideOut" then
+			VFXController.tide.dry((type(extra) == "string" and Court.sideOf(extra)) or 1)
 		elseif kind == "Jump" then
 			VFXController.boom(entityId, extra)
 			if model and (extra == "Spike" or extra == "Serve") then

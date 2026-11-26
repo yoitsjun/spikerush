@@ -1087,6 +1087,11 @@ local function badgeState(ability, id, model, team, mine)
 			local tag = string.format("FEVER %d%%", math.floor(f * 100 + 0.5))
 			sub = sub == "" and tag or (sub .. "  " .. tag)
 		end
+		if ability == "Tidebreaker" then
+			-- the Tide Gauge, or the Geyser Jump while High Tide's holds
+			local tag = (inst and inst:GetAttribute("Geyser")) and "GEYSER" or string.format("TIDE %d%%", math.floor(((inst and inst:GetAttribute("Tide")) or 0) / def.Max * 100 + 0.5))
+			sub = sub == "" and tag or (sub .. "  " .. tag)
+		end
 		if ability == "Thunder" then
 			-- Static Charge this rally
 			local st = (mine and player:GetAttribute("Static")) or (model and model:GetAttribute("Static")) or 0
@@ -1207,11 +1212,6 @@ local function badgeState(ability, id, model, team, mine)
 		local c = (mine and player:GetAttribute("Counter")) or (model and model:GetAttribute("Counter")) or 0
 		p, hot = math.clamp(c / 100, 0, 1), c >= 100
 		sub = c > 0 and (math.floor(c + 0.5) .. "%") or ""
-	elseif ability == "Tidebreaker" then
-		-- the Tide Gauge: full, the next spike is a Tsunami
-		local c = (mine and player:GetAttribute("Tide")) or (model and model:GetAttribute("Tide")) or 0
-		p, hot = math.clamp(c / def.Max, 0, 1), c >= def.Max
-		sub = c >= def.Max and "TSUNAMI" or (c > 0 and (math.floor(c / def.Max * 100 + 0.5) .. "%") or "")
 	else
 		-- always on (Chain Reaction, Vector Set)
 		p = 1

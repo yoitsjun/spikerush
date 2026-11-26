@@ -915,9 +915,10 @@ function HitLogic.effectiveStats(stats, ability, stamina, extra)
 		add.Attack = (add.Attack or 0) + math.floor(SKY.AttackAtMax * math.min(1, (lift - SKY.StartLift) / (SKY.MaxLift - SKY.StartLift)) + 0.5)
 		any = true
 	end
-	if on("Tidebreaker") and ((extra and extra.tide) or 0) >= TIDE.Max then
-		-- Surge Jump: a full Tide Gauge throws him higher (his hitting point, and his jump with it)
-		add.Lift = (add.Lift or 0) + TIDE.SurgeLift
+	if on("Tidebreaker") and extra and extra.geyser then
+		-- Geyser Jump (after High Tide, until the guard breaks or the rally ends): higher, his hitting
+		-- point and his jump with it
+		add.Lift = (add.Lift or 0) + TIDE.GeyserLift
 		any = true
 	end
 	if on("Squall") and extra and extra.squallOn then
@@ -981,6 +982,13 @@ function HitLogic.effectiveStats(stats, ability, stamina, extra)
 		-- Moods (Config.Moods): Encouraged, Anger or Careless
 		for k, v in pairs(MOODS[extra.mood].Add) do
 			add[k] = (add[k] or 0) + v
+		end
+		any = true
+	end
+	if extra and extra.soaked then
+		-- Flood (Kaien's Tsunami Spike): soaked, slower and lower for a while
+		for k, v in pairs(TIDE.FloodCut) do
+			add[k] = (add[k] or 0) - v
 		end
 		any = true
 	end
@@ -1607,9 +1615,9 @@ local function attack(kind, input, ctx, rng, stats, scale)
 		kmh = kmh * (1 + ab("Counter", "ReleaseBoost", levelOf(ctx, "Counter")) * c / 100)
 		meta.counterRelease = c
 	end
-	-- Tidebreaker: with the Tide Gauge full this spike is a Tsunami Spike, faster, and the wave
-	-- crashes on whoever receives it (their touch: meta.tsunami); it empties the gauge (HitService)
-	if kind == "Spike" and has(ctx, "Tidebreaker") and (ctx.tide or 0) >= TIDE.Max then
+	-- Tidebreaker's Tsunami (Q armed): this spike rides a wave, faster, and the wave crashes on
+	-- whoever receives it (their touch: meta.tsunami); it spends the window (HitService)
+	if kind == "Spike" and has(ctx, "Tidebreaker") and ctx.tsunamiArmed then
 		kmh = kmh * (1 + ab("Tidebreaker", "TsunamiBoost", levelOf(ctx, "Tidebreaker")))
 		meta.tsunami = true
 	end

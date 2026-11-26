@@ -334,6 +334,7 @@ function TeamService.applyToModel(e)
 	model:SetAttribute("Clawed", e.clawedBy)
 	model:SetAttribute("Fever", e.fever)
 	model:SetAttribute("DiscouragedUntil", e.discouragedUntil)
+	model:SetAttribute("SoakedUntil", e.soakedUntil)
 	model:SetAttribute("Mood", e.mood)
 	model:SetAttribute("MoodUntil", e.moodUntil)
 	model:SetAttribute("BurnUntil", e.burnUntil)
@@ -342,6 +343,7 @@ function TeamService.applyToModel(e)
 		e.player:SetAttribute("Clawed", e.clawedBy)
 		e.player:SetAttribute("Fever", e.fever)
 		e.player:SetAttribute("DiscouragedUntil", e.discouragedUntil)
+		e.player:SetAttribute("SoakedUntil", e.soakedUntil)
 		e.player:SetAttribute("Mood", e.mood)
 		e.player:SetAttribute("MoodUntil", e.moodUntil)
 		e.player:SetAttribute("StarlitUntil", e.starlitUntil)
@@ -363,6 +365,7 @@ function TeamService.applyToModel(e)
 		if inst then
 			inst:SetAttribute("Counter", has(e, "Counter") and (e.counter or 0) or nil)
 			inst:SetAttribute("Tide", has(e, "Tidebreaker") and (e.tide or 0) or nil)
+			inst:SetAttribute("Geyser", has(e, "Tidebreaker") and e.geyserOn or nil)
 			inst:SetAttribute("Lift", has(e, "Skyward") and HitLogic.skyLift(e.lift, e.ability == "Skyward" and e.breakLevel or 0) or nil)
 			if has(e, "Skyward") and e.peakM then
 				-- (a stand-in's new body shows the peak its player had)
@@ -415,6 +418,7 @@ function TeamService.boostCtx(e, t)
 		enemyPoints = scores[Court.other(e.team)] or 0,
 		counter = e.counter or 0,
 		tide = e.tide or 0,
+		geyser = TeamService.has(e, "Tidebreaker") and e.geyserOn or nil, -- (Kaien's Geyser Jump)
 		lift = e.lift,
 		auto = e.isBot or nil,
 		teamBoost = (TeamService.rallyUntil[e.team] or -1) >= now and TeamService.rallyBoost[e.team] or nil,
@@ -429,6 +433,7 @@ function TeamService.boostCtx(e, t)
 		joker = TeamService.has(e, "Joker") and e.joker or nil, -- (his card this rally: Jackpot!'s stats)
 		clawedBy = e.clawedBy, -- (Tiger Claw's mark: a lower jump)
 		discouraged = (e.discouragedUntil or -1) >= now or nil,
+		soaked = (e.soakedUntil or -1) >= now or nil, -- (Kaien's Flood)
 		mood = (e.moodUntil or -1) >= now and e.mood or nil,
 		starlit = (e.starlitUntil or -1) >= now or nil,
 		fierce = TeamService.has(e, "TigerClaw") and TeamService.fierceOn(e) or nil,
@@ -620,6 +625,18 @@ function TeamService.discourage(e, secs, burn)
 			refreshBoosts(e.team)
 		end
 	end)
+end
+
+-- Soaked (Kaien's High Tide): slower and lower until it's lifted (`on` false: TeamService.endGeysers,
+-- at the rally's end or when his team's guard breaks). SoakedUntil is a far-off time while it holds.
+function TeamService.soak(e, on)
+	e.soakedUntil = on and (Util.now() + 3600) or nil
+	for _, inst in ipairs({ TeamService.getModel(e) or false, e.player or false }) do
+		if inst then
+			inst:SetAttribute("SoakedUntil", e.soakedUntil)
+		end
+	end
+	refreshBoosts(e.team)
 end
 
 -- Moods (Config.Moods): this one takes over from whatever mood they're in, for Secs. A burn isn't a
@@ -886,6 +903,46 @@ function TeamService.setTide(e, value)
 		e.player:SetAttribute("Tide", value)
 	end
 	refreshBoosts(e.team)
+end
+
+-- Kaien's Geyser Jump (after High Tide), on or off, on the character and the player (his jump
+-- follows it: effectiveStats).
+function TeamService.setGeyser(e, on)
+	e.geyserOn = on or nil
+	for _, inst in ipairs({ TeamService.getModel(e) or false, e.player or false }) do
+		if inst then
+			inst:SetAttribute("Geyser", e.geyserOn)
+		end
+	end
+	refreshBoosts(e.team)
+end
+
+-- High Tide ends with the rally, or when its Tidebreaker's team's guard breaks: his Geyser Jump
+-- off, and the other team dry again (every Tidebreaker's on `team`, or on both).
+function TeamService.endGeysers(team)
+	for _, e in pairs(TeamService.entities) do
+		if e.geyserOn and (team == nil or e.team == team) then
+			TeamService.setGeyser(e, false)
+			local dried = false
+			for _, o in ipairs(TeamService.members(Court.other(e.team))) do
+				if o.soakedUntil then
+					TeamService.soak(o, false)
+					dried = true
+				end
+			end
+			if dried then
+				reg.HitService.fx(e.id, "TideOut", Court.other(e.team))
+			end
+		end
+	end
+	if team == nil then
+		-- (a new rally: nobody stays soaked)
+		for _, o in pairs(TeamService.entities) do
+			if o.soakedUntil then
+				TeamService.soak(o, false)
+			end
+		end
+	end
 end
 
 -- Skyward's lift (metres on her hitting point) on the character and the player (the HUD, her
@@ -1491,6 +1548,7 @@ end
 local function carryAbilityState(to, from)
 	to.counter = from.counter
 	to.tide = from.tide
+	to.geyserOn = from.geyserOn
 	to.firstStrikeUsed = from.firstStrikeUsed
 	to.lift = from.lift
 	to.peakM, to.peakY, to.peakZ = from.peakM, from.peakY, from.peakZ
