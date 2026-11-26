@@ -3772,8 +3772,9 @@ Config.Story = {
 	-- the place of all of it. A roster character without a row gets a skin and a hair of
 	-- DefaultHair by its id, and its stage's Kit.
 	-- (Accessories also take Shirt and Pants, classic clothing ids. Catalog jerseys were tried on
-	-- 2026-11-25 and taken off: "the jerseys are pretty lame and kind of ugly". Hwan stays shirtless
-	-- in his portraits, "since hes a beach goer".)
+	-- 2026-11-25 and taken off: "the jerseys are pretty lame and kind of ugly"; Alexis keeps her white
+	-- tracksuit ("i think we can keep the white tracksuit from before"). Hwan stays shirtless in his
+	-- portraits, "since hes a beach goer".)
 	Cast = {
 		-- (the owner, 2026-11-25, with art for each: Rui white messy hair, Kanta black messy hair with a
 		-- cowlick, Noeul a short blonde bob (the owner let Claude pick) with a whistle; catalog hairs picked side by side in Studio)
@@ -3843,7 +3844,7 @@ Config.Story = {
 		daon = { Name = "Hwan", Skin = Color3.fromRGB(130, 82, 56), Hair = 73656945022983, Kit = "Haeoreum", Shirt = Color3.fromRGB(130, 82, 56), Shorts = Color3.fromRGB(24, 24, 28), Grin = 20722053, Accessories = { HatAccessory = "18167935068" } },
 		-- Alexis, Shu's mentor-to-be (the owner's art: red hair up in a messy high ponytail, tan, all in
 		-- white; portraits only, a match dresses her in her team's)
-		alexis = { Name = "Alexis", Skin = Color3.fromRGB(196, 132, 96), Hair = 122412139359887, Shirt = Color3.fromRGB(245, 245, 245), Shorts = Color3.fromRGB(245, 245, 245) },
+		alexis = { Name = "Alexis", Skin = Color3.fromRGB(196, 132, 96), Hair = 122412139359887, Shirt = Color3.fromRGB(245, 245, 245), Shorts = Color3.fromRGB(245, 245, 245), Accessories = { Shirt = 134530344015869 } },
 		-- Sae, Haeoreum's setter (he: nonchalant, calculated, very smart): the catalog's Sae Itoshi hair (the owner: "there is itoshi sae hair on the
 		-- market just use that")
 		haeri = { Name = "Sae", Skin = Color3.fromRGB(240, 208, 186), Hair = 89964471534523, Kit = "Haeoreum" },
