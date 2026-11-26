@@ -88,9 +88,17 @@ end
 
 -- A rig of a cast member (R15), or nil when it wouldn't build. `shirt` and `shorts` as
 -- StoryLook.describe's. Yields.
-function StoryLook.build(id, shirt, shorts)
+-- (plainBody: the usual R15 body and head in place of the avatar's own: a cutscene that needs a
+-- whole figure, from a headless avatar too; its clothes and accessories stay)
+function StoryLook.build(id, shirt, shorts, plainBody)
 	local ok, model = pcall(function()
-		return Players:CreateHumanoidModelFromDescription(StoryLook.describe(id, shirt, shorts), Enum.HumanoidRigType.R15)
+		local d = StoryLook.describe(id, shirt, shorts)
+		if plainBody then
+			for _, k in ipairs({ "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }) do
+				d[k] = 0
+			end
+		end
+		return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
 	end)
 	if ok and model then
 		return seatAccessories(model)

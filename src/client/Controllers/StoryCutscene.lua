@@ -11,7 +11,7 @@
 --   tsunami: Kaien leaps, a wall of water rears up behind him and he spikes riding its front; the
 --     ball streaks across, water bursts off the far floor, and it fades back.
 -- (Studio only: Workspace attribute TestCutscene = a name plays one; CutsceneSlow = a time scale,
--- e.g. 0.25, to look at it beat by beat.)
+-- e.g. 0.25, to look at it beat by beat; CutsceneAt = a time holds it right there.)
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local StoryLook = require(Shared.StoryLook)
+local Assets = require(Shared.Assets)
 local Gui = require(script.Parent.Gui)
 
 local StoryCutscene = {}
@@ -77,6 +78,8 @@ local function stage()
 	local gui = make("ScreenGui", { Name = "SpikeRushCutscene", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 120, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	local back = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, BorderSizePixel = 0, ZIndex = 1 }, gui)
 	local shake = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }, gui)
+	-- a glow behind the figure for the black thunderclap (off until then)
+	local glow = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.9, 1.4), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = YELLOW, ImageTransparency = 1, ZIndex = 1 }, shake)
 	local vp = make("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(8, 8, 14), BackgroundTransparency = 0, Ambient = Color3.fromRGB(90, 90, 110), LightColor = Color3.fromRGB(255, 240, 210), LightDirection = Vector3.new(-0.4, -1, 0.3), ZIndex = 2 }, shake)
 	local fx = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 5, ClipsDescendants = true }, gui)
 	local fade = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, BorderSizePixel = 0, ZIndex = 9 }, gui)
@@ -104,7 +107,7 @@ local function stage()
 	part(Vector3.new(20, 2.4, 0.08), CFrame.new(0, 6.6, 0), Color3.fromRGB(30, 30, 36))
 	part(Vector3.new(20, 0.25, 0.1), CFrame.new(0, 7.8, 0), WHITE)
 	local ball = part(Vector3.new(1.3, 1.3, 1.3), CFrame.new(0, -20, 0), Color3.fromRGB(250, 230, 90), Enum.PartType.Ball)
-	return { gui = gui, vp = vp, cam = cam, fx = fx, fade = fade, shake = shake, back = back, court = court, ball = ball }
+	return { gui = gui, vp = vp, cam = cam, fx = fx, fade = fade, shake = shake, back = back, court = court, ball = ball, glow = glow }
 end
 
 -- a jagged bolt on the 2D layer from a to b (scale positions), drawn as thin bars
@@ -150,7 +153,7 @@ end
 
 -- the character on the court, posed by the frame
 local function actor(st, id)
-	local model = StoryLook.build(id) -- (yields)
+	local model = StoryLook.build(id, nil, nil, true) -- (yields; a plain body: the whole figure shows)
 	if not model then
 		return nil
 	end
@@ -264,9 +267,9 @@ SCENES.thunderclap = function(st, at, cancelled)
 		-- the camera: low and close in the dark, rising with him and rolling in
 		if phase == "court" then
 			local k = math.clamp((t - 0.5) / 0.7, 0, 1)
-			local h = 3 + 6.5 * ease(k)
-			local roll = rad(6 * k)
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(13 - 4 * k, h, Z0 - 3), Vector3.new(0, h + 0.5, Z0 + 1)) * CFrame.Angles(0, 0, roll)
+			local h = 3 + jumpY
+			local roll = rad(7 * k)
+			st.cam.CFrame = CFrame.lookAt(Vector3.new(19 - 6 * k, h + 0.5, Z0 - 5), Vector3.new(0, h + 0.2, Z0 + 1.5)) * CFrame.Angles(0, 0, roll)
 			-- sparks crawling over him while he loads
 			if t >= nextSpark then
 				nextSpark = t + 0.08
@@ -289,13 +292,15 @@ SCENES.thunderclap = function(st, at, cancelled)
 			for _, p in ipairs(st.court) do
 				p.Transparency = 1
 			end
-			st.vp.BackgroundColor3 = BLACK
+			st.vp.BackgroundTransparency = 1
 			st.vp.Ambient = YELLOW
 			st.vp.LightColor = YELLOW
+			st.glow.ImageTransparency = 0.25
 			silhouette(rig.model, true, YELLOW, saved)
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(9, 10.5, Z0 - 4), Vector3.new(0, 9.8, Z0 + 0.5)) * CFrame.Angles(0, 0, rad(-10))
+			st.cam.CFrame = CFrame.lookAt(Vector3.new(14, 10.5, Z0 - 5), Vector3.new(0, 9.9, Z0 + 0.5)) * CFrame.Angles(0, 0, rad(-10))
 		end
 		if phase == "clap" then
+			st.glow.ImageTransparency = 0.2 + math.random() * 0.25
 			-- bolts cracking around him in the black
 			if t >= nextBolt then
 				nextBolt = t + 0.06
@@ -316,7 +321,8 @@ SCENES.thunderclap = function(st, at, cancelled)
 				for _, p in ipairs(st.court) do
 					p.Transparency = 0
 				end
-				st.vp.BackgroundColor3 = Color3.fromRGB(8, 8, 14)
+				st.vp.BackgroundTransparency = 0
+				st.glow.ImageTransparency = 1
 				st.vp.Ambient = Color3.fromRGB(110, 100, 70)
 				st.vp.LightColor = Color3.fromRGB(255, 236, 160)
 				st.ball.CFrame = CFrame.new(1.5, 0.45, 9)
@@ -391,13 +397,13 @@ SCENES.tsunami = function(st, at, cancelled)
 		-- the wall rears up behind him, curls over at the hit, and falls
 		local rise = math.clamp((t - 0.3) / 0.6, 0, 1)
 		local fall = math.clamp((t - 1.4) / 0.8, 0, 1)
-		local h = math.max(0.3, 16 * ease(rise) * (1 - 0.85 * fall))
-		local z = Z0 - 4 + 3 * math.clamp((t - 0.98) / 0.4, 0, 1)
+		local h = math.max(0.3, 11 * ease(rise) * (1 - 0.85 * fall))
+		local z = Z0 - 5.5 + 2.5 * math.clamp((t - 0.98) / 0.4, 0, 1)
 		if wave:IsA("MeshPart") then
-			wave.Size = Vector3.new(26, h, h * 1.4)
+			wave.Size = Vector3.new(14, h, h * 0.9)
 			wave.CFrame = CFrame.new(0, h / 2, z)
 		else
-			wave.Size = Vector3.new(26, h, 3)
+			wave.Size = Vector3.new(14, h, 3)
 			wave.CFrame = CFrame.new(0, h / 2, z) * CFrame.Angles(rad(-14), 0, 0)
 		end
 		wave.Transparency = 0.15 + 0.85 * fall
@@ -424,7 +430,7 @@ SCENES.tsunami = function(st, at, cancelled)
 		end
 		-- the camera: from the side, pulled back to take in the wave, then after the ball
 		local k = math.clamp((t - 0.9) / 0.5, 0, 1)
-		st.cam.CFrame = CFrame.lookAt(Vector3.new(20, 7 + 2 * (1 - k), Z0 + 4 * k), Vector3.new(0, 6 - 3 * k, Z0 + 2 + 9 * k))
+		st.cam.CFrame = CFrame.lookAt(Vector3.new(27, 6 + 2 * (1 - k), Z0 + 1 + 5 * k), Vector3.new(0, 5.5 - 2.5 * k, Z0 + 1 + 8 * k))
 		RunService.RenderStepped:Wait()
 	end
 	TweenService:Create(st.fade, TweenInfo.new(0.3), { BackgroundTransparency = 0 }):Play()
@@ -447,8 +453,16 @@ function StoryCutscene.play(name, cancelled)
 	local st = stage()
 	local t0 = os.clock()
 	local function at()
-		local slow = RunService:IsStudio() and tonumber(workspace:GetAttribute("CutsceneSlow")) or nil
-		return (os.clock() - t0) * (slow or 1)
+		if RunService:IsStudio() then
+			-- (CutsceneAt: held at that moment, to look at; CutsceneSlow: a time scale)
+			local held = tonumber(workspace:GetAttribute("CutsceneAt"))
+			if held then
+				return held
+			end
+			local slow = tonumber(workspace:GetAttribute("CutsceneSlow"))
+			return (os.clock() - t0) * (slow or 1)
+		end
+		return os.clock() - t0
 	end
 	local ok, err = pcall(scene, st, at, cancelled)
 	if not ok then
