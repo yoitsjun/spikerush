@@ -118,6 +118,21 @@ local function banner(parent, name, size, cf, face, text, color, back)
 	return p
 end
 
+-- The far wall's team banners read a story match's teams (Story.teamNames), and Sunrise and
+-- Tidal again after (nil names).
+function ArenaBuilder.teamBanners(home, away)
+	local names = { BannerFarHome = string.upper(home or Config.Teams.Home.Name), BannerFarAway = string.upper(away or Config.Teams.Away.Name) }
+	for _, d in ipairs(workspace:GetDescendants()) do
+		local text = names[d.Name]
+		if text and d:IsA("BasePart") then
+			local label = d:FindFirstChildWhichIsA("TextLabel", true)
+			if label then
+				label.Text = text
+			end
+		end
+	end
+end
+
 ------------------------------------------------------------------------------------------
 -- the core
 ------------------------------------------------------------------------------------------
