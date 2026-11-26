@@ -1,0 +1,434 @@
+[
+ {
+  "old": "Baekho_MB",
+  "file": "tools/jerseys/out/Baekho_MB.png",
+  "type": "Decal",
+  "name": "Jersey Baekho MB"
+ },
+ {
+  "old": "Baekho_MB_pants",
+  "file": "tools/jerseys/out/Baekho_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Baekho MB"
+ },
+ {
+  "old": "Baekho_SE",
+  "file": "tools/jerseys/out/Baekho_SE.png",
+  "type": "Decal",
+  "name": "Jersey Baekho SE"
+ },
+ {
+  "old": "Baekho_SE_pants",
+  "file": "tools/jerseys/out/Baekho_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Baekho SE"
+ },
+ {
+  "old": "Baekho_WS",
+  "file": "tools/jerseys/out/Baekho_WS.png",
+  "type": "Decal",
+  "name": "Jersey Baekho WS"
+ },
+ {
+  "old": "Baekho_WS_pants",
+  "file": "tools/jerseys/out/Baekho_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Baekho WS"
+ },
+ {
+  "old": "Cheonghae_MB",
+  "file": "tools/jerseys/out/Cheonghae_MB.png",
+  "type": "Decal",
+  "name": "Jersey Cheonghae MB"
+ },
+ {
+  "old": "Cheonghae_MB_pants",
+  "file": "tools/jerseys/out/Cheonghae_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheonghae MB"
+ },
+ {
+  "old": "Cheonghae_SE",
+  "file": "tools/jerseys/out/Cheonghae_SE.png",
+  "type": "Decal",
+  "name": "Jersey Cheonghae SE"
+ },
+ {
+  "old": "Cheonghae_SE_pants",
+  "file": "tools/jerseys/out/Cheonghae_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheonghae SE"
+ },
+ {
+  "old": "Cheonghae_WS",
+  "file": "tools/jerseys/out/Cheonghae_WS.png",
+  "type": "Decal",
+  "name": "Jersey Cheonghae WS"
+ },
+ {
+  "old": "Cheonghae_WS_pants",
+  "file": "tools/jerseys/out/Cheonghae_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheonghae WS"
+ },
+ {
+  "old": "Cheongun_MB",
+  "file": "tools/jerseys/out/Cheongun_MB.png",
+  "type": "Decal",
+  "name": "Jersey Cheongun MB"
+ },
+ {
+  "old": "Cheongun_MB_pants",
+  "file": "tools/jerseys/out/Cheongun_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheongun MB"
+ },
+ {
+  "old": "Cheongun_SE",
+  "file": "tools/jerseys/out/Cheongun_SE.png",
+  "type": "Decal",
+  "name": "Jersey Cheongun SE"
+ },
+ {
+  "old": "Cheongun_SE_pants",
+  "file": "tools/jerseys/out/Cheongun_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheongun SE"
+ },
+ {
+  "old": "Cheongun_WS",
+  "file": "tools/jerseys/out/Cheongun_WS.png",
+  "type": "Decal",
+  "name": "Jersey Cheongun WS"
+ },
+ {
+  "old": "Cheongun_WS_pants",
+  "file": "tools/jerseys/out/Cheongun_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheongun WS"
+ },
+ {
+  "old": "Foxes_MB",
+  "file": "tools/jerseys/out/Foxes_MB.png",
+  "type": "Decal",
+  "name": "Jersey Foxes MB"
+ },
+ {
+  "old": "Foxes_MB_pants",
+  "file": "tools/jerseys/out/Foxes_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Foxes MB"
+ },
+ {
+  "old": "Foxes_SE",
+  "file": "tools/jerseys/out/Foxes_SE.png",
+  "type": "Decal",
+  "name": "Jersey Foxes SE"
+ },
+ {
+  "old": "Foxes_SE_pants",
+  "file": "tools/jerseys/out/Foxes_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Foxes SE"
+ },
+ {
+  "old": "Foxes_WS",
+  "file": "tools/jerseys/out/Foxes_WS.png",
+  "type": "Decal",
+  "name": "Jersey Foxes WS"
+ },
+ {
+  "old": "Foxes_WS_pants",
+  "file": "tools/jerseys/out/Foxes_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Foxes WS"
+ },
+ {
+  "old": "Garam_MB",
+  "file": "tools/jerseys/out/Garam_MB.png",
+  "type": "Decal",
+  "name": "Jersey Garam MB"
+ },
+ {
+  "old": "Garam_MB_pants",
+  "file": "tools/jerseys/out/Garam_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Garam MB"
+ },
+ {
+  "old": "Garam_SE",
+  "file": "tools/jerseys/out/Garam_SE.png",
+  "type": "Decal",
+  "name": "Jersey Garam SE"
+ },
+ {
+  "old": "Garam_SE_pants",
+  "file": "tools/jerseys/out/Garam_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Garam SE"
+ },
+ {
+  "old": "Garam_WS",
+  "file": "tools/jerseys/out/Garam_WS.png",
+  "type": "Decal",
+  "name": "Jersey Garam WS"
+ },
+ {
+  "old": "Garam_WS_pants",
+  "file": "tools/jerseys/out/Garam_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Garam WS"
+ },
+ {
+  "old": "Haeoreum_MB",
+  "file": "tools/jerseys/out/Haeoreum_MB.png",
+  "type": "Decal",
+  "name": "Jersey Haeoreum MB"
+ },
+ {
+  "old": "Haeoreum_MB_pants",
+  "file": "tools/jerseys/out/Haeoreum_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeoreum MB"
+ },
+ {
+  "old": "Haeoreum_SE",
+  "file": "tools/jerseys/out/Haeoreum_SE.png",
+  "type": "Decal",
+  "name": "Jersey Haeoreum SE"
+ },
+ {
+  "old": "Haeoreum_SE_pants",
+  "file": "tools/jerseys/out/Haeoreum_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeoreum SE"
+ },
+ {
+  "old": "Haeoreum_WS",
+  "file": "tools/jerseys/out/Haeoreum_WS.png",
+  "type": "Decal",
+  "name": "Jersey Haeoreum WS"
+ },
+ {
+  "old": "Haeoreum_WS_pants",
+  "file": "tools/jerseys/out/Haeoreum_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeoreum WS"
+ },
+ {
+  "old": "Haeyang_MB",
+  "file": "tools/jerseys/out/Haeyang_MB.png",
+  "type": "Decal",
+  "name": "Jersey Haeyang MB"
+ },
+ {
+  "old": "Haeyang_MB_pants",
+  "file": "tools/jerseys/out/Haeyang_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeyang MB"
+ },
+ {
+  "old": "Haeyang_SE",
+  "file": "tools/jerseys/out/Haeyang_SE.png",
+  "type": "Decal",
+  "name": "Jersey Haeyang SE"
+ },
+ {
+  "old": "Haeyang_SE_pants",
+  "file": "tools/jerseys/out/Haeyang_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeyang SE"
+ },
+ {
+  "old": "Haeyang_WS",
+  "file": "tools/jerseys/out/Haeyang_WS.png",
+  "type": "Decal",
+  "name": "Jersey Haeyang WS"
+ },
+ {
+  "old": "Haeyang_WS_pants",
+  "file": "tools/jerseys/out/Haeyang_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeyang WS"
+ },
+ {
+  "old": "Herons_MB",
+  "file": "tools/jerseys/out/Herons_MB.png",
+  "type": "Decal",
+  "name": "Jersey Herons MB"
+ },
+ {
+  "old": "Herons_MB_pants",
+  "file": "tools/jerseys/out/Herons_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Herons MB"
+ },
+ {
+  "old": "Herons_SE",
+  "file": "tools/jerseys/out/Herons_SE.png",
+  "type": "Decal",
+  "name": "Jersey Herons SE"
+ },
+ {
+  "old": "Herons_SE_pants",
+  "file": "tools/jerseys/out/Herons_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Herons SE"
+ },
+ {
+  "old": "Herons_WS",
+  "file": "tools/jerseys/out/Herons_WS.png",
+  "type": "Decal",
+  "name": "Jersey Herons WS"
+ },
+ {
+  "old": "Herons_WS_pants",
+  "file": "tools/jerseys/out/Herons_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Herons WS"
+ },
+ {
+  "old": "Ironworks_MB",
+  "file": "tools/jerseys/out/Ironworks_MB.png",
+  "type": "Decal",
+  "name": "Jersey Ironworks MB"
+ },
+ {
+  "old": "Ironworks_MB_pants",
+  "file": "tools/jerseys/out/Ironworks_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Ironworks MB"
+ },
+ {
+  "old": "Ironworks_SE",
+  "file": "tools/jerseys/out/Ironworks_SE.png",
+  "type": "Decal",
+  "name": "Jersey Ironworks SE"
+ },
+ {
+  "old": "Ironworks_SE_pants",
+  "file": "tools/jerseys/out/Ironworks_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Ironworks SE"
+ },
+ {
+  "old": "Ironworks_WS",
+  "file": "tools/jerseys/out/Ironworks_WS.png",
+  "type": "Decal",
+  "name": "Jersey Ironworks WS"
+ },
+ {
+  "old": "Ironworks_WS_pants",
+  "file": "tools/jerseys/out/Ironworks_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Ironworks WS"
+ },
+ {
+  "old": "Skyhawks_MB",
+  "file": "tools/jerseys/out/Skyhawks_MB.png",
+  "type": "Decal",
+  "name": "Jersey Skyhawks MB"
+ },
+ {
+  "old": "Skyhawks_MB_pants",
+  "file": "tools/jerseys/out/Skyhawks_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Skyhawks MB"
+ },
+ {
+  "old": "Skyhawks_SE",
+  "file": "tools/jerseys/out/Skyhawks_SE.png",
+  "type": "Decal",
+  "name": "Jersey Skyhawks SE"
+ },
+ {
+  "old": "Skyhawks_SE_pants",
+  "file": "tools/jerseys/out/Skyhawks_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Skyhawks SE"
+ },
+ {
+  "old": "Skyhawks_WS",
+  "file": "tools/jerseys/out/Skyhawks_WS.png",
+  "type": "Decal",
+  "name": "Jersey Skyhawks WS"
+ },
+ {
+  "old": "Skyhawks_WS_pants",
+  "file": "tools/jerseys/out/Skyhawks_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Skyhawks WS"
+ },
+ {
+  "old": "Storm_MB",
+  "file": "tools/jerseys/out/Storm_MB.png",
+  "type": "Decal",
+  "name": "Jersey Storm MB"
+ },
+ {
+  "old": "Storm_MB_pants",
+  "file": "tools/jerseys/out/Storm_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Storm MB"
+ },
+ {
+  "old": "Storm_SE",
+  "file": "tools/jerseys/out/Storm_SE.png",
+  "type": "Decal",
+  "name": "Jersey Storm SE"
+ },
+ {
+  "old": "Storm_SE_pants",
+  "file": "tools/jerseys/out/Storm_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Storm SE"
+ },
+ {
+  "old": "Storm_WS",
+  "file": "tools/jerseys/out/Storm_WS.png",
+  "type": "Decal",
+  "name": "Jersey Storm WS"
+ },
+ {
+  "old": "Storm_WS_pants",
+  "file": "tools/jerseys/out/Storm_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Storm WS"
+ },
+ {
+  "old": "Thunder_MB",
+  "file": "tools/jerseys/out/Thunder_MB.png",
+  "type": "Decal",
+  "name": "Jersey Thunder MB"
+ },
+ {
+  "old": "Thunder_MB_pants",
+  "file": "tools/jerseys/out/Thunder_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Thunder MB"
+ },
+ {
+  "old": "Thunder_SE",
+  "file": "tools/jerseys/out/Thunder_SE.png",
+  "type": "Decal",
+  "name": "Jersey Thunder SE"
+ },
+ {
+  "old": "Thunder_SE_pants",
+  "file": "tools/jerseys/out/Thunder_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Thunder SE"
+ },
+ {
+  "old": "Thunder_WS",
+  "file": "tools/jerseys/out/Thunder_WS.png",
+  "type": "Decal",
+  "name": "Jersey Thunder WS"
+ },
+ {
+  "old": "Thunder_WS_pants",
+  "file": "tools/jerseys/out/Thunder_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Thunder WS"
+ }
+]

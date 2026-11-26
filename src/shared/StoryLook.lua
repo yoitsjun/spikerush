@@ -7,6 +7,8 @@
 local Players = game:GetService("Players")
 
 local Config = require(script.Parent.Config)
+local Assets = require(script.Parent.Assets)
+local Roster = require(script.Parent.Roster)
 
 local StoryLook = {}
 local ST = Config.Story
@@ -86,11 +88,49 @@ local function seatAccessories(model)
 	return model
 end
 
+-- A face's team jersey over its clothes (Assets.Jerseys[kitKey][role]: a classic shirt and pants
+-- drawn for the story; the owner, 2026-11-26, "try to make your own jerseys"). Nothing for a kit
+-- without jerseys (the camp's bibs, the one-off teams). `role` defaults to the roster's.
+function StoryLook.dress(model, kitKey, id, role)
+	local kit = model and kitKey and Assets.Jerseys and Assets.Jerseys[kitKey]
+	local r = Roster.get and id and Roster.get(id)
+	local set = kit and kit[role or (r and r.Role) or "WS"]
+	if not set then
+		return false
+	end
+	for _, c in ipairs(model:GetChildren()) do
+		if c:IsA("Shirt") or c:IsA("Pants") or c:IsA("ShirtGraphic") then
+			c:Destroy()
+		end
+	end
+	local shirt = Instance.new("Shirt")
+	shirt.ShirtTemplate = "rbxassetid://" .. tostring(set.Shirt)
+	shirt.Parent = model
+	local pants = Instance.new("Pants")
+	pants.PantsTemplate = "rbxassetid://" .. tostring(set.Pants)
+	pants.Parent = model
+	return true
+end
+
+-- The kits faces wear in the scenes being played, over their cast rows' (a chapter's CastKits:
+-- Rui a Heron in chapter 6). StoryMenu sets it before a stage's scenes.
+StoryLook.castKits = {}
+
 -- A rig of a cast member (R15), or nil when it wouldn't build. `shirt` and `shorts` as
--- StoryLook.describe's. Yields.
+-- StoryLook.describe's; `kitKey`, a team whose jersey it wears (else the chapter's or its own
+-- cast row's Kit). Yields.
 -- (plainBody: the usual R15 body and head in place of the avatar's own: a cutscene that needs a
 -- whole figure, from a headless avatar too; its clothes and accessories stay)
-function StoryLook.build(id, shirt, shorts, plainBody)
+function StoryLook.build(id, shirt, shorts, plainBody, kitKey)
+	local model = StoryLook.buildBare(id, shirt, shorts, plainBody)
+	if model then
+		local c = ST.Cast[id] or {}
+		StoryLook.dress(model, kitKey or StoryLook.castKits[id] or c.Kit, id)
+	end
+	return model
+end
+
+function StoryLook.buildBare(id, shirt, shorts, plainBody)
 	local ok, model = pcall(function()
 		local d = StoryLook.describe(id, shirt, shorts)
 		if plainBody then

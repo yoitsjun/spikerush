@@ -6514,6 +6514,32 @@ do
 		"2-12's first clear gives the awakened Kanta and Noeul; a player already past it gets them on joining", text)
 end
 
+print("== the story's team jerseys ==")
+do
+	-- (Assets.lua needs the engine; its Jerseys table is plain data, read out of the file)
+	local fh = io.open("src/shared/Assets.lua", "r")
+	local src = fh:read("a")
+	fh:close()
+	local block = src:match("Assets%.Jerseys = (%b{})")
+	local AssetsJ = { Jerseys = block and load("return " .. block)() or {} }
+	local StoryJ = require("Story")
+	-- every jersey set is a story kit with a shirt and pants per role (StoryLook.dress)
+	local ok, n = true, 0
+	for kit, roles in pairs(AssetsJ.Jerseys or {}) do
+		n = n + 1
+		ok = ok and Config.Story.Kits[kit] ~= nil
+		for _, r in ipairs({ "WS", "MB", "SE" }) do
+			ok = ok and type(roles[r]) == "table" and type(roles[r].Shirt) == "number" and type(roles[r].Pants) == "number"
+		end
+	end
+	check(ok and n >= 12, "every team jersey is a story kit, with a shirt and pants for each role", n .. " teams")
+	-- in a match the other team wears the stage's kit and your teammates their chapter's
+	local s63 = StoryJ.stage("6-3")
+	local s11 = StoryJ.stage("1-1")
+	check(StoryJ.jerseyKit(s63, "yejun") == "Storm" and StoryJ.jerseyKit(s63, "taesan") == "Herons" and StoryJ.jerseyKit(s11, "daichi") == "Garam" and StoryJ.jerseyKit(s63, "nobody") == nil,
+		"a story match dresses its foes in the stage's kit and your teammates in their chapter's")
+end
+
 print("== determinism ==")
 do
 	local root = apexRoot(SP, 4 * K)

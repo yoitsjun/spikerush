@@ -728,4 +728,22 @@ function Assets.sanitize(inst)
 	return inst
 end
 
+-- The story's team jerseys (tools/jerseys/gen.py draws them; uploaded to the group 2026-11-26):
+-- classic shirt and pants images per team (Config.Story.Kits' keys) and role, one number each
+-- (a story team has one wing spiker, one middle and one setter). StoryLook.dress puts them on.
+Assets.Jerseys = {
+	Baekho = { WS = { Shirt = 118787148981669, Pants = 111744076975095 }, MB = { Shirt = 116160952678995, Pants = 104118336550788 }, SE = { Shirt = 116392071749022, Pants = 95917282278339 } },
+	Cheonghae = { WS = { Shirt = 140138545432280, Pants = 72217867386119 }, MB = { Shirt = 80054259123749, Pants = 108538038923621 }, SE = { Shirt = 115337894351674, Pants = 102038224075532 } },
+	Cheongun = { WS = { Shirt = 118150180558045, Pants = 77815418719591 }, MB = { Shirt = 87701412816593, Pants = 84990157791367 }, SE = { Shirt = 113058977937598, Pants = 133544844875754 } },
+	Foxes = { WS = { Shirt = 88148012545139, Pants = 115422425410749 }, MB = { Shirt = 137897272062203, Pants = 79811209746611 }, SE = { Shirt = 90605155975356, Pants = 139411957330568 } },
+	Garam = { WS = { Shirt = 120708161151597, Pants = 94987491841118 }, MB = { Shirt = 99578875186638, Pants = 133193904785411 }, SE = { Shirt = 133824312788933, Pants = 127443276865639 } },
+	Haeoreum = { WS = { Shirt = 84100738212494, Pants = 131991393254195 }, MB = { Shirt = 98025247934301, Pants = 129723640811481 }, SE = { Shirt = 135911981983771, Pants = 72518201317075 } },
+	Haeyang = { WS = { Shirt = 84453472951348, Pants = 138964179250112 }, MB = { Shirt = 100871498630584, Pants = 75183716231347 }, SE = { Shirt = 73134471916954, Pants = 99310581635614 } },
+	Herons = { WS = { Shirt = 92565829017788, Pants = 94002257207616 }, MB = { Shirt = 102177027102948, Pants = 88854353505970 }, SE = { Shirt = 75504517009712, Pants = 89252679587192 } },
+	Ironworks = { WS = { Shirt = 71579557343597, Pants = 89939818991952 }, MB = { Shirt = 80293951893011, Pants = 130427699070700 }, SE = { Shirt = 87800162501845, Pants = 100092721006167 } },
+	Skyhawks = { WS = { Shirt = 112097402160479, Pants = 94178658916835 }, MB = { Shirt = 85993764615696, Pants = 104763958856668 }, SE = { Shirt = 87464189665788, Pants = 137826018926384 } },
+	Storm = { WS = { Shirt = 125908088073671, Pants = 108889000768412 }, MB = { Shirt = 124400403376270, Pants = 133339341475741 }, SE = { Shirt = 128785324318901, Pants = 90062883164323 } },
+	Thunder = { WS = { Shirt = 86601906672027, Pants = 74712173891261 }, MB = { Shirt = 131469959485396, Pants = 81111250563775 }, SE = { Shirt = 114482357696213, Pants = 118075016697058 } },
+}
+
 return Assets

@@ -115,7 +115,7 @@ local function portrait(vp, id, kitKey, pose, full)
 			if k and not ST.Cast[id] then
 				shirt, shorts = k[1], k[2] -- (a character with no look of its own wears its team's kit)
 			end
-			local ok, model = pcall(StoryLook.build, id, shirt, shorts)
+			local ok, model = pcall(StoryLook.build, id, shirt, shorts, nil, kitKey)
 			rigs[key] = (ok and model) or false
 		end
 		local t0 = os.clock()
@@ -762,6 +762,8 @@ function StoryMenu.enter(key)
 		blur.Size = 0
 	end
 	local scene = StoryScript[key] and StoryScript[key].intro or {}
+	local _, sceneCh = Story.stage(key)
+	StoryLook.castKits = (sceneCh and sceneCh.CastKits) or {}
 	local started = mods.StoryDialogue.play(scene, { title = { label = "Story " .. Story.label(key), name = stage.Name } }, function()
 		entering = false
 		if Story.isMatch(stage) then
@@ -822,6 +824,8 @@ local function onNext()
 		if blur then
 			blur.Size = 0
 		end
+		local _, sceneCh = Story.stage(m.key)
+		StoryLook.castKits = (sceneCh and sceneCh.CastKits) or {}
 		if not mods.StoryDialogue.play(scene, {}, toList) then
 			toList()
 		end
@@ -1001,6 +1005,7 @@ if game:GetService("RunService"):IsStudio() then
 			local it = list[i]
 			if it then
 				task.delay(0.4, function()
+					StoryLook.castKits = ch.CastKits or {}
 					mods.StoryDialogue.play(it.scene, { title = it.title }, nextScene)
 				end)
 			else

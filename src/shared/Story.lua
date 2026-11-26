@@ -380,6 +380,31 @@ function Story.castName(id)
 	return c and c.Name or tostring(id)
 end
 
+-- The team jersey a face wears in a stage's match (Assets.Jerseys' key): the other team's is the
+-- stage's Kit, your teammates' their chapter's Kit; nil for anyone else.
+local function has(list, id)
+	for _, v in ipairs(list or {}) do
+		if v == id then
+			return true
+		end
+	end
+	return false
+end
+
+function Story.jerseyKit(stage, id)
+	if not stage then
+		return nil
+	end
+	if has(stage.Foes, id) then
+		return stage.Kit
+	end
+	if has(stage.Mates, id) then
+		local e = BY_KEY[stage.Key]
+		return e and e.chapter.Kit or nil
+	end
+	return nil
+end
+
 -- A cast member's shirt and shorts colours (nil without a kit).
 function Story.kit(id)
 	local c = Story.cast(id)

@@ -20,6 +20,7 @@ local Cups = require(Shared.Cups)
 local Characters = require(Shared.Characters)
 local Spins = require(Shared.Spins)
 local StoryLook = require(Shared.StoryLook)
+local Story = require(Shared.Story)
 
 local BotService = {}
 local reg
@@ -1407,6 +1408,11 @@ function BotService.spawn(e)
 		if d:IsA("LuaSourceContainer") then
 			d:Destroy()
 		end
+	end
+	-- a story face in its team's jersey: the other team the stage's, yours your chapter's
+	-- (Story.jerseyKit; StoryLook.dress)
+	if e.storyLook and reg.TeamService.story then
+		StoryLook.dress(model, Story.jerseyKit(reg.TeamService.story, e.storyLook), e.storyLook, e.role)
 	end
 	model.Name = e.id
 	model:SetAttribute("EntityId", e.id)
