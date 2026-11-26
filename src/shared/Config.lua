@@ -3795,9 +3795,11 @@ Config.Story = {
 		-- Ice cold and known for his beauty; everyone, his own team included, thinks Shu is a girl, and
 		-- nobody knows yet ("shu is ice cold, and known for his beauty. nobody knows hes a femboy yet",
 		-- "everyone thinks shu is a girl too"): only after he loses does the tsundere come out.
-		-- his look is a Roblox account's avatar (the owner: "here is shu's avatar"); the rest only if it
-		-- can't load
-		natsuki = { Name = "Shu", UserId = 4240179361, Skin = Color3.fromRGB(245, 205, 170), Hair = 62234425, Kit = "Baekho", Scale = 0.94 },
+		-- His look: the avatar the owner gave him ("here is shu's avatar", a Roblox account's), copied
+		-- piece by piece as it was on 2026-11-25, so the account changing its avatar doesn't change him
+		-- (the owner: "shu's avatar is changing dynamically... go back to the female one he had and lock
+		-- that in place"): its head, hair, shirt and pants, skin and build.
+		natsuki = { Name = "Shu", Skin = Color3.fromRGB(189, 188, 189), Hair = 113437321002069, Kit = "Baekho", Accessories = { Head = 108052524034650, Shirt = 10752453625, Pants = 11573089344, MoodAnimation = 14618207727, BodyTypeScale = 0.32 } },
 		insoo = { Name = "Yano", Skin = Color3.fromRGB(204, 142, 105), Hair = 376548738, Kit = "Baekho", Scale = 1.06 },
 		theo = { Name = "Ray", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Baekho", Scale = 0.96 },
 		-- the other teams' players, named by the owner, 2026-11-14: "add this name somewhere in the story
