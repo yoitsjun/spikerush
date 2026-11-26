@@ -46,7 +46,6 @@ local POSE = {
 	Crouch = pose({ Waist = { 28, 0, 0 }, Neck = { -18, 0, 0 }, LeftShoulder = { -50, 0, -12 }, RightShoulder = { -50, 0, 12 }, LeftElbow = { 10, 0, 0 }, RightElbow = { 10, 0, 0 }, LeftHip = { 55, 0, 0 }, RightHip = { 55, 0, 0 }, LeftKnee = { -80, 0, 0 }, RightKnee = { -80, 0, 0 } }),
 	Rise = pose({ Waist = { -6, 0, 0 }, Neck = { -6, 0, 0 }, LeftShoulder = { 170, 0, -14 }, RightShoulder = { 170, 0, 14 }, LeftElbow = { 6, 0, 0 }, RightElbow = { 6, 0, 0 }, LeftHip = { 10, 0, 0 }, RightHip = { 4, 0, 0 }, LeftKnee = { -20, 0, 0 }, RightKnee = { -10, 0, 0 } }),
 	Cock = pose({ Waist = { -18, -24, 0 }, Neck = { -20, 10, 0 }, LeftShoulder = { 150, 0, -24 }, LeftElbow = { 8, 0, 0 }, RightShoulder = { 172, 0, 26 }, RightElbow = { 110, 0, 0 }, LeftHip = { 20, 0, 0 }, RightHip = { -10, 0, 0 }, LeftKnee = { -40, 0, 0 }, RightKnee = { -50, 0, 0 } }),
-	Reach = pose({ Waist = { -22, 32, 10 }, Neck = { -24, 14, 0 }, RightShoulder = { 165, 0, 34 }, RightElbow = { 12, 0, 0 }, LeftShoulder = { 70, 0, -62 }, LeftElbow = { 40, 0, 0 }, LeftHip = { 85, 0, -10 }, LeftKnee = { -105, 0, 0 }, RightHip = { 28, 0, 8 }, RightKnee = { -60, 0, 0 } }), -- (the owner's picture: twisted, an arm up at the ball, a knee tucked)
 	Hit = pose({ Waist = { 24, 18, 0 }, Neck = { 12, -6, 0 }, LeftShoulder = { 30, 0, -26 }, LeftElbow = { 30, 0, 0 }, RightShoulder = { 120, 0, 8 }, RightElbow = { 4, 0, 0 }, LeftHip = { 30, 0, 0 }, RightHip = { 16, 0, 0 }, LeftKnee = { -30, 0, 0 }, RightKnee = { -24, 0, 0 } }),
 }
 
@@ -109,31 +108,33 @@ local function stage()
 	-- blue free zone, its lines, a padded net (z = 0), and stands full of people behind it (-x, the
 	-- side the camera looks toward); the far side (+z) is where the ball comes down
 	part(Vector3.new(80, 1, 100), CFrame.new(0, -0.5, 0), Color3.fromRGB(28, 110, 150))
-	part(Vector3.new(18, 0.06, 36), CFrame.new(0, 0.01, 0), Color3.fromRGB(232, 120, 44))
-	for _, z in ipairs({ -18, -6, 0, 6, 18 }) do
-		part(Vector3.new(18.3, 0.08, 0.3), CFrame.new(0, 0.03, z), WHITE)
+	-- (the net as long as the owner's reference: "net is way too small in comparison to the video ...
+	-- make it way longer"; posts at x = +-16, a 0.6-stud mesh, a thick tape; the court widened to fit)
+	part(Vector3.new(28, 0.06, 40), CFrame.new(0, 0.01, 0), Color3.fromRGB(232, 120, 44))
+	for _, z in ipairs({ -20, -6, 0, 6, 20 }) do
+		part(Vector3.new(28.3, 0.08, 0.3), CFrame.new(0, 0.03, z), WHITE)
 	end
-	for _, x in ipairs({ -9, 9 }) do
-		part(Vector3.new(0.3, 0.08, 36.3), CFrame.new(x, 0.03, 0), WHITE)
+	for _, x in ipairs({ -14, 14 }) do
+		part(Vector3.new(0.3, 0.08, 40.3), CFrame.new(x, 0.03, 0), WHITE)
 	end
-	for _, x in ipairs({ -10.5, 10.5 }) do
-		part(Vector3.new(0.45, 8.6, 0.45), CFrame.new(x, 4.3, 0), Color3.fromRGB(205, 210, 220))
-		part(Vector3.new(1, 2.4, 1), CFrame.new(x, 1.2, 0), Color3.fromRGB(240, 110, 40)) -- the padding
+	for _, x in ipairs({ -16, 16 }) do
+		part(Vector3.new(0.5, 8.6, 0.5), CFrame.new(x, 4.3, 0), Color3.fromRGB(205, 210, 220))
+		part(Vector3.new(1.1, 2.4, 1.1), CFrame.new(x, 1.2, 0), Color3.fromRGB(240, 110, 40)) -- the padding
 	end
 	-- the net: a dark mesh (strands), a white tape over it, a band under it
-	part(Vector3.new(21, 0.3, 0.12), CFrame.new(0, 7.85, 0), WHITE)
-	part(Vector3.new(21, 0.12, 0.08), CFrame.new(0, 5.4, 0), Color3.fromRGB(30, 30, 36))
-	for i = 0, 5 do
-		part(Vector3.new(21, 0.05, 0.05), CFrame.new(0, 5.4 + i * 0.42, 0), Color3.fromRGB(26, 26, 32))
+	part(Vector3.new(32, 0.45, 0.14), CFrame.new(0, 7.8, 0), WHITE)
+	part(Vector3.new(32, 0.14, 0.1), CFrame.new(0, 5.3, 0), Color3.fromRGB(30, 30, 36))
+	for i = 0, 4 do
+		part(Vector3.new(32, 0.07, 0.07), CFrame.new(0, 5.3 + i * 0.6, 0), Color3.fromRGB(26, 26, 32))
 	end
-	for i = -20, 20 do
-		part(Vector3.new(0.05, 2.45, 0.05), CFrame.new(i * 0.5, 6.62, 0), Color3.fromRGB(26, 26, 32))
+	for i = -26, 26 do
+		part(Vector3.new(0.07, 2.45, 0.07), CFrame.new(i * 0.6, 6.55, 0), Color3.fromRGB(26, 26, 32))
 	end
 	-- the stands: steps rising away from the court, a crowd on them, a wall with a banner
 	local rng = Random.new(7)
 	local CROWD = { Color3.fromRGB(240, 120, 50), Color3.fromRGB(60, 140, 230), Color3.fromRGB(250, 220, 80), WHITE, Color3.fromRGB(230, 70, 90), Color3.fromRGB(90, 200, 120) }
 	for row = 0, 6 do
-		local x = -17 - row * 2.2
+		local x = -20 - row * 2.2
 		local y = 0.9 + row * 1.6
 		part(Vector3.new(2.2, 1.6, 70), CFrame.new(x, y - 0.8, 0), Color3.fromRGB(34, 44, 76))
 		for i = 1, 26 do
@@ -143,9 +144,9 @@ local function stage()
 			part(Vector3.new(0.7, 0.7, 0.7), CFrame.new(x, y + 1.65, z), Color3.fromRGB(240, 200, 170))
 		end
 	end
-	part(Vector3.new(1, 22, 100), CFrame.new(-34, 11, 0), Color3.fromRGB(20, 24, 44))
-	part(Vector3.new(0.3, 2, 60), CFrame.new(-33.3, 13.5, 0), Color3.fromRGB(240, 120, 50))
-	local ball = part(Vector3.new(1.3, 1.3, 1.3), CFrame.new(0, -20, 0), Color3.fromRGB(250, 230, 90), Enum.PartType.Ball)
+	part(Vector3.new(1, 22, 100), CFrame.new(-37, 11, 0), Color3.fromRGB(20, 24, 44))
+	part(Vector3.new(0.3, 2, 60), CFrame.new(-36.3, 13.5, 0), Color3.fromRGB(240, 120, 50))
+	local ball = part(Vector3.new(1.9, 1.9, 1.9), CFrame.new(0, -20, 0), Color3.fromRGB(250, 230, 90), Enum.PartType.Ball) -- (the owner: "make the ball bigger")
 	return { gui = gui, vp = vp, cam = cam, fx = fx, fade = fade, shake = shake, back = back, court = court, ball = ball, glow = glow }
 end
 
@@ -455,25 +456,163 @@ SCENES.thunderclap = function(st, at, cancelled)
 	end
 end
 
--- Kaien's Tsunami, cut like the owner's reference (2026-11-26: "we can make kaien's spike look like
--- this"; "after this frame, make him jump, at this angle and add like his little typhoon jump below
--- him, then continue on with the animation" with a picture of the reach, "make him face the other way
--- tho"; "wave should rise out behind him around here", over the tape): shots one after another:
---   0.00 at the net, on his face as he loads
---   0.45 low under him as he leaps, a little water typhoon (FxMeshes.TideSpout) spinning up beneath him
---   0.95 close in, circling him through a flip
---   1.30 the ball close up, spray streaming off it
---   1.50 from below by the post: him twisted in the air, reaching up for the ball (facing left)
---   1.80 from behind the net: him over the tape, ball overhead, and the wave rising behind him
---   2.20 the hit, then wide: the ball pancaked on the far floor, the wave crashing down
+-- Kaien's Tsunami, rotoscoped from the owner's reference video (2026-11-26: "i want the animation down
+-- to a tee"; matched in Blender frame by frame against the video, his rig posed with poseModel's own
+-- maths). The take is one long camera move: behind him at the net with the ball up on his hand, the
+-- toss, a whip along the net and up as he launches off a little water typhoon ("add like his little
+-- typhoon jump below him"), circling him close as he rises with his arms spread, a whip past the net,
+-- up from under his feet into the reach, rising over the tape as the ball drops onto his hand, then
+-- across the net over the tape while the wave rises behind him ("wave should rise out behind him
+-- around here"), and the hit, wide from under the net. He spikes from the left side of the net ("make
+-- him spike on either the left or right hand side"); he stays clear of the net all the way ("he's
+-- clipping through the net yk": checked every 1/40 s in Blender).
+-- TSUNAMI_TAKE: keys at t seconds. pose: p (his root), r (root angles), j (joint angles, CFrame.Angles
+-- degrees); cam: pos, look, roll, fov; ball: pos, or hand (riding his right hand, studs past it,
+-- and front: studs in front of it, the owner's "in front o the top portion of his hand");
+-- `cut` = jump to this key instead of easing into it. Positions run through a Catmull-Rom spline,
+-- rotations blend key to key (CFrame:Lerp), exactly as the Blender match did.
+local TSUNAMI_TAKE = {
+	pose = {
+		{ t = 0, p = { -10, 3.2, -3.2 }, r = { 0, 90, 0 }, j = { LeftHip = { 4, 0, 0 }, LeftShoulder = { -12, 0, -6 }, Neck = { 8, 0, 0 }, RightHip = { -4, 0, 0 }, RightShoulder = { 160, 0, 0 } } }, -- toss
+		{ t = 0.75, p = { -10, 3.2, -3.2 }, r = { 0, 90, 0 }, j = { LeftHip = { 4, 0, 0 }, LeftShoulder = { -12, 0, -6 }, Neck = { 8, 0, 0 }, RightHip = { -4, 0, 0 }, RightShoulder = { 160, 0, 0 } } }, -- toss
+		{ t = 0.85, p = { -10, 3.25, -3.2 }, r = { 0, 90, 0 }, j = { LeftHip = { 4, 0, 0 }, LeftShoulder = { -20, 0, -6 }, Neck = { 18, 0, 0 }, RightHip = { -4, 0, 0 }, RightShoulder = { 178, 0, 4 } } }, -- tossed
+		{ t = 0.9, p = { -10, 3.12, -3.2 }, r = { 0, 112, 0 }, j = { LeftHip = { 50, 0, 0 }, LeftKnee = { -75, 0, 0 }, LeftShoulder = { -50, 0, -10 }, Neck = { 10, 0, 0 }, RightHip = { 50, 0, 0 }, RightKnee = { -75, 0, 0 }, RightShoulder = { -50, 0, 10 }, Waist = { -22, 0, 0 } } }, -- dip
+		{ t = 0.95, p = { -10, 3.12, -3.2 }, r = { 0, 135, 0 }, j = { LeftHip = { 50, 0, 0 }, LeftKnee = { -75, 0, 0 }, LeftShoulder = { -50, 0, -10 }, Neck = { 10, 0, 0 }, RightHip = { 50, 0, 0 }, RightKnee = { -75, 0, 0 }, RightShoulder = { -50, 0, 10 }, Waist = { -22, 0, 0 } } }, -- dip
+		{ t = 1, p = { -10, 4.8, -3.1 }, r = { 0, 160, 0 }, j = { LeftHip = { 6, 0, 0 }, LeftKnee = { -8, 0, 0 }, LeftShoulder = { 40, 0, -60 }, Neck = { 6, 0, 0 }, RightHip = { -6, 0, 0 }, RightKnee = { -8, 0, 0 }, RightShoulder = { 40, 0, 60 }, Waist = { 6, 0, 0 } } }, -- lift
+		{ t = 1.05, p = { -10, 8.5, -3 }, r = { 0, 180, 0 }, j = { LeftHip = { 6, 0, 0 }, LeftKnee = { -8, 0, 0 }, LeftShoulder = { 40, 0, -60 }, Neck = { 6, 0, 0 }, RightHip = { -6, 0, 0 }, RightKnee = { -8, 0, 0 }, RightShoulder = { 40, 0, 60 }, Waist = { 6, 0, 0 } } }, -- lift
+		{ t = 1.15, p = { -10, 9.4, -3.4 }, r = { 0, -135, 0 }, j = { LeftElbow = { 10, 0, 0 }, LeftHip = { 26, 0, -4 }, LeftKnee = { -12, 0, 0 }, LeftShoulder = { 20, 0, -112 }, Neck = { 4, 0, 0 }, RightElbow = { 10, 0, 0 }, RightHip = { -16, 0, 4 }, RightKnee = { -20, 0, 0 }, RightShoulder = { 20, 0, 112 }, Waist = { 8, 0, 0 } } }, -- wings
+		{ t = 1.25, p = { -10, 9.6, -3.3 }, r = { 0, -90, 0 }, j = { LeftElbow = { 10, 0, 0 }, LeftHip = { 26, 0, -4 }, LeftKnee = { -12, 0, 0 }, LeftShoulder = { 20, 0, -112 }, Neck = { 4, 0, 0 }, RightElbow = { 10, 0, 0 }, RightHip = { -16, 0, 4 }, RightKnee = { -20, 0, 0 }, RightShoulder = { 20, 0, 112 }, Waist = { 8, 0, 0 } } }, -- wings
+		{ t = 2.35, p = { -10, 9.8, -3.2 }, r = { 0, -90, 0 }, j = { LeftElbow = { 10, 0, 0 }, LeftHip = { 26, 0, -4 }, LeftKnee = { -12, 0, 0 }, LeftShoulder = { 20, 0, -112 }, Neck = { 4, 0, 0 }, RightElbow = { 10, 0, 0 }, RightHip = { -16, 0, 4 }, RightKnee = { -20, 0, 0 }, RightShoulder = { 20, 0, 112 }, Waist = { 8, 0, 0 } } }, -- wings
+		{ t = 2.4, p = { -10, 9.2, -3.1 }, r = { 0, -135, 0 }, j = { LeftElbow = { 4, 0, 0 }, LeftHip = { 42, 0, -10 }, LeftKnee = { -90, 0, 0 }, LeftShoulder = { 168, 0, -10 }, Neck = { 22, -8, 0 }, RightElbow = { 90, 0, 0 }, RightHip = { 18, 0, 10 }, RightKnee = { -95, 0, 0 }, RightShoulder = { 82.4, 13, 120.9 }, Waist = { 22, 18, 0 } } }, -- reach
+		{ t = 2.55, p = { -10, 8.7, -2.5 }, r = { 0, 180, 0 }, j = { LeftElbow = { 4, 0, 0 }, LeftHip = { 42, 0, -10 }, LeftKnee = { -90, 0, 0 }, LeftShoulder = { 168, 0, -10 }, Neck = { 22, -8, 0 }, RightElbow = { 90, 0, 0 }, RightHip = { 18, 0, 10 }, RightKnee = { -95, 0, 0 }, RightShoulder = { 82.4, 13, 120.9 }, Waist = { 22, 18, 0 } } }, -- reach
+		{ t = 3.4, p = { -10, 8.2, -2.45 }, r = { 0, 180, 0 }, j = { LeftElbow = { 4, 0, 0 }, LeftHip = { 42, 0, -10 }, LeftKnee = { -90, 0, 0 }, LeftShoulder = { 168, 0, -10 }, Neck = { 22, -8, 0 }, RightElbow = { 90, 0, 0 }, RightHip = { 18, 0, 10 }, RightKnee = { -95, 0, 0 }, RightShoulder = { 82.4, 13, 120.9 }, Waist = { 22, 18, 0 } } }, -- reach
+		{ t = 3.65, p = { -10, 7.05, -2.4 }, r = { 0, 180, 0 }, j = { LeftElbow = { 20, 0, 0 }, LeftHip = { 8, 0, -6 }, LeftKnee = { -14, 0, 0 }, LeftShoulder = { 40, 0, -30 }, Neck = { 6, 0, 0 }, RightElbow = { 2, 0, 0 }, RightHip = { 2, 0, 6 }, RightKnee = { -18, 0, 0 }, RightShoulder = { 176, 0, -12 }, Waist = { 4, 0, 0 } } }, -- hang
+		{ t = 5.55, p = { -10, 7, -2.4 }, r = { 0, 180, 0 }, j = { LeftElbow = { 20, 0, 0 }, LeftHip = { 8, 0, -6 }, LeftKnee = { -14, 0, 0 }, LeftShoulder = { 40, 0, -30 }, Neck = { 6, 0, 0 }, RightElbow = { 2, 0, 0 }, RightHip = { 2, 0, 6 }, RightKnee = { -18, 0, 0 }, RightShoulder = { 176, 0, -12 }, Waist = { 4, 0, 0 } } }, -- hang
+		{ t = 5.6, p = { -10, 7, -2.6 }, r = { 0, 180, 0 }, j = { LeftElbow = { 20, 0, 0 }, LeftHip = { 36, 0, -4 }, LeftKnee = { -30, 0, 0 }, LeftShoulder = { -20, 0, -24 }, Neck = { -6, 0, 0 }, RightElbow = { 6, 0, 0 }, RightHip = { 24, 0, 4 }, RightKnee = { -36, 0, 0 }, RightShoulder = { 70, 0, 6 }, Waist = { -26, 0, 0 } } }, -- hit
+		{ t = 5.7, p = { -10, 5.2, -2.6 }, r = { 0, 180, 0 }, j = { LeftElbow = { 20, 0, 0 }, LeftHip = { 36, 0, -4 }, LeftKnee = { -30, 0, 0 }, LeftShoulder = { -20, 0, -24 }, Neck = { -6, 0, 0 }, RightElbow = { 6, 0, 0 }, RightHip = { 24, 0, 4 }, RightKnee = { -36, 0, 0 }, RightShoulder = { 70, 0, 6 }, Waist = { -26, 0, 0 } } }, -- hit
+		{ t = 5.8, p = { -10, 3.1, -2.5 }, r = { 0, 180, 0 }, j = { LeftElbow = { 24, 0, 0 }, LeftHip = { 70, 0, -8 }, LeftKnee = { -100, 0, 0 }, LeftShoulder = { -24, 0, -20 }, Neck = { 18, 0, 0 }, RightElbow = { 30, 0, 0 }, RightHip = { 50, 0, 8 }, RightKnee = { -80, 0, 0 }, RightShoulder = { 30, 0, 14 }, Waist = { -30, 0, 0 } } }, -- land
+		{ t = 6.95, p = { -10, 3.1, -2.5 }, r = { 0, 180, 0 }, j = { LeftElbow = { 24, 0, 0 }, LeftHip = { 70, 0, -8 }, LeftKnee = { -100, 0, 0 }, LeftShoulder = { -24, 0, -20 }, Neck = { 18, 0, 0 }, RightElbow = { 30, 0, 0 }, RightHip = { 50, 0, 8 }, RightKnee = { -80, 0, 0 }, RightShoulder = { 30, 0, 14 }, Waist = { -30, 0, 0 } } }, -- land
+	},
+	cam = {
+		{ t = 0, pos = { -10.46, 5.26, -8.1 }, look = { -10.46, 5.56, -1.2 }, roll = 0, fov = 70 },
+		{ t = 0.75, pos = { -10.43, 5.6, -6.8 }, look = { -10.43, 5.9, -1.2 }, roll = 0, fov = 70 },
+		{ t = 0.85, pos = { -10.3, 5.5, -6.1 }, look = { -10.6, 6.2, -1.2 }, roll = 0, fov = 70 },
+		{ t = 0.95, pos = { -10.6, 5.4, -6 }, look = { -24, 5.6, -2.2 }, roll = 0, fov = 70 },
+		{ t = 1.05, pos = { -13, 2, -5.2 }, look = { -7, 14, -3 }, roll = 0, fov = 70 },
+		{ t = 1.15, pos = { -6, 2, -4.7 }, look = { -2, 0, -3.7 }, roll = 0, fov = 70 },
+		{ t = 1.25, pos = { -1, 0.6, -4.2 }, look = { 10, 0.4, -3.7 }, roll = 0, fov = 70 },
+		{ t = 1.3, pos = { 4, 0.35, -3.9 }, look = { -10, 4.5, -3.3 }, roll = 0, fov = 70 },
+		{ t = 1.35, pos = { 1, 0.6, -3.7 }, look = { -10, 7, -3.3 }, roll = 25, fov = 70 },
+		{ t = 1.4, pos = { -7.4, 6, -3.6 }, look = { -10, 9, -2.5 }, roll = 10, fov = 70 },
+		{ t = 1.5, pos = { -7.4, 7.4, -5.3 }, look = { -9.7, 8.2, -3.4 }, roll = 0, fov = 70 },
+		{ t = 1.95, pos = { -6.8, 7, -4.9 }, look = { -9.8, 8.4, -3.3 }, roll = 0, fov = 70 },
+		{ t = 2.2, pos = { -6, 6.4, -3.7 }, look = { -10, 9.6, -3.3 }, roll = 0, fov = 70 },
+		{ t = 2.3, pos = { -5.6, 6.8, -3.4 }, look = { -10, 9.8, -3.3 }, roll = 0, fov = 70 },
+		{ t = 2.35, pos = { -5, 9.4, -3.3 }, look = { -10, 9.7, -3.3 }, roll = 0, fov = 70 },
+		{ t = 2.4, pos = { -8, 8.6, -2 }, look = { -9, 7.5, -0.2 }, roll = 0, fov = 70 },
+		{ t = 2.5, pos = { -9.2, 4, -1.8 }, look = { -9.4, 0, -1.7 }, roll = 0, fov = 70 },
+		{ t = 2.55, pos = { -8.8, 3.4, -5.2 }, look = { -10, 9, -2.5 }, roll = 0, fov = 70 },
+		{ t = 2.8, pos = { -7.7, 4, -9.5 }, look = { -7, 9.8, -2.5 }, roll = 0, fov = 70 },
+		{ t = 3.3, pos = { -7.5, 3.8, -9.9 }, look = { -7, 9.5, -2.5 }, roll = 0, fov = 70 },
+		{ t = 3.4, pos = { -11, 7.4, -0.05 }, look = { -10.6, 9.2, -2.5 }, roll = 0, fov = 70 },
+		{ t = 3.5, pos = { -9, 8.5, 2.6 }, look = { -9.9, 9, -2.5 }, roll = 0, fov = 70 },
+		{ t = 3.6, pos = { -9.6, 8.3, 4.8 }, look = { -9.9, 9.1, -2.5 }, roll = 0, fov = 70 },
+		{ t = 3.65, pos = { -9.6, 8.2, 3.2 }, look = { -10, 8.4, -2.4 }, roll = -3, fov = 70, cut = true },
+		{ t = 3.7, pos = { -9.6, 8.2, 3.4 }, look = { -10, 8.4, -2.4 }, roll = 0, fov = 70 },
+		{ t = 5.55, pos = { -9.6, 8, 10.3 }, look = { -10, 8.3, -2.4 }, roll = 0, fov = 70 },
+		{ t = 5.6, pos = { -9.4, 0.8, 6.5 }, look = { -9.6, 3.5, -3 }, roll = 0, fov = 70, cut = true },
+		{ t = 6.95, pos = { -9.4, 0.8, 6.5 }, look = { -9.6, 3.5, -3 }, roll = 0, fov = 70 },
+	},
+	ball = {
+		{ t = 0, pos = { -10, 6.8, -3.2 }, hand = 1.1 },
+		{ t = 0.75, pos = { -10, 6.8, -3.2 }, hand = 1.1 },
+		{ t = 0.8, pos = { -10.3, 7.6, -3.2 } },
+		{ t = 0.9, pos = { -10.4, 10.5, -3.1 } },
+		{ t = 1.05, pos = { -10.4, 16, -3 } },
+		{ t = 2.5, pos = { -9, 13, -1.7 } },
+		{ t = 2.8, pos = { -7.5, 13.3, -2.2 } },
+		{ t = 3.3, pos = { -7.6, 13, -2.2 } },
+		{ t = 3.5, pos = { -10.8, 11, -2 } },
+		{ t = 3.6, pos = { -11.1, 10.4, -2.4 }, hand = 0.5, front = 1 },
+		{ t = 5.6, pos = { -11.1, 10.4, -1.2 }, hand = 0.5, front = 1 },
+		{ t = 5.65, pos = { -10.6, 5, 0.9 } },
+		{ t = 5.7, pos = { -10.6, 0.65, 1.6 } },
+		{ t = 6.95, pos = { -10.6, 0.65, 1.6 } },
+	},
+}
+
+local function takeSeg(keys, t)
+	if t <= keys[1].t then
+		return 1, 0
+	end
+	for i = 1, #keys - 1 do
+		if t < keys[i + 1].t then
+			if keys[i + 1].cut then
+				return i, 0
+			end
+			return i, (t - keys[i].t) / (keys[i + 1].t - keys[i].t)
+		end
+	end
+	return #keys, 0
+end
+
+local function takeSpline(keys, field, t)
+	local i, u = takeSeg(keys, t)
+	local n = #keys
+	local function k(j)
+		local a = keys[math.clamp(j, 1, n)][field]
+		return Vector3.new(a[1], a[2], a[3])
+	end
+	if i >= n or u == 0 then
+		return k(i)
+	end
+	local a = (keys[i].cut or i == 1) and k(i) or k(i - 1)
+	local d = (i + 2 > n or keys[i + 2].cut) and k(i + 1) or k(i + 2)
+	local b, c = k(i), k(i + 1)
+	local u2, u3 = u * u, u * u * u
+	return 0.5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (3 * b - a - 3 * c + d) * u3)
+end
+
+local function takeLin(keys, field, t, default)
+	local i, u = takeSeg(keys, t)
+	local a = keys[i][field] or default
+	local b = keys[math.min(i + 1, #keys)][field] or default
+	return a + (b - a) * u
+end
+
+local function takeAngles(a)
+	return CFrame.Angles(rad(a[1]), rad(a[2]), rad(a[3]))
+end
+
+local function takeJoints(keys, t)
+	local i, u = takeSeg(keys, t)
+	local a, b = keys[i].j, keys[math.min(i + 1, #keys)].j
+	local out = {}
+	for name, v in pairs(a) do
+		out[name] = takeAngles(v):Lerp(b[name] and takeAngles(b[name]) or CFrame.identity, u)
+	end
+	for name, v in pairs(b) do
+		if not a[name] then
+			out[name] = CFrame.identity:Lerp(takeAngles(v), u)
+		end
+	end
+	return out
+end
+
+local function takeRoot(keys, t)
+	local i, u = takeSeg(keys, t)
+	local ra, rb = takeAngles(keys[i].r), takeAngles(keys[math.min(i + 1, #keys)].r)
+	return CFrame.new(takeSpline(keys, "p", t)) * ra:Lerp(rb, u)
+end
+
 SCENES.tsunami = function(st, at, cancelled)
 	local rig = actor(st, "kaien")
 	if not rig then
 		return
 	end
-	local face = CFrame.Angles(0, math.pi, 0) -- facing +z, the net
-	local Z0 = -3.5
-	local HIT = 2.2
+	local T = TSUNAMI_TAKE
+	local END = T.pose[#T.pose].t
+	local hand = rig.model:FindFirstChild("RightHand")
 	st.vp.Ambient = Color3.fromRGB(90, 115, 150)
 	st.vp.LightColor = Color3.fromRGB(210, 235, 255)
 	local fxm = ReplicatedStorage:FindFirstChild("FxMeshes")
@@ -493,7 +632,7 @@ SCENES.tsunami = function(st, at, cancelled)
 	local wave, waveSize = mesh("TideWave", WATER)
 	local crest, crestSize = mesh("TideCrest", WHITE)
 	local crestK = (crestSize and waveSize) and crestSize.Y / waveSize.Y or 1
-	local spout, spoutSize = mesh("TideSpout", Color3.fromRGB(120, 200, 255))
+	local spout = mesh("TideSpout", Color3.fromRGB(120, 200, 255))
 	local drops = {}
 	local function spray(at0, n, speed, color)
 		for i = 1, n do
@@ -501,176 +640,143 @@ SCENES.tsunami = function(st, at, cancelled)
 			table.insert(drops, { p = d, v = Vector3.new((math.random() - 0.5) * speed, speed * (0.5 + math.random() * 0.7), (math.random() - 0.5) * speed), at = at0 })
 		end
 	end
-	TweenService:Create(st.fade, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
-	sound("BigSplash", 0.6)
-	local leapt, rose, hit, landed = false, false, false, false
-	local flipped, closed, reached = false, false, false
 	local orbit = {}
+	for i = 1, 10 do
+		local o = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.25 + math.random() * 0.3), Color = (i % 2 == 0) and WHITE or Color3.fromRGB(120, 200, 255), Material = Enum.Material.SmoothPlastic, Transparency = 1 }, st.vp)
+		table.insert(orbit, { p = o, a = i / 10 * math.pi * 2, r = 1.8 + math.random() * 0.8, y = (math.random() - 0.5) * 3 })
+	end
+	TweenService:Create(st.fade, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
+	local fired = {}
+	local function once(key, t, at0)
+		if t >= at0 and not fired[key] then
+			fired[key] = true
+			return true
+		end
+		return false
+	end
+	local landed = false
 	local lastT = 0
 	while not cancelled() do
 		local t = at()
-		if t >= HIT + 1.1 then
+		if t >= END then
 			break
 		end
 		local dt = math.clamp(t - lastT, 0, 0.05)
 		lastT = t
-		-- his body
-		local jumpY, joints, flip = 0, POSE.Crouch, 0
-		if t < 0.45 then
-			joints = POSE.Crouch
-		elseif t < 0.95 then
-			local k = (t - 0.45) / 0.5
-			jumpY = 7 * ease(k)
-			joints = blend(POSE.Crouch, POSE.Rise, math.min(1, k * 2))
-		elseif t < 1.3 then
-			local k = (t - 0.95) / 0.35
-			jumpY = 7 + 0.6 * math.sin(k * math.pi)
-			flip = k * math.pi * 2
-			joints = blend(POSE.Rise, POSE.Crouch, math.sin(k * math.pi))
-		elseif t < 1.8 then
-			jumpY = 7.3
-			joints = blend(POSE.Rise, POSE.Reach, math.min(1, (t - 1.3) / 0.2))
-		elseif t < HIT then
-			jumpY = 7.3
-			joints = blend(POSE.Reach, POSE.Cock, math.min(1, (t - 1.8) / 0.2))
-		else
-			jumpY = math.max(0, 7.3 - math.max(0, t - HIT - 0.3) * 9)
-			joints = blend(POSE.Cock, POSE.Hit, math.min(1, (t - HIT) / 0.06))
+		-- him, the camera
+		local root = takeRoot(T.pose, t)
+		mods.AnimationController.poseModel(rig, takeJoints(T.pose, t), root)
+		local rp = root.Position
+		local feet = rp.Y - 3.2
+		st.cam.CFrame = CFrame.lookAt(takeSpline(T.cam, "pos", t), takeSpline(T.cam, "look", t)) * CFrame.Angles(0, 0, rad(takeLin(T.cam, "roll", t, 0)))
+		st.cam.FieldOfView = takeLin(T.cam, "fov", t, 70)
+		-- the ball: on his hand, or along its path; flattened where it lands
+		local bk = T.ball[(takeSeg(T.ball, t))]
+		if not landed then
+			if bk.hand and hand then
+				st.ball.CFrame = hand.CFrame * CFrame.new(0, -bk.hand, bk.front or 0) -- (front: toward his chest side)
+			else
+				st.ball.CFrame = CFrame.new(takeSpline(T.ball, "pos", t))
+			end
 		end
-		local body = CFrame.new(0, 2.9 + jumpY, Z0) * face
-		mods.AnimationController.poseModel(rig, joints, body * CFrame.new(0, 0.6, 0) * CFrame.Angles(-flip, 0, 0) * CFrame.new(0, -0.6, 0))
-		local hand = Vector3.new(0, 2.9 + jumpY + 2.6, Z0 + 1.2)
-		-- the typhoon: spinning up from the floor to his feet as he leaves it, gone by the flip
+		-- the typhoon: from the floor up to his feet, from the takeoff through the shots from below
 		if spout then
-			if t >= 0.4 and t < 1.15 then
-				local h = math.max(0.5, jumpY + 0.6)
-				local w = h * spoutSize.X / spoutSize.Y
+			if t >= 0.88 and t < 2.45 then
+				local h = math.max(0.6, feet + 0.3)
+				local w = math.min(3.4, 0.8 + h * 0.45)
 				spout.Size = Vector3.new(w, h, w)
-				spout.CFrame = CFrame.new(0, h / 2, Z0) * CFrame.Angles(0, t * 14, 0)
-				spout.Transparency = 0.1 + 0.9 * math.clamp((t - 0.95) / 0.2, 0, 1)
+				spout.CFrame = CFrame.new(rp.X, h / 2, rp.Z) * CFrame.Angles(0, t * 14, 0)
+				spout.Transparency = 0.1 + 0.9 * math.max(math.clamp((0.98 - t) / 0.1, 0, 1), math.clamp((t - 2.3) / 0.15, 0, 1))
 			else
 				spout.Transparency = 1
 			end
 		end
-		if not leapt and t >= 0.45 then
-			leapt = true
-			sound("TsunamiRush", 0.5)
-			spray(Vector3.new(0, 0.4, Z0), 18, 16, Color3.fromRGB(140, 210, 255))
+		-- water circling him in the air
+		local airborne = t >= 1.0 and t < 2.45
+		for _, o in ipairs(orbit) do
+			if airborne then
+				local a = o.a + t * 6
+				o.p.CFrame = CFrame.new(rp + Vector3.new(math.cos(a) * o.r, o.y, math.sin(a) * o.r))
+				o.p.Transparency = 0
+			else
+				o.p.Transparency = 1
+			end
+		end
+		-- the wave: rising behind him while he hangs over the tape, crashing after the hit
+		if wave then
+			local rise = math.clamp((t - 3.8) / 0.6, 0, 1)
+			local fall = math.clamp((t - 5.75) / 0.9, 0, 1)
+			local h = math.max(0.3, 12 * ease(rise) * (1 - 0.85 * fall))
+			-- (the mesh is 1.35x deeper than tall: its front edge held 2.5 studs behind him, so all of
+			-- it stays at his back until it crashes forward after the hit)
+			local d = h * waveSize.Z / waveSize.Y
+			local z = rp.Z - 2.5 - d / 2 + 3 * math.clamp((t - 5.6) / 0.5, 0, 1)
+			local turn = CFrame.Angles(0, TIDE_TURN, 0)
+			wave.Size = Vector3.new(14, h, d)
+			wave.CFrame = CFrame.new(rp.X, h / 2, z) * turn
+			wave.Transparency = (rise <= 0) and 1 or (0.1 + 0.9 * fall)
+			if crest then
+				crest.Size = Vector3.new(14, h * crestK, d)
+				crest.CFrame = CFrame.new(rp.X, h * crestK / 2, z) * turn
+				crest.Transparency = (rise <= 0) and 1 or fall
+			end
+		end
+		-- the beats
+		if once("toss", t, 0.8) then
+			sound("BigSplash", 0.35)
+		end
+		if once("leap", t, 0.95) then
+			sound("TsunamiRush", 0.55)
+			spray(Vector3.new(rp.X, 0.4, rp.Z), 18, 16, Color3.fromRGB(140, 210, 255))
 			flashScreen(st, Color3.fromRGB(200, 235, 255), 0.25, 0.3)
 			speedLines(st, 22, WHITE, Vector2.new(0.5, 0.35))
 			st.shakeUntil, st.shakeAmp = t + 0.25, 12
 		end
-		-- the beats inside the air: the flip, the ball, the reach
-		if not flipped and t >= 0.95 then
-			flipped = true
+		if once("rise", t, 1.3) then
 			speedLines(st, 18, Color3.fromRGB(170, 220, 255))
+		end
+		if once("spread", t, 2.35) then
+			ring(st, Vector2.new(0.5, 0.45), Color3.fromRGB(150, 210, 255), 520)
+			flashScreen(st, WHITE, 0.15, 0.6)
+		end
+		if once("reach", t, 2.55) then
+			speedLines(st, 26, WHITE)
 			sound("BigSplash", 0.4)
 		end
-		if not closed and t >= 1.3 then
-			closed = true
-			speedLines(st, 26, WHITE)
-			ring(st, Vector2.new(0.5, 0.5), Color3.fromRGB(150, 210, 255), 500)
-		end
-		if not reached and t >= 1.5 then
-			reached = true
-			flashScreen(st, WHITE, 0.15, 0.5)
-		end
-		-- water orbiting him while he's in the air
-		if t >= 0.5 and t < HIT then
-			if #orbit == 0 then
-				for i = 1, 10 do
-					local o = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.25 + math.random() * 0.3), Color = (i % 2 == 0) and WHITE or Color3.fromRGB(120, 200, 255), Material = Enum.Material.SmoothPlastic }, st.vp)
-					table.insert(orbit, { p = o, a = i / 10 * math.pi * 2, r = 1.6 + math.random() * 0.8, y = (math.random() - 0.5) * 3 })
-				end
-			end
-			for _, o in ipairs(orbit) do
-				local a = o.a + t * 6
-				o.p.CFrame = CFrame.new(Vector3.new(math.cos(a) * o.r, 2.9 + jumpY + o.y, Z0 + math.sin(a) * o.r))
-				o.p.Transparency = 0
-			end
-		elseif #orbit > 0 then
-			for _, o in ipairs(orbit) do
-				o.p.Transparency = 1
-			end
-		end
-		-- the wave: rising behind him over the tape, curling over him, crashing after the hit
-		if wave then
-			local rise = math.clamp((t - 1.8) / 0.35, 0, 1)
-			local fall = math.clamp((t - HIT - 0.2) / 0.8, 0, 1)
-			local h = math.max(0.3, 11 * ease(rise) * (1 - 0.85 * fall))
-			local z = Z0 - 3.2 + 2.5 * math.clamp((t - HIT) / 0.4, 0, 1)
-			local d = h * waveSize.Z / waveSize.Y
-			local turn = CFrame.Angles(0, TIDE_TURN, 0)
-			wave.Size = Vector3.new(10, h, d)
-			wave.CFrame = CFrame.new(0, h / 2, z) * turn
-			wave.Transparency = (rise <= 0) and 1 or (0.1 + 0.9 * fall)
-			if crest then
-				crest.Size = Vector3.new(10, h * crestK, d)
-				crest.CFrame = CFrame.new(0, h * crestK / 2, z) * turn
-				crest.Transparency = (rise <= 0) and 1 or fall
-			end
-			if not rose and rise > 0 then
-				rose = true
-				sound("BigSplash", 0.8)
-				flashScreen(st, Color3.fromRGB(60, 150, 230), 0.35, 0.35)
-				spray(Vector3.new(0, 0.5, Z0 - 3), 24, 20)
-				st.shakeUntil, st.shakeAmp = t + 0.35, 14
-			end
-		end
-		-- the ball
-		if t < HIT then
-			local k = math.clamp((t - 0.5) / 0.6, 0, 1)
-			st.ball.CFrame = CFrame.new(Vector3.new(0, 3, Z0 + 1.2):Lerp(hand + Vector3.new(0, 1.1, 0), ease(k)))
-		elseif not landed then
-			if not hit then
-				hit = true
-				sound("TsunamiCrash", 0.8)
-				impactFrame(st)
-				speedLines(st, 30, WHITE, Vector2.new(0.5, 0.4))
-				st.shakeUntil, st.shakeAmp = t + 0.3, 20
-			end
-			local k = math.clamp((t - HIT) / 0.2, 0, 1)
-			st.ball.CFrame = CFrame.new(Vector3.new(0, 11, Z0 + 2):Lerp(Vector3.new(0, 0.6, Z0 + 14.6), k))
-			if k >= 1 then
-				landed = true
-				pancake(st.ball, Vector3.new(0, 0, Z0 + 14.6))
-				spray(Vector3.new(0, 0.6, Z0 + 14.6), 40, 24)
-				flashScreen(st, Color3.fromRGB(180, 225, 255), 0.3, 0.2)
-				ring(st, Vector2.new(0.62, 0.62), WHITE, 700)
-				st.shakeUntil, st.shakeAmp = t + 0.4, 22
-			end
-		end
-		if t >= 1.3 and t < 1.5 and math.random() < 0.6 then
+		if t >= 3.4 and t < 3.6 and math.random() < 0.6 then
 			spray(st.ball.Position, 1, 3, Color3.fromRGB(180, 220, 255))
 		end
-		shakeStep(st, t)
+		if once("over", t, 3.65) then
+			flashScreen(st, WHITE, 0.15, 0.5)
+		end
+		if once("wave", t, 3.8) then
+			sound("BigSplash", 0.8)
+			flashScreen(st, Color3.fromRGB(60, 150, 230), 0.35, 0.35)
+			spray(Vector3.new(rp.X, 0.5, rp.Z - 3.6), 24, 20)
+			st.shakeUntil, st.shakeAmp = t + 0.35, 14
+		end
+		if once("hit", t, 5.6) then
+			sound("TsunamiCrash", 0.85)
+			impactFrame(st)
+			speedLines(st, 30, WHITE, Vector2.new(0.5, 0.4))
+			st.shakeUntil, st.shakeAmp = t + 0.3, 20
+		end
+		if not landed and t >= T.ball[#T.ball - 1].t then
+			landed = true
+			local p = st.ball.Position
+			pancake(st.ball, Vector3.new(p.X, 0, p.Z))
+			spray(Vector3.new(p.X, 0.6, p.Z), 40, 24)
+			flashScreen(st, Color3.fromRGB(180, 225, 255), 0.3, 0.2)
+			ring(st, Vector2.new(0.45, 0.7), WHITE, 700)
+			st.shakeUntil, st.shakeAmp = t + 0.4, 22
+			sound("BigSplash", 0.7)
+		end
 		for _, dd in ipairs(drops) do
 			dd.v = dd.v + Vector3.new(0, -40, 0) * dt
 			dd.at = dd.at + dd.v * dt
 			dd.p.CFrame = CFrame.new(dd.at)
 		end
-		-- the shots
-		local focus = Vector3.new(0, 2.9 + jumpY + 0.5, Z0)
-		if t < 0.45 then
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(2.2, 3.4, Z0 + 5.5), Vector3.new(0, 2.6, Z0))
-		elseif t < 0.95 then
-			-- low, almost under him, looking up as he goes and the typhoon spins up below him
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(3.5, 0.5, Z0 - 2.5), focus + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, rad(-10))
-		elseif t < 1.3 then
-			local a = (t - 0.95) / 0.35 * math.pi * 0.9 + 0.3
-			st.cam.CFrame = CFrame.lookAt(focus + Vector3.new(math.cos(a) * 5, 0.8, math.sin(a) * 5), focus)
-		elseif t < 1.5 then
-			local b = st.ball.Position
-			st.cam.CFrame = CFrame.lookAt(b + Vector3.new(2.2, -0.4, 1.8), b)
-		elseif t < 1.8 then
-			-- from below by the post, him reaching up for the ball, the net on the left
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(-6, 4, Z0 + 1.5), focus + Vector3.new(0, 1.8, 0.8)) * CFrame.Angles(0, 0, rad(6))
-		elseif t < HIT + 0.05 then
-			-- from behind the net: him over the tape, the wave rising behind him
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(1.5, 8.5, 6), focus + Vector3.new(0, 1.5, 0))
-		else
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(28, 8, Z0 + 6), Vector3.new(0, 3, Z0 + 8))
-		end
+		shakeStep(st, t)
 		RunService.RenderStepped:Wait()
 	end
 	TweenService:Create(st.fade, TweenInfo.new(0.3), { BackgroundTransparency = 0 }):Play()
