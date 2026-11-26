@@ -2221,8 +2221,8 @@ Config.Abilities = {
 		TsunamiDrainMul = 1.5,
 		Max = 100,
 		CleanAt = 0.35, -- a receive this good or better fills the gauge
-		CleanGain = 25, -- ("this should be pretty easy to charge": four clean receives, three perfect)
-		PerfectGain = 40,
+		CleanGain = 35, -- ("this should be pretty easy to charge", then "make it 2-3 recs": three clean receives, two perfect)
+		PerfectGain = 50,
 		FloodCut = { Speed = 15, Jump = 10 },
 		GeyserLift = 0.35, -- metres on his hitting point (Kuro's gold jump)
 		UndertowSlow = 0.15,
