@@ -3821,7 +3821,7 @@ Config.Story = {
 		yejun = { Name = "YeJun", UserId = 559391029, Skin = Color3.fromRGB(240, 196, 160), Hair = 553918777, Kit = "Thunder", Scale = 1.06 },
 		-- chapter 2: YeJun's teammates at Byeorak High (B tier: "his team is like all b tiers"; the
 		-- roster's names until the owner names them), Mr. Bae's old team, the regionals' first round
-		yoonseo = { Name = "Yeeun", Kit = "Thunder" },
+		yoonseo = { Name = "Doyun", Kit = "Thunder" }, -- (the owner, 2026-11-25: "rename yeeun", too near YeJun; the story's name only, the roster keeps Yeeun)
 		genji = { Name = "Isao", Kit = "Thunder" },
 		minho = { Name = "Taemin", Kit = "Alumni", Scale = 1.04 },
 		takumi = { Name = "Shota", Kit = "Alumni", Scale = 1.06 },
