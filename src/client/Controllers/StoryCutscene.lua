@@ -46,6 +46,7 @@ local POSE = {
 	Crouch = pose({ Waist = { 28, 0, 0 }, Neck = { -18, 0, 0 }, LeftShoulder = { -50, 0, -12 }, RightShoulder = { -50, 0, 12 }, LeftElbow = { 10, 0, 0 }, RightElbow = { 10, 0, 0 }, LeftHip = { 55, 0, 0 }, RightHip = { 55, 0, 0 }, LeftKnee = { -80, 0, 0 }, RightKnee = { -80, 0, 0 } }),
 	Rise = pose({ Waist = { -6, 0, 0 }, Neck = { -6, 0, 0 }, LeftShoulder = { 170, 0, -14 }, RightShoulder = { 170, 0, 14 }, LeftElbow = { 6, 0, 0 }, RightElbow = { 6, 0, 0 }, LeftHip = { 10, 0, 0 }, RightHip = { 4, 0, 0 }, LeftKnee = { -20, 0, 0 }, RightKnee = { -10, 0, 0 } }),
 	Cock = pose({ Waist = { -18, -24, 0 }, Neck = { -20, 10, 0 }, LeftShoulder = { 150, 0, -24 }, LeftElbow = { 8, 0, 0 }, RightShoulder = { 172, 0, 26 }, RightElbow = { 110, 0, 0 }, LeftHip = { 20, 0, 0 }, RightHip = { -10, 0, 0 }, LeftKnee = { -40, 0, 0 }, RightKnee = { -50, 0, 0 } }),
+	Reach = pose({ Waist = { -22, 32, 10 }, Neck = { -24, 14, 0 }, RightShoulder = { 165, 0, 34 }, RightElbow = { 12, 0, 0 }, LeftShoulder = { 70, 0, -62 }, LeftElbow = { 40, 0, 0 }, LeftHip = { 85, 0, -10 }, LeftKnee = { -105, 0, 0 }, RightHip = { 28, 0, 8 }, RightKnee = { -60, 0, 0 } }), -- (the owner's picture: twisted, an arm up at the ball, a knee tucked)
 	Hit = pose({ Waist = { 24, 18, 0 }, Neck = { 12, -6, 0 }, LeftShoulder = { 30, 0, -26 }, LeftElbow = { 30, 0, 0 }, RightShoulder = { 120, 0, 8 }, RightElbow = { 4, 0, 0 }, LeftHip = { 30, 0, 0 }, RightHip = { 16, 0, 0 }, LeftKnee = { -30, 0, 0 }, RightKnee = { -24, 0, 0 } }),
 }
 
@@ -187,6 +188,55 @@ local function shard(parent, y, angle, dur, color)
 	make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0), NumberSequenceKeypoint.new(0.85, 0), NumberSequenceKeypoint.new(1, 1) }) }, s)
 	TweenService:Create(s, TweenInfo.new(dur, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = UDim2.fromScale(1.6, y - 0.1) }):Play()
 	task.delay(dur + 0.05, s.Destroy, s)
+end
+
+-- 2D effects over the shot (the owner: "make sure to add effects and all that")
+-- a full-screen flash of `color` fading over `dur`
+local function flashScreen(st, color, dur, from)
+	local f = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BackgroundTransparency = from or 0, BorderSizePixel = 0, ZIndex = 8 }, st.fx)
+	TweenService:Create(f, TweenInfo.new(dur, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 }):Play()
+	task.delay(dur + 0.05, f.Destroy, f)
+end
+
+-- speed lines: thin streaks rushing out from the middle of the screen (or `at`, a scale point)
+local function speedLines(st, n, color, at)
+	local c = at or Vector2.new(0.5, 0.5)
+	for _ = 1, n do
+		local a = math.random() * math.pi * 2
+		local d = Vector2.new(math.cos(a), math.sin(a))
+		local p0 = c + d * (0.12 + math.random() * 0.15)
+		local line = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(p0.X, p0.Y), Size = UDim2.fromScale(0.12 + math.random() * 0.18, 0.004 + math.random() * 0.004), Rotation = math.deg(a), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 6 }, st.fx)
+		local p1 = c + d * (0.9 + math.random() * 0.3)
+		TweenService:Create(line, TweenInfo.new(0.28, Enum.EasingStyle.Quad), { Position = UDim2.fromScale(p1.X, p1.Y), BackgroundTransparency = 1 }):Play()
+		task.delay(0.3, line.Destroy, line)
+	end
+end
+
+-- a shockwave ring opening out from a scale point
+local function ring(st, at, color, size)
+	local img = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(at.X, at.Y), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Shock) or "", ImageColor3 = color, ZIndex = 7 }, st.fx)
+	TweenService:Create(img, TweenInfo.new(0.45, Enum.EasingStyle.Quart), { Size = UDim2.fromOffset(size, size), ImageTransparency = 1 }):Play()
+	task.delay(0.5, img.Destroy, img)
+end
+
+-- the impact frame: a blink of black and white, the way an anime cuts on the hit
+local function impactFrame(st)
+	local b = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, BorderSizePixel = 0, ZIndex = 8 }, st.fx)
+	task.delay(0.05, function()
+		b.BackgroundColor3 = WHITE
+		TweenService:Create(b, TweenInfo.new(0.18), { BackgroundTransparency = 1 }):Play()
+		task.delay(0.2, b.Destroy, b)
+	end)
+end
+
+-- shaking the shot: `amp` pixels until `untilT` (scene time), each frame (the loop calls it)
+local function shakeStep(st, t)
+	if st.shakeUntil and t < st.shakeUntil then
+		local a = st.shakeAmp or 10
+		st.shake.Position = UDim2.fromOffset((math.random() - 0.5) * a, (math.random() - 0.5) * a)
+	else
+		st.shake.Position = UDim2.new()
+	end
 end
 
 -- the character on the court, posed by the frame
@@ -406,11 +456,16 @@ SCENES.thunderclap = function(st, at, cancelled)
 end
 
 -- Kaien's Tsunami, cut like the owner's reference (2026-11-26: "we can make kaien's spike look like
--- this, and as he jumps a wave jumps out from behind him"): shots one after another, each its own
--- camera: at the net on his face as he loads; low under him as he leaps and the wave bursts up
--- behind him; close in, circling, as he flips; the ball close up with spray streaming off it; from
--- behind the net, him over the tape with the ball overhead; then wide, the ball pancaked on the far
--- floor and the wave crashing down.
+-- this"; "after this frame, make him jump, at this angle and add like his little typhoon jump below
+-- him, then continue on with the animation" with a picture of the reach, "make him face the other way
+-- tho"; "wave should rise out behind him around here", over the tape): shots one after another:
+--   0.00 at the net, on his face as he loads
+--   0.45 low under him as he leaps, a little water typhoon (FxMeshes.TideSpout) spinning up beneath him
+--   0.95 close in, circling him through a flip
+--   1.30 the ball close up, spray streaming off it
+--   1.50 from below by the post: him twisted in the air, reaching up for the ball (facing left)
+--   1.80 from behind the net: him over the tape, ball overhead, and the wave rising behind him
+--   2.20 the hit, then wide: the ball pancaked on the far floor, the wave crashing down
 SCENES.tsunami = function(st, at, cancelled)
 	local rig = actor(st, "kaien")
 	if not rig then
@@ -418,32 +473,28 @@ SCENES.tsunami = function(st, at, cancelled)
 	end
 	local face = CFrame.Angles(0, math.pi, 0) -- facing +z, the net
 	local Z0 = -3.5
+	local HIT = 2.2
 	st.vp.Ambient = Color3.fromRGB(90, 115, 150)
 	st.vp.LightColor = Color3.fromRGB(210, 235, 255)
-	-- the wave: our own curling wave and its foam (FxMeshes.TideWave / TideCrest, made in Blender)
 	local fxm = ReplicatedStorage:FindFirstChild("FxMeshes")
-	local srcW = fxm and fxm:FindFirstChild("TideWave")
-	local srcC = fxm and fxm:FindFirstChild("TideCrest")
-	local wave, crest
-	if srcW and srcW:IsA("MeshPart") then
-		wave = srcW:Clone()
-		crest = srcC and srcC:Clone() or nil
-	else
-		wave = Instance.new("Part")
+	local function mesh(name, color)
+		local src = fxm and fxm:FindFirstChild(name)
+		if not (src and src:IsA("MeshPart")) then
+			return nil, nil
+		end
+		local m = src:Clone()
+		m.Anchored = true
+		m.Material = Enum.Material.SmoothPlastic
+		m.Color = color
+		m.Transparency = 1
+		m.Parent = st.vp
+		return m, src.Size
 	end
-	wave.Anchored = true
-	wave.Material = Enum.Material.SmoothPlastic
-	wave.Color = WATER
-	wave.Parent = st.vp
-	if crest then
-		crest.Anchored = true
-		crest.Material = Enum.Material.SmoothPlastic
-		crest.Color = WHITE
-		crest.Parent = st.vp
-	end
-	local native = srcW and srcW.Size or Vector3.new(100, 445, 600)
-	local crestK = (srcC and srcC.Size.Y or native.Y) / native.Y
-	local drops, trail = {}, {}
+	local wave, waveSize = mesh("TideWave", WATER)
+	local crest, crestSize = mesh("TideCrest", WHITE)
+	local crestK = (crestSize and waveSize) and crestSize.Y / waveSize.Y or 1
+	local spout, spoutSize = mesh("TideSpout", Color3.fromRGB(120, 200, 255))
+	local drops = {}
 	local function spray(at0, n, speed, color)
 		for i = 1, n do
 			local d = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.3 + math.random() * 0.5), Color = (i % 3 == 0) and WHITE or (color or WATER), Material = Enum.Material.SmoothPlastic }, st.vp)
@@ -452,16 +503,18 @@ SCENES.tsunami = function(st, at, cancelled)
 	end
 	TweenService:Create(st.fade, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
 	sound("BigSplash", 0.6)
-	local burst, hit, landed = false, false, false
+	local leapt, rose, hit, landed = false, false, false, false
+	local flipped, closed, reached = false, false, false
+	local orbit = {}
 	local lastT = 0
 	while not cancelled() do
 		local t = at()
-		if t >= 3.0 then
+		if t >= HIT + 1.1 then
 			break
 		end
 		local dt = math.clamp(t - lastT, 0, 0.05)
 		lastT = t
-		-- his body: load, leap, a front flip on the way up, cock, hit
+		-- his body
 		local jumpY, joints, flip = 0, POSE.Crouch, 0
 		if t < 0.45 then
 			joints = POSE.Crouch
@@ -469,68 +522,128 @@ SCENES.tsunami = function(st, at, cancelled)
 			local k = (t - 0.45) / 0.5
 			jumpY = 7 * ease(k)
 			joints = blend(POSE.Crouch, POSE.Rise, math.min(1, k * 2))
-		elseif t < 1.35 then
-			local k = (t - 0.95) / 0.4
+		elseif t < 1.3 then
+			local k = (t - 0.95) / 0.35
 			jumpY = 7 + 0.6 * math.sin(k * math.pi)
 			flip = k * math.pi * 2
-			joints = blend(POSE.Rise, POSE.Crouch, math.sin(k * math.pi)) -- (tucked through the flip)
+			joints = blend(POSE.Rise, POSE.Crouch, math.sin(k * math.pi))
 		elseif t < 1.8 then
-			jumpY = 7
-			joints = blend(POSE.Rise, POSE.Cock, math.min(1, (t - 1.35) / 0.25))
+			jumpY = 7.3
+			joints = blend(POSE.Rise, POSE.Reach, math.min(1, (t - 1.3) / 0.2))
+		elseif t < HIT then
+			jumpY = 7.3
+			joints = blend(POSE.Reach, POSE.Cock, math.min(1, (t - 1.8) / 0.2))
 		else
-			jumpY = math.max(0, 7 - math.max(0, t - 2.1) * 9)
-			joints = blend(POSE.Cock, POSE.Hit, math.min(1, (t - 1.8) / 0.06))
+			jumpY = math.max(0, 7.3 - math.max(0, t - HIT - 0.3) * 9)
+			joints = blend(POSE.Cock, POSE.Hit, math.min(1, (t - HIT) / 0.06))
 		end
 		local body = CFrame.new(0, 2.9 + jumpY, Z0) * face
 		mods.AnimationController.poseModel(rig, joints, body * CFrame.new(0, 0.6, 0) * CFrame.Angles(-flip, 0, 0) * CFrame.new(0, -0.6, 0))
 		local hand = Vector3.new(0, 2.9 + jumpY + 2.6, Z0 + 1.2)
-		-- the wave bursts up behind him as he leaves the floor, curls over him, falls after the hit
-		local rise = math.clamp((t - 0.45) / 0.35, 0, 1)
-		local fall = math.clamp((t - 2.0) / 0.8, 0, 1)
-		local h = math.max(0.3, 13 * ease(rise) * (1 - 0.85 * fall))
-		local z = Z0 - 3.2 + 2.5 * math.clamp((t - 1.8) / 0.4, 0, 1)
-		if not burst and t >= 0.45 then
-			burst = true
-			sound("TsunamiRush", 0.7)
-			spray(Vector3.new(0, 0.5, Z0 - 2.5), 18, 18)
-		end
-		if wave:IsA("MeshPart") then
-			local d = h * native.Z / native.Y
-			local turn = CFrame.Angles(0, TIDE_TURN, 0)
-			wave.Size = Vector3.new(16, h, d)
-			wave.CFrame = CFrame.new(0, h / 2, z) * turn
-			if crest then
-				crest.Size = Vector3.new(16, h * crestK, d)
-				crest.CFrame = CFrame.new(0, h * crestK / 2, z) * turn
-				crest.Transparency = fall
+		-- the typhoon: spinning up from the floor to his feet as he leaves it, gone by the flip
+		if spout then
+			if t >= 0.4 and t < 1.15 then
+				local h = math.max(0.5, jumpY + 0.6)
+				local w = h * spoutSize.X / spoutSize.Y
+				spout.Size = Vector3.new(w, h, w)
+				spout.CFrame = CFrame.new(0, h / 2, Z0) * CFrame.Angles(0, t * 14, 0)
+				spout.Transparency = 0.1 + 0.9 * math.clamp((t - 0.95) / 0.2, 0, 1)
+			else
+				spout.Transparency = 1
 			end
-		else
-			wave.Size = Vector3.new(16, h, 3)
-			wave.CFrame = CFrame.new(0, h / 2, z) * CFrame.Angles(rad(-14), 0, 0)
 		end
-		wave.Transparency = 0.1 + 0.9 * fall
-		-- the ball: tossed to his hand, held there through the flip, then hit across the net
-		if t < 1.8 then
+		if not leapt and t >= 0.45 then
+			leapt = true
+			sound("TsunamiRush", 0.5)
+			spray(Vector3.new(0, 0.4, Z0), 18, 16, Color3.fromRGB(140, 210, 255))
+			flashScreen(st, Color3.fromRGB(200, 235, 255), 0.25, 0.3)
+			speedLines(st, 22, WHITE, Vector2.new(0.5, 0.35))
+			st.shakeUntil, st.shakeAmp = t + 0.25, 12
+		end
+		-- the beats inside the air: the flip, the ball, the reach
+		if not flipped and t >= 0.95 then
+			flipped = true
+			speedLines(st, 18, Color3.fromRGB(170, 220, 255))
+			sound("BigSplash", 0.4)
+		end
+		if not closed and t >= 1.3 then
+			closed = true
+			speedLines(st, 26, WHITE)
+			ring(st, Vector2.new(0.5, 0.5), Color3.fromRGB(150, 210, 255), 500)
+		end
+		if not reached and t >= 1.5 then
+			reached = true
+			flashScreen(st, WHITE, 0.15, 0.5)
+		end
+		-- water orbiting him while he's in the air
+		if t >= 0.5 and t < HIT then
+			if #orbit == 0 then
+				for i = 1, 10 do
+					local o = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.25 + math.random() * 0.3), Color = (i % 2 == 0) and WHITE or Color3.fromRGB(120, 200, 255), Material = Enum.Material.SmoothPlastic }, st.vp)
+					table.insert(orbit, { p = o, a = i / 10 * math.pi * 2, r = 1.6 + math.random() * 0.8, y = (math.random() - 0.5) * 3 })
+				end
+			end
+			for _, o in ipairs(orbit) do
+				local a = o.a + t * 6
+				o.p.CFrame = CFrame.new(Vector3.new(math.cos(a) * o.r, 2.9 + jumpY + o.y, Z0 + math.sin(a) * o.r))
+				o.p.Transparency = 0
+			end
+		elseif #orbit > 0 then
+			for _, o in ipairs(orbit) do
+				o.p.Transparency = 1
+			end
+		end
+		-- the wave: rising behind him over the tape, curling over him, crashing after the hit
+		if wave then
+			local rise = math.clamp((t - 1.8) / 0.35, 0, 1)
+			local fall = math.clamp((t - HIT - 0.2) / 0.8, 0, 1)
+			local h = math.max(0.3, 11 * ease(rise) * (1 - 0.85 * fall))
+			local z = Z0 - 3.2 + 2.5 * math.clamp((t - HIT) / 0.4, 0, 1)
+			local d = h * waveSize.Z / waveSize.Y
+			local turn = CFrame.Angles(0, TIDE_TURN, 0)
+			wave.Size = Vector3.new(10, h, d)
+			wave.CFrame = CFrame.new(0, h / 2, z) * turn
+			wave.Transparency = (rise <= 0) and 1 or (0.1 + 0.9 * fall)
+			if crest then
+				crest.Size = Vector3.new(10, h * crestK, d)
+				crest.CFrame = CFrame.new(0, h * crestK / 2, z) * turn
+				crest.Transparency = (rise <= 0) and 1 or fall
+			end
+			if not rose and rise > 0 then
+				rose = true
+				sound("BigSplash", 0.8)
+				flashScreen(st, Color3.fromRGB(60, 150, 230), 0.35, 0.35)
+				spray(Vector3.new(0, 0.5, Z0 - 3), 24, 20)
+				st.shakeUntil, st.shakeAmp = t + 0.35, 14
+			end
+		end
+		-- the ball
+		if t < HIT then
 			local k = math.clamp((t - 0.5) / 0.6, 0, 1)
-			st.ball.CFrame = CFrame.new(Vector3.new(0, 3, Z0 + 1.2):Lerp(hand + Vector3.new(0, 0.8, 0), ease(k)))
+			st.ball.CFrame = CFrame.new(Vector3.new(0, 3, Z0 + 1.2):Lerp(hand + Vector3.new(0, 1.1, 0), ease(k)))
 		elseif not landed then
 			if not hit then
 				hit = true
 				sound("TsunamiCrash", 0.8)
+				impactFrame(st)
+				speedLines(st, 30, WHITE, Vector2.new(0.5, 0.4))
+				st.shakeUntil, st.shakeAmp = t + 0.3, 20
 			end
-			local k = math.clamp((t - 1.8) / 0.2, 0, 1)
-			st.ball.CFrame = CFrame.new(Vector3.new(0, 10.4, Z0 + 2):Lerp(Vector3.new(0, 0.6, Z0 + 14.6), k))
-			table.insert(trail, { at = st.ball.Position })
+			local k = math.clamp((t - HIT) / 0.2, 0, 1)
+			st.ball.CFrame = CFrame.new(Vector3.new(0, 11, Z0 + 2):Lerp(Vector3.new(0, 0.6, Z0 + 14.6), k))
 			if k >= 1 then
 				landed = true
 				pancake(st.ball, Vector3.new(0, 0, Z0 + 14.6))
-				spray(Vector3.new(0, 0.6, Z0 + 14.6), 28, 22)
+				spray(Vector3.new(0, 0.6, Z0 + 14.6), 40, 24)
+				flashScreen(st, Color3.fromRGB(180, 225, 255), 0.3, 0.2)
+				ring(st, Vector2.new(0.62, 0.62), WHITE, 700)
+				st.shakeUntil, st.shakeAmp = t + 0.4, 22
 			end
 		end
-		-- spray streaming off the ball in its close-up
-		if t >= 1.35 and t < 1.55 and math.random() < 0.6 then
+		if t >= 1.3 and t < 1.5 and math.random() < 0.6 then
 			spray(st.ball.Position, 1, 3, Color3.fromRGB(180, 220, 255))
 		end
+		shakeStep(st, t)
 		for _, dd in ipairs(drops) do
 			dd.v = dd.v + Vector3.new(0, -40, 0) * dt
 			dd.at = dd.at + dd.v * dt
@@ -539,24 +652,23 @@ SCENES.tsunami = function(st, at, cancelled)
 		-- the shots
 		local focus = Vector3.new(0, 2.9 + jumpY + 0.5, Z0)
 		if t < 0.45 then
-			-- at the net, on his face as he loads
 			st.cam.CFrame = CFrame.lookAt(Vector3.new(2.2, 3.4, Z0 + 5.5), Vector3.new(0, 2.6, Z0))
 		elseif t < 0.95 then
-			-- low under him: the leap, and the wave bursting up behind him
-			st.cam.CFrame = CFrame.lookAt(Vector3.new(6, 0.8, Z0 + 3.5), focus + Vector3.new(0, 1.5, -1)) * CFrame.Angles(0, 0, rad(-8))
-		elseif t < 1.35 then
-			-- close in, circling him through the flip
-			local a = (t - 0.95) / 0.4 * math.pi * 0.9 + 0.3
+			-- low, almost under him, looking up as he goes and the typhoon spins up below him
+			st.cam.CFrame = CFrame.lookAt(Vector3.new(3.5, 0.5, Z0 - 2.5), focus + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, rad(-10))
+		elseif t < 1.3 then
+			local a = (t - 0.95) / 0.35 * math.pi * 0.9 + 0.3
 			st.cam.CFrame = CFrame.lookAt(focus + Vector3.new(math.cos(a) * 5, 0.8, math.sin(a) * 5), focus)
-		elseif t < 1.55 then
-			-- the ball, close, spray coming off it
+		elseif t < 1.5 then
 			local b = st.ball.Position
 			st.cam.CFrame = CFrame.lookAt(b + Vector3.new(2.2, -0.4, 1.8), b)
-		elseif t < 1.85 then
-			-- from behind the net: him over the tape, the ball overhead
+		elseif t < 1.8 then
+			-- from below by the post, him reaching up for the ball, the net on the left
+			st.cam.CFrame = CFrame.lookAt(Vector3.new(-6, 4, Z0 + 1.5), focus + Vector3.new(0, 1.8, 0.8)) * CFrame.Angles(0, 0, rad(6))
+		elseif t < HIT + 0.05 then
+			-- from behind the net: him over the tape, the wave rising behind him
 			st.cam.CFrame = CFrame.lookAt(Vector3.new(1.5, 8.5, 6), focus + Vector3.new(0, 1.5, 0))
 		else
-			-- wide: the ball comes down on the far floor, the wave crashes
 			st.cam.CFrame = CFrame.lookAt(Vector3.new(28, 8, Z0 + 6), Vector3.new(0, 3, Z0 + 8))
 		end
 		RunService.RenderStepped:Wait()
