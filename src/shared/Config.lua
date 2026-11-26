@@ -3810,7 +3810,9 @@ Config.Story = {
 		-- Herons' tier climbs with them (MateTier).
 		-- The pro teams around YeJun and Valen are A+ (FoeTiers), not S (the owner, 2026-11-26: "i'd
 		-- stay stick with the team not being all s tiers yet. in the spike cross story its also like that
-		-- too", "they can be a+ though"): Beom and Byeol keep their own abilities.
+		-- too", "they can be a+ though", "we can keep one or 2 s tiers, depending on how great the teams
+		-- are"): the Storm, YeJun and two A+; the Skyhawks, the best team in Korea, Valen, Byeol (S)
+		-- and Beom at A+ with his own Rally Cry.
 		-- Locked only for 6-2 (his first match with them) and 6-10 (the Herons' two on the sand): elsewhere
 		-- your own team plays (the owner, 2026-11-26, so S-tier middles and setters aren't wasted).
 		{
@@ -3830,7 +3832,7 @@ Config.Story = {
 				{ Key = "6-2", Name = "Debut", Kind = "Match", Lock = true, MateTier = "B", MateAbilities = { taesan = "Ironclad" }, MateWeak = -4, FoeHold = { ryusei = { Level = 0.6 }, kaori = { Level = 0.6 }, mio = { Level = 0.6 } }, Versus = "Jeonju Foxes", Kit = "Foxes", As = "riku", Mates = { "taesan", "shion" }, Foes = { "ryusei", "kaori", "mio" }, Bots = "A-", Points = 12, Court = "Arena", First = { VP = 220, Gold = 5000 }, Three = { VP = 130, Gold = 3500 } },
 				{ Key = "6-3", Name = "Storm", Kind = "Match", Gold = true, Entrance = "yejun", MateTier = "B", MateAbilities = { taesan = "Ironclad" }, MateWeak = -4, FoeHold = { yejun = { Level = 0.95 } }, FoeTiers = { hayeon = "A+", jinwoo = "A+" }, Score = { 3, 6, 9 }, Versus = "Incheon Storm", Kit = "Storm", As = "riku", Mates = { "taesan", "shion" }, Foes = { "yejun", "hayeon", "jinwoo" }, Bots = "S", Points = 15, Court = "Nationals", First = { VP = 300, Gold = 6500, Lucky = 1 }, Three = { VP = 180, Gold = 4500 } },
 				{ Key = "6-4", Name = "Four Points", Kind = "Story", First = { VP = 200, Gold = 4500 } },
-				{ Key = "6-5", Name = "Practice", Kind = "Match", Gold = true, Entrance = "dante", MateTier = "B+", MateAbilities = { taesan = "Ironclad" }, MateWeak = -3, FoeHold = { dante = { Level = 1 } }, FoeTiers = { joon = "A+", byeol = "A+" }, Score = { 4, 8, 11 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "taesan", "shion" }, Foes = { "dante", "joon", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 320, Gold = 7000, Lucky = 1 }, Three = { VP = 190, Gold = 5000 } },
+				{ Key = "6-5", Name = "Practice", Kind = "Match", Gold = true, Entrance = "dante", MateTier = "B+", MateAbilities = { taesan = "Ironclad" }, MateWeak = -3, FoeHold = { dante = { Level = 1 }, byeol = { Level = 0.85 } }, FoeTiers = { joon = "A+" }, Score = { 4, 8, 11 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "taesan", "shion" }, Foes = { "dante", "joon", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 320, Gold = 7000, Lucky = 1 }, Three = { VP = 190, Gold = 5000 } },
 				{ Key = "6-6", Name = "The Bus", Kind = "Story", First = { VP = 220, Gold = 5000 } },
 				{ Key = "6-7", Name = "Ironworks", Kind = "Match", MateTier = "B+", MateAbilities = { taesan = "Ironclad" }, MateWeak = -2, FoeHold = { shoyo = { Level = 0.8 } }, Versus = "Daegu Ironworks", Kit = "Ironworks", As = "riku", Mates = { "taesan", "shion" }, Foes = { "shoyo", "hotaru", "emiko" }, Bots = "A", Points = 15, Court = "Arena", First = { VP = 280, Gold = 6000 }, Three = { VP = 170, Gold = 4000 } },
 				{ Key = "6-8", Name = "The Sea Wall", Kind = "Story", First = { VP = 220, Gold = 5000 } },
