@@ -3743,8 +3743,9 @@ Config.Story = {
 		-- shu yano and ray"
 		-- Shu (the owner, 2026-11-25: "make him a femboy, who is a tsundere towards the main character.
 		-- he gains feelings after he gets beat. he will come back later, with alexis as his mentor"):
-		-- smaller and prettier than the rest of Baekho (his hair a stand-in until the owner picks one)
-		natsuki = { Name = "Shu", Skin = Color3.fromRGB(245, 205, 170), Hair = 62234425, Kit = "Baekho", Scale = 0.94 },
+		-- his look is a Roblox account's avatar (the owner: "here is shu's avatar"); the rest only if it
+		-- can't load
+		natsuki = { Name = "Shu", UserId = 4240179361, Skin = Color3.fromRGB(245, 205, 170), Hair = 62234425, Kit = "Baekho", Scale = 0.94 },
 		insoo = { Name = "Yano", Skin = Color3.fromRGB(204, 142, 105), Hair = 376548738, Kit = "Baekho", Scale = 1.06 },
 		theo = { Name = "Ray", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Baekho", Scale = 0.96 },
 		-- the other teams' players, named by the owner, 2026-11-14: "add this name somewhere in the story

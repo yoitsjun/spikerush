@@ -471,7 +471,9 @@ local function newActor(id)
 				end
 			end
 			gh.Name = "Grin"
-			gh.Color = head.Color -- (his skin: the model's body colours only reach the usual head)
+			-- (his skin: the model's BodyColors paints only a part named Head)
+			local bc = rig.model:FindFirstChildOfClass("BodyColors")
+			gh.Color = (bc and bc.HeadColor3) or row.Skin or head.Color
 			gh.Anchored = true
 			gh.Transparency = 1
 			gh.Parent = rig.model
