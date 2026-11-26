@@ -230,7 +230,7 @@ local function emitter(parent, props)
 	return e
 end
 
-local function dustAndSparks(r, parts, run)
+local function dustAndSparks(r, parts, run, color)
 	local feet = Vector3.new(r.X, r.Y - 2.6, r.Z)
 	local p = make("Part", { Name = "EntranceFx", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.new(6, 1, 6), CFrame = CFrame.new(feet) }, workspace)
 	table.insert(parts, p)
@@ -272,7 +272,7 @@ local function dustAndSparks(r, parts, run)
 		Lifetime = NumberRange.new(1.4, 2.6),
 		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.32), NumberSequenceKeypoint.new(0.5, 0.42), NumberSequenceKeypoint.new(1, 0) }),
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }),
-		Color = ColorSequence.new(Color3.fromRGB(255, 214, 90)),
+		Color = ColorSequence.new(color or Color3.fromRGB(255, 214, 90)),
 		LightEmission = 1,
 		LightInfluence = 0,
 		Rate = 18,
@@ -474,54 +474,149 @@ local function sunStrike(r, layer, rp, at2d)
 	sound("ScoreSparkle", 0.6)
 end
 
--- Style "claw" (Valen's, the Skyhawks' ace; the owner, 2026-11-26: entrances for chapter 5's S+):
--- a low growl under a sky-blue glow over the stands, then three huge claw marks rake across the
--- screen one after another, a sky-blue flash, a ring on the floor where he stands and a hard shake.
-local SKY = Color3.fromRGB(90, 175, 255)
-local function clawStrike(r, layer, rp, at2d)
+-- Style "claw" (Valen's, the Skyhawks' ace; the owner, 2026-11-26: entrances for chapter 5's S+;
+-- then "valen's color scheme is purple so make his intro purple. and give it more aura"): a double
+-- growl under a glow of his colour, flames licking up both screen edges; then three claw marks
+-- rake the screen with a second rake crossing them, a flash, a flare bursting over him, two
+-- shockwave rings at his feet, a hard shake; and his aura (flames and embers rising off him, a
+-- light of his colour) through his line and the cut-in.
+local function clawMark(r, layer, p, off, angle, len, color, z)
+	-- (a soft glow of his colour under a white blade with his colour's edge)
+	local holder = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X + off.X, p.Y + off.Y), Size = UDim2.fromOffset(0, px(90)), Rotation = angle, BackgroundTransparency = 1, ZIndex = z }, layer)
+	local glow = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BackgroundTransparency = 0.55, BorderSizePixel = 0, ZIndex = z }, holder)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, glow)
+	local blade = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, px(30)), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = z + 1 }, holder)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, blade)
+	make("UIStroke", { Color = color, Thickness = px(6) }, blade)
+	local fade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0), NumberSequenceKeypoint.new(0.85, 0), NumberSequenceKeypoint.new(1, 1) })
+	make("UIGradient", { Transparency = fade }, glow)
+	make("UIGradient", { Transparency = fade }, blade)
+	tween(holder, 0.12 * r.slow, { Size = UDim2.fromOffset(len, px(90)) }, Enum.EasingStyle.Quart)
+	task.delay(0.4 * r.slow, function()
+		if holder.Parent then
+			tween(glow, 0.6 * r.slow, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
+			tween(blade, 0.6 * r.slow, { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, px(4)) }, Enum.EasingStyle.Quad)
+		end
+	end)
+	later(1.1 * r.slow, holder)
+	sound("ReaperSwing", 0.7)
+end
+
+-- flames of his colour licking up the left and right edges of the screen, flickering
+local function edgeFlames(r, layer, color)
+	local frames = {}
+	for _, side in ipairs({ 0, 1 }) do
+		local f = make("Frame", { AnchorPoint = Vector2.new(side, 0), Position = UDim2.fromScale(side, 0), Size = UDim2.fromScale(0.16, 1), BackgroundColor3 = color, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = layer.ZIndex - 1 }, layer)
+		make("UIGradient", { Rotation = side == 0 and 0 or 180, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) }) }, f)
+		table.insert(frames, f)
+	end
+	task.spawn(function()
+		while alive(r) do
+			for _, f in ipairs(frames) do
+				tween(f, 0.12, { BackgroundTransparency = 0.25 + math.random() * 0.45 }, Enum.EasingStyle.Sine)
+			end
+			task.wait(0.12)
+		end
+	end)
+	return frames
+end
+
+-- his aura: flames and embers of his colour rising off him, and a light
+local function aura(r, rp, color)
+	local feet = Vector3.new(rp.X, rp.Y - 2.6, rp.Z)
+	local box = make("Part", { Name = "EntranceAura", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.new(3.4, 6.5, 3.4), CFrame = CFrame.new(feet + Vector3.new(0, 3.2, 0)) }, workspace)
+	table.insert(r.parts, box)
+	make("PointLight", { Color = color, Brightness = 3, Range = 16 }, box)
+	local flames = emitter(box, {
+		Texture = Assets.id(Assets.Fx.FireWhite or Assets.Fx.Fire) or "", -- (the white flames: tinted his colour)
+		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
+		FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
+		Shape = Enum.ParticleEmitterShape.Box,
+		ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+		EmissionDirection = Enum.NormalId.Top,
+		Speed = NumberRange.new(4, 8),
+		Lifetime = NumberRange.new(0.5, 0.9),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(0.6, 2.4), NumberSequenceKeypoint.new(1, 0.4) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.7, 0.4), NumberSequenceKeypoint.new(1, 1) }),
+		Color = ColorSequence.new(color:Lerp(WHITE, 0.35), color),
+		LightEmission = 0.8,
+		LightInfluence = 0,
+		Rate = 42,
+	})
+	local embers = emitter(box, {
+		Texture = Assets.id(Assets.Fx.Dot) or "",
+		Shape = Enum.ParticleEmitterShape.Box,
+		ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+		EmissionDirection = Enum.NormalId.Top,
+		Speed = NumberRange.new(2, 5),
+		Lifetime = NumberRange.new(1, 1.8),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+		Color = ColorSequence.new(color:Lerp(WHITE, 0.5)),
+		LightEmission = 1,
+		LightInfluence = 0,
+		Rate = 30,
+		Acceleration = Vector3.new(0, 3, 0),
+	})
+	flames:Emit(30)
+	flames.Enabled, embers.Enabled = true, true
+	table.insert(r.dust, flames) -- (switched off with the dust as the cut-in fades)
+	table.insert(r.dust, embers)
+end
+
+local function clawStrike(r, layer, rp, at2d, color)
 	local vs = viewport()
 	local p = at2d or vs / 2
-	local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(225, 240, 255), BorderSizePixel = 0, ZIndex = layer.ZIndex + 2 }, layer)
-	tween(flash, 0.55 * r.slow, { BackgroundTransparency = 1, BackgroundColor3 = SKY }, Enum.EasingStyle.Quad)
-	later(0.6 * r.slow, flash)
-	-- the three marks: long, thin, tapering, white with a sky-blue edge, drawn across in turn
-	local len = math.max(vs.X, vs.Y) * 1.35
-	for i = -1, 1 do
-		task.delay((i + 1) * 0.07 * r.slow, function()
+	local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color:Lerp(WHITE, 0.75), BorderSizePixel = 0, ZIndex = layer.ZIndex + 2 }, layer)
+	tween(flash, 0.6 * r.slow, { BackgroundTransparency = 1, BackgroundColor3 = color }, Enum.EasingStyle.Quad)
+	later(0.65 * r.slow, flash)
+	-- the rakes: three marks, then three more crossing them
+	local len = math.max(vs.X, vs.Y) * 1.4
+	for set = 0, 1 do
+		local angle = set == 0 and -34 or 30
+		local across = set == 0 and Vector2.new(-0.56, 0.83) or Vector2.new(0.5, 0.87)
+		for i = -1, 1 do
+			task.delay((set * 0.28 + (i + 1) * 0.07) * r.slow, function()
+				if alive(r) then
+					clawMark(r, layer, p, across * px(120) * i, angle, len, color, layer.ZIndex + 4)
+				end
+			end)
+		end
+	end
+	-- the flare bursting over him
+	local flare = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X, p.Y), Size = UDim2.fromOffset(60, 60), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = color, ZIndex = layer.ZIndex + 3 }, layer)
+	tween(flare, 0.28 * r.slow, { Size = UDim2.fromOffset(px(900), px(900)) }, Enum.EasingStyle.Back)
+	task.delay(0.3 * r.slow, function()
+		if flare.Parent then
+			tween(flare, 0.9 * r.slow, { ImageTransparency = 1, Rotation = -40 }, Enum.EasingStyle.Quad)
+		end
+	end)
+	later(1.3 * r.slow, flare)
+	-- two shockwave rings at his feet
+	local ground = rp.Y - 2.9
+	for k = 0, 1 do
+		task.delay(k * 0.18 * r.slow, function()
 			if not alive(r) then
 				return
 			end
-			local off = Vector2.new(-0.55, 0.83) * px(110) * i -- (side by side, across the slash)
-			local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X + off.X, p.Y + off.Y), Size = UDim2.fromOffset(0, px(34)), Rotation = -34, BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = layer.ZIndex + 4 }, layer)
-			make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, mark)
-			make("UIStroke", { Color = SKY, Thickness = px(5) }, mark)
-			make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0), NumberSequenceKeypoint.new(0.85, 0), NumberSequenceKeypoint.new(1, 1) }) }, mark)
-			tween(mark, 0.12 * r.slow, { Size = UDim2.fromOffset(len, px(34)) }, Enum.EasingStyle.Quart)
-			task.delay(0.35 * r.slow, function()
-				if mark.Parent then
-					tween(mark, 0.5 * r.slow, { BackgroundTransparency = 1, Size = UDim2.fromOffset(len, px(6)) }, Enum.EasingStyle.Quad)
-				end
-			end)
-			later(0.95 * r.slow, mark)
-			sound("ReaperSwing", 0.7)
+			local ring = Instance.new("Part")
+			ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
+			ring.Material = Enum.Material.Neon
+			ring.Color = color
+			ring.Shape = Enum.PartType.Cylinder
+			ring.Size = Vector3.new(0.15, 2, 2)
+			ring.CFrame = CFrame.new(rp.X, ground + 0.1 + k * 0.05, rp.Z) * CFrame.Angles(0, 0, math.rad(90))
+			ring.Parent = workspace
+			table.insert(r.parts, ring)
+			tween(ring, (0.8 + k * 0.3) * r.slow, { Size = Vector3.new(0.15, 30 + k * 14, 30 + k * 14), Transparency = 1 })
 		end)
 	end
-	-- the ring on the floor under him
-	local ground = rp.Y - 2.9
-	local ring = Instance.new("Part")
-	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
-	ring.Material = Enum.Material.Neon
-	ring.Color = SKY
-	ring.Shape = Enum.PartType.Cylinder
-	ring.Size = Vector3.new(0.15, 2, 2)
-	ring.CFrame = CFrame.new(rp.X, ground + 0.1, rp.Z) * CFrame.Angles(0, 0, math.rad(90))
-	ring.Parent = workspace
-	table.insert(r.parts, ring)
-	tween(ring, 0.8 * r.slow, { Size = Vector3.new(0.15, 28, 28), Transparency = 1 })
-	mods.CameraController.shake(0.9)
-	sound("Bloodlust", 0.9)
-	sound("ScoreImpact", 0.7)
-	sound("FloorHitHeavy", 0.8)
+	aura(r, rp, color)
+	mods.CameraController.shake(1)
+	sound("Bloodlust", 1)
+	sound("ScoreImpact", 0.8)
+	sound("FloorHitHeavy", 0.9)
+	task.delay(0.3, sound, "ScoreShockwave", 0.6)
 end
 
 -- The cut-in: bars, him big on the right with afterimages, his name and title.
@@ -712,14 +807,16 @@ function EntranceController.play(onDone)
 	local sun = def.Style == "sun"
 	local claw = def.Style == "claw"
 	sound(wave and "TsunamiRush" or "ScoreRumble", 0.5)
-	-- (sun: the light gathering high over the stands, warm, before it strikes; claw: sky blue, with a
-	-- low growl under it)
+	-- (sun: the light gathering high over the stands, warm, before it strikes; claw: his colour, a
+	-- double growl under it and flames up the screen's edges)
 	local glow
 	if sun or claw then
 		if claw then
 			sound("Bloodlust", 0.35)
+			task.delay(1.1 * r.slow, sound, "Bloodlust", 0.5)
+			edgeFlames(r, flashLayer, def.Color or Color3.fromRGB(150, 70, 255))
 		end
-		glow = make("Frame", { Size = UDim2.fromScale(1, 0.7), BackgroundColor3 = claw and SKY or GOLD, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, root)
+		glow = make("Frame", { Size = UDim2.fromScale(1, 0.7), BackgroundColor3 = claw and (def.Color or Color3.fromRGB(150, 70, 255)) or GOLD, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, root)
 		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, glow)
 		tween(glow, (T.Strike - T.Bolts) * r.slow, { BackgroundTransparency = 0.25 }, Enum.EasingStyle.Quad)
 	end
@@ -779,7 +876,7 @@ function EntranceController.play(onDone)
 				glow:Destroy()
 			end
 			if claw then
-				clawStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
+				clawStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)), def.Color or Color3.fromRGB(150, 70, 255))
 			else
 				sunStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
 			end
@@ -790,7 +887,7 @@ function EntranceController.play(onDone)
 		if not at(r, T.Dust) then
 			return
 		end
-		local sparks = (not wave) and dustAndSparks(rp, r.parts, r) or nil
+		local sparks = (not wave) and dustAndSparks(rp, r.parts, r, claw and def.Color or nil) or nil
 		local line = quote(r, flashLayer, def.Quote or "", rootPart, def.Color)
 		sound("ScoreSparkle", 0.4)
 		if not at(r, T.CutIn) then

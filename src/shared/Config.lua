@@ -3796,8 +3796,39 @@ Config.Story = {
 				{ Key = "5-10", Name = "Go In", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { ines = { Level = 0.75 }, arin = { Level = 0.7 }, kenji = { Level = 0.65 } }, Versus = "Red Bibs", Kit = "BibsRed", As = "riku", Mates = { "daichi", "hana" }, Foes = { "ines", "kenji", "arin" }, Bots = "A+", Points = 15, Court = "Arena", First = { VP = 320, Gold = 6500, Lucky = 1, Chars = { "rui" } }, Three = { VP = 190, Gold = 4500 } },
 				{ Key = "5-11", Name = "Twelve", Kind = "Story", First = { VP = 180, Gold = 4000 } },
 				{ Key = "5-12", Name = "All-Stars", Kind = "Match", Lock = true, Gold = true, Entrance = "yejun", MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { yejun = { Level = 0.6 }, tetsuo = { Level = 0.65 }, arin = { Level = 0.7 } }, Versus = "Camp All-Stars", Kit = "BibsWhite", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "tetsuo", "arin" }, Bots = "S-", Points = 15, Court = "Arena", First = { VP = 340, Gold = 7000, Lucky = 1 }, Three = { VP = 200, Gold = 5000 } },
-				{ Key = "5-13", Name = "Skyhawks", Kind = "Match", Lock = true, Gold = true, Entrance = "dante", MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { dante = { Level = 0.6 }, taesan = { Level = 0.55 }, byeol = { Level = 0.7 } }, Score = { 5, 10, 13 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "daichi", "hana" }, Foes = { "dante", "taesan", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 380, Gold = 8000, Lucky = 2 }, Three = { VP = 230, Gold = 5500 } },
-				{ Key = "5-14", Name = "Spring", Kind = "Story", First = { VP = 200, Gold = 4500 } },
+				{ Key = "5-13", Name = "Skyhawks", Kind = "Match", Lock = true, Gold = true, Entrance = "dante", MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { dante = { Level = 0.6 }, joon = { Level = 0.55 }, byeol = { Level = 0.7 } }, Score = { 5, 10, 13 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "daichi", "hana" }, Foes = { "dante", "joon", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 380, Gold = 8000, Lucky = 2 }, Three = { VP = 230, Gold = 5500 } },
+				{ Key = "5-14", Name = "Draft Day", Kind = "Story", First = { VP = 200, Gold = 4500 } },
+			},
+		},
+		-- Chapter 6 (2026-11-26; the owner: "we're moving on from high school now"): Rui's rookie season
+		-- with the Mokpo Herons, last place six years running. His teammates: Dongha (taesan, the S+
+		-- Ironclad middle: nine months into volleyball, a genius, his Ironclad far under its real
+		-- strength at first and climbing every match) and Pyo (shion), a setter of thirty-four. The
+		-- Herons' tier climbs with them (MateTier).
+		{
+			Key = "c6",
+			Number = 6,
+			Season = "s1",
+			Name = "The Herons",
+			Blurb = "The pros. YeJun went first in the draft, Kaien second. Rui went in the fourth round, to the worst team in the league, where the only real talent is a middle who started playing nine months ago and already thinks he's better than everyone. He might be right.",
+			Color = Color3.fromRGB(150, 70, 255),
+			School = "Mokpo Herons",
+			FoeLevel = { 0.75, 0.95 },
+			FoeBlock = { 0.65, 0.9 },
+			Face = "riku",
+			FacePose = "Slump",
+			Stages = {
+				{ Key = "6-1", Name = "The Herons", Kind = "Story", First = { VP = 200, Gold = 4500 } },
+				{ Key = "6-2", Name = "Debut", Kind = "Match", MateTier = "B", MateAbilities = { taesan = "Ironclad" }, MateWeak = -4, FoeHold = { ryusei = { Level = 0.6 }, kaori = { Level = 0.6 }, mio = { Level = 0.6 } }, Versus = "Jeonju Foxes", Kit = "Foxes", As = "riku", Mates = { "taesan", "shion" }, Foes = { "ryusei", "kaori", "mio" }, Bots = "A-", Points = 12, Court = "Arena", First = { VP = 220, Gold = 5000 }, Three = { VP = 130, Gold = 3500 } },
+				{ Key = "6-3", Name = "Storm", Kind = "Match", Lock = true, Gold = true, Entrance = "yejun", MateTier = "B", MateAbilities = { taesan = "Ironclad" }, MateWeak = -4, FoeHold = { yejun = { Level = 0.95 } }, Score = { 3, 6, 9 }, Versus = "Incheon Storm", Kit = "Storm", As = "riku", Mates = { "taesan", "shion" }, Foes = { "yejun", "hayeon", "jinwoo" }, Bots = "S", Points = 15, Court = "Nationals", First = { VP = 300, Gold = 6500, Lucky = 1 }, Three = { VP = 180, Gold = 4500 } },
+				{ Key = "6-4", Name = "Four Points", Kind = "Story", First = { VP = 200, Gold = 4500 } },
+				{ Key = "6-5", Name = "Practice", Kind = "Match", Lock = true, Gold = true, Entrance = "dante", MateTier = "B+", MateAbilities = { taesan = "Ironclad" }, MateWeak = -3, FoeHold = { dante = { Level = 0.9 }, joon = { Level = 0.8 }, byeol = { Level = 0.85 } }, Score = { 4, 8, 11 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "taesan", "shion" }, Foes = { "dante", "joon", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 320, Gold = 7000, Lucky = 1 }, Three = { VP = 190, Gold = 5000 } },
+				{ Key = "6-6", Name = "The Bus", Kind = "Story", First = { VP = 220, Gold = 5000 } },
+				{ Key = "6-7", Name = "Ironworks", Kind = "Match", MateTier = "B+", MateAbilities = { taesan = "Ironclad" }, MateWeak = -2, FoeHold = { shoyo = { Level = 0.8 } }, Versus = "Daegu Ironworks", Kit = "Ironworks", As = "riku", Mates = { "taesan", "shion" }, Foes = { "shoyo", "hotaru", "emiko" }, Bots = "A", Points = 15, Court = "Arena", First = { VP = 280, Gold = 6000 }, Three = { VP = 170, Gold = 4000 } },
+				{ Key = "6-8", Name = "The Sea Wall", Kind = "Story", First = { VP = 220, Gold = 5000 } },
+				{ Key = "6-9", Name = "Hot and Cold", Kind = "Story", First = { VP = 240, Gold = 5500 } },
+				{ Key = "6-10", Name = "Fever", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeTiers = { natsuki = "S-" }, FoeAbilities = { natsuki = "Fever" }, FoeWeak = -2, FoeHold = { alexis = { Level = 0.7 } }, Versus = "Shu's Side", Kit = "Baekho", As = "riku", Mates = { "taesan", "shion" }, Foes = { "natsuki", "alexis", "minjae" }, Bots = "A+", Points = 15, Court = "Beach", First = { VP = 340, Gold = 7500, Lucky = 1 }, Three = { VP = 200, Gold = 5000 } },
+				{ Key = "6-11", Name = "Harbour Lights", Kind = "Story", First = { VP = 260, Gold = 6000, Lucky = 1 } },
 			},
 		},
 		-- the Winter event's side story (the owner, 2026-11-16: "a christmas theme mini-story? maybe
@@ -3846,7 +3877,7 @@ Config.Story = {
 		daon = { Title = "Rising Sun", Quote = "Morning! Is it morning? It's morning somewhere!", Color = Color3.fromRGB(255, 196, 60), Icon = "AbilityRisingSun", Pose = "Shades", Time = 7.2, Style = "sun", Grin = 20722053 },
 		-- (Style "claw": Valen, the Skyhawks' ace, chapter 5's pros; the owner, 2026-11-26, entrances
 		-- for chapter 5's S+: him here, YeJun's own at the all-stars)
-		dante = { Title = "Skyhawks Ace", Quote = "Kids. Show me what Han's been so excited about.", Color = Color3.fromRGB(90, 175, 255), Icon = "AbilityFeral", Pose = "Point", Time = 7.2, Style = "claw" },
+		dante = { Title = "Skyhawks Ace", Quote = "Come on, then. Show me something worth remembering.", Color = Color3.fromRGB(150, 70, 255), Icon = "AbilityFeral", Pose = "Point", Time = 7.2, Style = "claw" },
 		kaien = { Title = "Tidebreaker", Quote = "Is this the best day ever? I think it's the best day ever!", Color = Color3.fromRGB(40, 150, 230), Icon = "AbilityTidebreaker", Pose = "Point", Time = 7.2, Style = "wave" },
 	},
 	-- A stage's FoeHold = { [character id] = { Level = 0.6, NoActive = true } } holds one of the
@@ -3966,7 +3997,11 @@ Config.Story = {
 		kenji = { Name = "Mateo", Skin = Color3.fromRGB(176, 120, 86), Hair = 121358086398510, Kit = "Camp" }, -- dark curls
 		ryu = { Name = "Coach Ryu", Skin = Color3.fromRGB(222, 178, 146), Hair = 128977425250405, Kit = "Skyhawks" }, -- grey, slicked back
 		dante = { Name = "Valen", Skin = Color3.fromRGB(214, 164, 130), Hair = 13645347891, Kit = "Skyhawks" }, -- the Skyhawks' pros, as themselves (Valen: messy short black hair, not Han's bun)
-		taesan = { Name = "Dongha", Skin = Color3.fromRGB(226, 182, 150), Kit = "Skyhawks", Scale = 1.05 },
+		taesan = { Name = "Dongha", Skin = Color3.fromRGB(226, 182, 150), Hair = 127881795594199, Kit = "Herons", Scale = 1.05 }, -- chapter 6's genius rookie middle: spiky black punk hair
+		joon = { Name = "Beom", Skin = Color3.fromRGB(214, 170, 136), Kit = "Skyhawks", Scale = 1.04 }, -- the Skyhawks' middle
+		shion = { Name = "Pyo", Skin = Color3.fromRGB(206, 160, 128), Hair = 122559201360323, Kit = "Herons" }, -- the Herons' setter, thirty-four
+		nam = { Name = "Coach Nam", Skin = Color3.fromRGB(220, 176, 144), Bald = true, Kit = "Herons" }, -- the Herons' tired coach
+		shoyo = { Name = "Riki", Skin = Color3.fromRGB(200, 150, 112), Hair = 13344413900, Kit = "Ironworks" }, -- the Ironworks' captain, thirty-one
 		byeol = { Name = "Byeol", Skin = Color3.fromRGB(240, 206, 180), Kit = "Skyhawks" },
 		-- (Director Han, the Seoul Skyhawks' scout from 3-14's card; the owner: "give director han a
 		-- suit", then "a proper suit not a vest. just a black one with a white collared shirt": the
@@ -4002,6 +4037,11 @@ Config.Story = {
 		BibsWhite = { Color3.fromRGB(240, 240, 245), Color3.fromRGB(40, 44, 60) },
 		Camp = { Color3.fromRGB(170, 176, 190), Color3.fromRGB(36, 40, 52) }, -- the camp's grey training gear
 		Skyhawks = { Color3.fromRGB(60, 150, 230), Color3.fromRGB(18, 22, 34) }, -- the Seoul Skyhawks: sky blue and black
+		Herons = { Color3.fromRGB(120, 138, 128), Color3.fromRGB(38, 42, 40) }, -- chapter 6: the Mokpo Herons, faded grey-green
+		Foxes = { Color3.fromRGB(240, 132, 40), Color3.fromRGB(240, 240, 240) }, -- the Jeonju Foxes
+		Storm = { Color3.fromRGB(250, 212, 40), Color3.fromRGB(20, 20, 26) }, -- the Incheon Storm (YeJun's): yellow and black
+		Mariners = { Color3.fromRGB(30, 170, 190), Color3.fromRGB(16, 36, 70) }, -- the Busan Mariners (Kaien's)
+		Ironworks = { Color3.fromRGB(150, 62, 40), Color3.fromRGB(32, 32, 32) }, -- the Daegu Ironworks (Riki's)
 		Haeyang = { Color3.fromRGB(24, 44, 92), Color3.fromRGB(240, 244, 250) }, -- Kaien's Haeyang Marine High (chapter 4): deep-sea navy and white
 		Eunha = { Color3.fromRGB(120, 90, 200), Color3.fromRGB(30, 26, 60) }, -- (chapter 4's round one: eunha, the galaxy)
 		Cheolbyeok = { Color3.fromRGB(110, 118, 130), Color3.fromRGB(36, 38, 46) }, -- Gaku's (cheolbyeok: an iron wall)
