@@ -3728,10 +3728,10 @@ Config.Story = {
 	-- DefaultHair by its id, and its stage's Kit.
 	Cast = {
 		-- (the owner, 2026-11-25, with art for each: Rui white messy hair, Kanta black messy hair with a
-		-- cowlick, Noeul a short golden mop with a whistle; catalog hairs picked side by side in Studio)
+		-- cowlick, Noeul a short blonde bob (the owner let Claude pick) with a whistle; catalog hairs picked side by side in Studio)
 		riku = { Name = "Rui", Skin = Color3.fromRGB(228, 186, 156), Hair = 14031294746, Kit = "Garam" },
 		daichi = { Name = "Kanta", Skin = Color3.fromRGB(240, 206, 180), Hair = 5064651922, Kit = "Garam", Scale = 1.08 },
-		hana = { Name = "Noeul", Skin = Color3.fromRGB(250, 226, 210), Hair = 102553827901815, Kit = "Garam", Scale = 0.93, Accessories = { NeckAccessory = "128688577556719" } },
+		hana = { Name = "Noeul", Skin = Color3.fromRGB(250, 226, 210), Hair = 140265266651686, Kit = "Garam", Scale = 0.93, Accessories = { NeckAccessory = "128688577556719" } },
 		kaede = { Name = "Momiji", Skin = Color3.fromRGB(234, 184, 146), Hair = 3814481268, Kit = "Seniors" },
 		sakura = { Name = "Tsubaki", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Badminton" },
 		ganghyun = { Name = "Kangjun", Skin = Color3.fromRGB(224, 172, 140), Hair = 2830383855, Kit = "Cheongun", Scale = 1.05 },
