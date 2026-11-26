@@ -300,6 +300,9 @@ local function stop()
 	if r.conn then
 		r.conn:Disconnect()
 	end
+	if r.ride and r.ride.root.Parent then
+		r.ride.root.CFrame = r.ride.home -- (the wave's rider back on his spot: only ever moved here)
+	end
 	for _, p in ipairs(r.parts) do
 		if p.Parent then
 			p:Destroy()
@@ -427,6 +430,50 @@ local function quote(r, layer, text, root, color)
 	return box
 end
 
+-- Style "sun" (Hwan's; the owner, 2026-11-26: "the sunlight shines up above and it strikes down,
+-- with the sunlight flash he uses"): a column of sunlight drops onto him from the sky, a white-gold
+-- flash fills the screen, a ring of light opens on the floor and a flare blooms over him.
+local GOLD = Color3.fromRGB(255, 214, 90)
+local function sunStrike(r, layer, rp, at2d)
+	local ground = rp.Y - 2.9
+	local beam = Instance.new("Part")
+	beam.Anchored, beam.CanCollide, beam.CanQuery, beam.CastShadow = true, false, false, false
+	beam.Material = Enum.Material.Neon
+	beam.Color = GOLD
+	beam.Shape = Enum.PartType.Cylinder
+	beam.Size = Vector3.new(90, 7, 7)
+	beam.CFrame = CFrame.new(rp.X, ground + 45, rp.Z) * CFrame.Angles(0, 0, math.rad(90))
+	beam.Transparency = 0.15
+	beam.Parent = workspace
+	table.insert(r.parts, beam)
+	tween(beam, 0.7 * r.slow, { Size = Vector3.new(90, 1, 1), Transparency = 1 }, Enum.EasingStyle.Quad)
+	local ring = Instance.new("Part")
+	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
+	ring.Material = Enum.Material.Neon
+	ring.Color = GOLD
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Size = Vector3.new(0.15, 2, 2)
+	ring.CFrame = CFrame.new(rp.X, ground + 0.1, rp.Z) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Parent = workspace
+	table.insert(r.parts, ring)
+	tween(ring, 0.8 * r.slow, { Size = Vector3.new(0.15, 26, 26), Transparency = 1 })
+	-- the flash, white going gold, and the flare over him
+	local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 250, 225), BorderSizePixel = 0, ZIndex = layer.ZIndex + 2 }, layer)
+	tween(flash, 0.5 * r.slow, { BackgroundTransparency = 1, BackgroundColor3 = GOLD }, Enum.EasingStyle.Quad)
+	later(0.6 * r.slow, flash)
+	local p = at2d or viewport() / 2
+	local flare = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X, p.Y), Size = UDim2.fromOffset(60, 60), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = GOLD, ZIndex = layer.ZIndex + 3 }, layer)
+	tween(flare, 0.25 * r.slow, { Size = UDim2.fromOffset(700, 700) }, Enum.EasingStyle.Back)
+	task.delay(0.25 * r.slow, function()
+		if flare.Parent then
+			tween(flare, 0.8 * r.slow, { ImageTransparency = 1, Rotation = 30 }, Enum.EasingStyle.Quad)
+		end
+	end)
+	later(1.2 * r.slow, flare)
+	sound("CoronaFlare", 1)
+	sound("ScoreSparkle", 0.6)
+end
+
 -- The cut-in: bars, him big on the right with afterimages, his name and title.
 local function cutIn(r, layer, def, rival, model, school)
 	local vs = viewport()
@@ -459,6 +506,13 @@ local function cutIn(r, layer, def, rival, model, school)
 		local poseKey = "Intro_" .. (def.Pose or "Arms")
 		AC.poseModel(rig, AC.poseJoints(poseKey) or AC.poseJoints("Intro_Ready"), CFrame.new(0, standY, 0) * CFrame.Angles(0, math.rad(-16), 0))
 		rig.model.Parent = vp
+		-- (a grin he flashes, Hwan's: his cast's Grin, a classic face on a clear plate over his own)
+		local grin = def.Grin and rig.model:FindFirstChild("Head")
+		if grin and grin:IsA("MeshPart") then
+			grin.TextureID = ""
+			local plate = make("Part", { Anchored = true, CanCollide = false, Transparency = 1, Size = Vector3.new(grin.Size.X * 0.9, grin.Size.Y * 0.9, 0.05), CFrame = grin.CFrame * CFrame.new(0, 0, -grin.Size.Z / 2 - 0.02) }, rig.model)
+			make("Decal", { Face = Enum.NormalId.Front, Texture = "rbxassetid://" .. tostring(def.Grin) }, plate)
+		end
 		local head = rig.model:FindFirstChild("Head")
 		local hy = head and head.Position.Y or standY + 1.6
 		-- a little from below, his head in the upper third
@@ -601,7 +655,19 @@ function EntranceController.play(onDone)
 	local black = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 30 }, root)
 	tween(black, T.Bolts, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
 	later(T.Bolts + 0.05, black)
-	sound("ScoreRumble", 0.5)
+	-- (Style "wave", Kaien's: the owner, 2026-11-26, "code an intro for kaien, similar to yejun. maybe
+	-- a wave sweeps the court and he rides in?": no bolts; the sea rumbling under the stands shot, then
+	-- the game's Tsunami sweeps the court from behind his end and he rides its crest onto his spot)
+	local wave = def.Style == "wave"
+	local sun = def.Style == "sun"
+	sound(wave and "TsunamiRush" or "ScoreRumble", 0.5)
+	-- (sun: the light gathering high over the stands, warm, before it strikes)
+	local glow
+	if sun then
+		glow = make("Frame", { Size = UDim2.fromScale(1, 0.7), BackgroundColor3 = GOLD, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, root)
+		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, glow)
+		tween(glow, (T.Strike - T.Bolts) * r.slow, { BackgroundTransparency = 0.25 }, Enum.EasingStyle.Quad)
+	end
 
 	r.conn = RunService.Heartbeat:Connect(function()
 		if r.follow then
@@ -613,20 +679,59 @@ function EntranceController.play(onDone)
 		if not at(r, T.Bolts) then
 			return
 		end
-		flashes(r, flashLayer, r.rng)
+		if not wave and not sun then
+			flashes(r, flashLayer, r.rng)
+		end
+		if not at(r, wave and T.Strike - 0.9 or T.Strike) then
+			return
+		end
+		local rp = rootPart and rootPart.Parent and rootPart.Position or spot
+		if wave then
+			-- the wave: from beyond his end line toward the net, through his spot, and him on its crest
+			local side = rp.Z >= 0 and 1 or -1
+			local dirZ = -side
+			local ground = rp.Y - 2.9
+			mods.VFXController.previewEffect(Vector3.new(rp.X, ground + 0.2, rp.Z), "Tsunami", def.Color, dirZ, 1)
+			if rootPart then
+				local home = rootPart.CFrame
+				local face = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0, dirZ))
+				r.ride = { root = rootPart, home = home }
+				local t0 = os.clock()
+				local dur = 1.5 * r.slow
+				r.follow = function()
+					local k = math.clamp((os.clock() - t0) / dur, 0, 1)
+					local e = 1 - (1 - k) * (1 - k)
+					-- from high on the crest behind his end, down onto his spot
+					local p = Vector3.new(rp.X, rp.Y + 7 * (1 - e) + math.sin(k * math.pi) * 2, rp.Z - dirZ * 22 * (1 - e))
+					rootPart.CFrame = CFrame.new(p) * face
+					if k >= 1 then
+						r.follow = nil
+						rootPart.CFrame = home
+						mods.VFXController.tide.crash(Vector3.new(rp.X, ground, rp.Z), 1.2)
+						sound("TsunamiCrash", 0.9)
+					end
+				end
+			end
+		end
 		if not at(r, T.Strike) then
 			return
 		end
 		-- the drop to the court and the strike
 		r.shot = "court"
-		local rp = rootPart and rootPart.Parent and rootPart.Position or spot
 		task.wait() -- (the camera cuts this frame)
-		local p2 = onScreen(rp) or viewport() / 2
-		strike(r, flashLayer, r.rng, p2, onScreen(rp - Vector3.new(0, 2.8, 0)))
+		if sun then
+			if glow then
+				glow:Destroy()
+			end
+			sunStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
+		elseif not wave then
+			local p2 = onScreen(rp) or viewport() / 2
+			strike(r, flashLayer, r.rng, p2, onScreen(rp - Vector3.new(0, 2.8, 0)))
+		end
 		if not at(r, T.Dust) then
 			return
 		end
-		local sparks = dustAndSparks(rp, r.parts, r)
+		local sparks = (not wave) and dustAndSparks(rp, r.parts, r) or nil
 		local line = quote(r, flashLayer, def.Quote or "", rootPart, def.Color)
 		sound("ScoreSparkle", 0.4)
 		if not at(r, T.CutIn) then

@@ -1041,6 +1041,19 @@ local POSE_DEFS = {
 		RightHip = { 14, 0, 6 },
 		RightKnee = { -18, 0, 0 },
 	},
+	-- Hwan's (the owner's art, 2026-11-26): a hand up on the sunglasses pushed up on his head, the
+	-- other on his hip, his head tipped
+	Intro_Shades = {
+		Waist = { 2, -10, 4 },
+		Neck = { 6, 12, -8 },
+		RightShoulder = { 150, 0, 34 },
+		RightElbow = { 118, 0, 0 },
+		LeftShoulder = { 8, -24, -38 },
+		LeftElbow = { 82, 0, 0 },
+		LeftHip = { 4, 0, -10 },
+		RightHip = { 10, 0, 8 },
+		RightKnee = { -14, 0, 0 },
+	},
 	Intro_Fist = {
 		Waist = { 6, -8, 0 },
 		Neck = { 18, 0, 0 },
