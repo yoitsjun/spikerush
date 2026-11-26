@@ -38,6 +38,7 @@ local make = Gui.make
 local gui, canvas, canvasScale, blur
 local ui = { rows = {}, cards = {}, seasons = {} }
 local view = "chapters"
+local tab = "s1" -- the chapters screen's tab: a season's key, or "side" (the special stories)
 local chapter = Story.chapters()[1]
 local selected = nil -- the stage picked in the list (its key)
 local pending = nil -- a result waiting for the menus to come back
@@ -177,6 +178,8 @@ end
 
 local showStages -- (below)
 
+local refreshChapters
+
 local function buildChapters(root)
 	local v = make("Frame", { Name = "Chapters", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }, root)
 	ui.chapters = v
@@ -187,19 +190,39 @@ local function buildChapters(root)
 		local b = Gui.cardButton(col, { Size = UDim2.fromOffset(280, 76), LayoutOrder = order, ZIndex = 3 })
 		local title = label(b, { Text = name, display = true, TextSize = 26, TextColor3 = locked and Gui.DIM or Gui.CHALK, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 12), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
 		local sub = label(b, { Text = locked and "Locked" or "", TextSize = 17, TextColor3 = locked and Gui.DIM or Gui.GOLD, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 44), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
+		local edge
 		if locked then
 			b.Active = false
 			b.BackgroundTransparency = 0.6
 			b:SetAttribute("NoNav", true)
 		else
-			make("UIStroke", { Color = Gui.CHALK, Thickness = 2, Transparency = 0.1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+			edge = make("UIStroke", { Color = Gui.CHALK, Thickness = 2, Transparency = 0.1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 		end
-		return { button = b, title = title, sub = sub }
+		return { button = b, title = title, sub = sub, edge = edge }
 	end
 	for i, s in ipairs(ST.Seasons) do
 		ui.seasons[s.Key] = seasonRow(i, s.Name, false)
 	end
 	seasonRow(#ST.Seasons + 1, "Season " .. (#ST.Seasons + 1), true)
+	-- the special stories (Jaja's Snowed In) in a tab of their own, apart from the seasons (the
+	-- owner, 2026-11-25: "put jaja's story in a seperate special tab"); only while there is one
+	local side
+	for _, ch in ipairs(Story.chapters()) do
+		side = side or (ch.Side and ch) or nil
+	end
+	if side then
+		make("Frame", { Size = UDim2.fromOffset(280, 14), BackgroundTransparency = 1, LayoutOrder = #ST.Seasons + 2 }, col)
+		local r = seasonRow(#ST.Seasons + 3, "Specials", false)
+		r.color = side.Color
+		r.button.BackgroundColor3 = side.Color:Lerp(Color3.fromRGB(10, 12, 22), 0.6)
+		ui.seasons.side = r
+	end
+	for key, r in pairs(ui.seasons) do
+		kit.onClick(r.button, function()
+			tab = key
+			refreshChapters()
+		end)
+	end
 
 	-- the chapters, a row of tall cards
 	local row = make("ScrollingFrame", { Position = UDim2.fromOffset(320, 130), Size = UDim2.fromOffset(W - 320, 560), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), ZIndex = 2 }, v)
@@ -252,7 +275,6 @@ local function buildChapters(root)
 					note("Finish the chapter before it first.")
 				end
 			end)
-			b:SetAttribute("NavFirst", order == 1)
 		else
 			b.Active = false
 			b:SetAttribute("NoNav", true)
@@ -265,18 +287,44 @@ local function buildChapters(root)
 		main = main + ((not ch.Side) and 1 or 0)
 	end
 	-- (the next chapter's number counts the main story's only, not a side one's)
-	chapterCard(#Story.chapters() + 1, nil, main + 1)
+	ui.soon = chapterCard(#Story.chapters() + 1, nil, main + 1)
 end
 
-local function refreshChapters()
+function refreshChapters()
 	local p = progress()
+	if not ui.seasons[tab] then
+		tab = ST.Seasons[1].Key
+	end
 	for _, s in ipairs(ST.Seasons) do
 		local have, total = Story.seasonStars(p, s.Key)
 		ui.seasons[s.Key].sub.Text = string.format("★ %d/%d", have, total)
 	end
+	local sideHave, sideTotal = 0, 0
+	local first = true
 	for _, ch in ipairs(Story.chapters()) do
 		local have, total = Story.chapterStars(p, ch)
-		ui.cards[ch.Key].stars.Text = string.format("%d/%d", have, total)
+		local c = ui.cards[ch.Key]
+		c.stars.Text = string.format("%d/%d", have, total)
+		if ch.Side then
+			sideHave, sideTotal = sideHave + have, sideTotal + total
+		end
+		-- a season's tab shows its main chapters; Specials, the side stories
+		local shown = (tab == "side" and ch.Side == true) or (tab ~= "side" and not ch.Side and ch.Season == tab)
+		c.button.Visible = shown
+		c.button:SetAttribute("NavFirst", shown and first)
+		first = first and not shown
+	end
+	ui.soon.button.Visible = tab ~= "side"
+	if ui.seasons.side then
+		ui.seasons.side.sub.Text = string.format("★ %d/%d", sideHave, sideTotal)
+	end
+	-- the picked tab stands out
+	for key, r in pairs(ui.seasons) do
+		local on = key == tab
+		r.edge.Color = on and (r.color or Gui.GOLD) or Gui.CHALK
+		r.edge.Thickness = on and 3 or 1.5
+		r.edge.Transparency = on and 0 or 0.6
+		r.title.TextColor3 = on and Gui.CHALK or Gui.MUTED
 	end
 end
 
@@ -485,6 +533,9 @@ showStages = function()
 end
 
 local function showChapters()
+	if chapter and view == "stages" then
+		tab = chapter.Side and "side" or (chapter.Season or tab)
+	end
 	view = "chapters"
 	ui.stages.Visible = false
 	ui.chapters.Visible = true
