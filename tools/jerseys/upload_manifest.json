@@ -430,5 +430,41 @@
   "file": "tools/jerseys/out/Thunder_WS_pants.png",
   "type": "Decal",
   "name": "Shorts Thunder WS"
+ },
+ {
+  "old": "Mariners_WS",
+  "file": "tools/jerseys/out/Mariners_WS.png",
+  "type": "Decal",
+  "name": "Jersey Mariners WS"
+ },
+ {
+  "old": "Mariners_WS_pants",
+  "file": "tools/jerseys/out/Mariners_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Mariners WS"
+ },
+ {
+  "old": "Mariners_MB",
+  "file": "tools/jerseys/out/Mariners_MB.png",
+  "type": "Decal",
+  "name": "Jersey Mariners MB"
+ },
+ {
+  "old": "Mariners_MB_pants",
+  "file": "tools/jerseys/out/Mariners_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Mariners MB"
+ },
+ {
+  "old": "Mariners_SE",
+  "file": "tools/jerseys/out/Mariners_SE.png",
+  "type": "Decal",
+  "name": "Jersey Mariners SE"
+ },
+ {
+  "old": "Mariners_SE_pants",
+  "file": "tools/jerseys/out/Mariners_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Mariners SE"
  }
 ]

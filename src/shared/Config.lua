@@ -3829,7 +3829,7 @@ Config.Story = {
 			Color = Color3.fromRGB(150, 70, 255),
 			School = "Mokpo Herons",
 			Kit = "Herons",
-			CastKits = { riku = "Herons", yejun = "Storm" }, -- (in this chapter's scenes: Rui's a Heron now, YeJun a Storm player)
+			CastKits = { riku = "Herons", yejun = "Storm", kaien = "Mariners" }, -- (in this chapter's scenes: Rui's a Heron now, YeJun a Storm player)
 			FoeLevel = { 0.75, 0.95 },
 			FoeBlock = { 0.65, 0.9 },
 			Face = "riku",

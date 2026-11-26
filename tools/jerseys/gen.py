@@ -391,7 +391,84 @@ def style_hoop(t):
     return tor, arm, leg, {"num": t.get("num", band), "numStroke": t.get("numStroke"), "upper": body, "numY": 84, "numPx": 44}
 
 
-STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop}
+def _great_wave(d, x0, base, w, h, fill, ink, flip=False):
+    """A woodblock wave: a smooth swell rising to a crest that curls forward into a hook (a
+    crescent with foam claws on its lip), ink lines following the swell. Strip units, scaled by S."""
+    def X(u):
+        return (x0 + (w - u) if flip else x0 + u)
+
+    top = base - h
+    cu = w * 0.30  # the crest's position along the wave
+
+    def prof(u):  # the swell's top edge: steep before the crest, a long slope after
+        if u < cu:
+            t = u / cu
+            return base - h * 0.62 * (t ** 1.6)
+        t = (u - cu) / (w - cu)
+        return base - h * 0.62 * (1 - t) ** 1.3 - h * 0.08 * t
+
+    us = [w * k / 60 for k in range(61)]
+    body = [(X(0) * S, base * S)] + [(X(u) * S, prof(u) * S) for u in us] + [(X(w) * S, base * S)]
+    # the curl: a crescent hooking forward over the crest (the hook, its hollow, the swell over both)
+    r = h * 0.30
+    cx, cy = cu + r * 0.15, base - h * 0.62 - r * 0.55
+    def disk(x, y, rr, c):
+        d.ellipse([(X(x) - rr) * S, (y - rr) * S, (X(x) + rr) * S, (y + rr) * S], fill=c)
+    disk(cx, cy, r, fill)
+    disk(cx + r * 0.36, cy + r * 0.28, r * 0.52, ink)
+    d.polygon([(X(cx + r * 0.36) * S, (cy + r * 0.28) * S), (X(cx + r * 1.15) * S, (cy + r * 0.05) * S), (X(cx + r * 1.15) * S, (cy + r * 0.9) * S), (X(cx + r * 0.5) * S, (cy + r * 0.9) * S)], fill=ink)
+    d.polygon([(X(cu - r * 0.9) * S, prof(cu - r * 0.9) * S), (X(cx - r * 0.95) * S, cy * S), (X(cx - r * 0.2) * S, (cy + r * 0.9) * S), (X(cu + r * 0.2) * S, prof(cu + r * 0.2) * S)], fill=fill)
+    d.polygon(body, fill=fill)
+    # foam claws along the lip: little hooked fingers
+    for k in range(7):
+        a = math.radians(-70 + k * 15)
+        ex, ey = cx + math.cos(a) * r, cy + math.sin(a) * r
+        tx, ty = cx + math.cos(a) * (r + 4.5), cy + math.sin(a) * (r + 4.5)
+        d.line([(X(ex) * S, ey * S), (X(tx) * S, ty * S)], fill=fill, width=max(1, int(2.4 * S)))
+        disk(tx, ty, 1.5, fill)
+    # ink lines following the swell
+    for k in range(1, 6):
+        off = k * h * 0.09
+        pts = [(X(u) * S, min(base - 0.5, prof(u) + off + h * 0.04) * S) for u in us if u > cu * 0.55]
+        d.line(pts, fill=ink, width=max(1, int((1.3 - k * 0.1) * S)), joint="curve")
+    # a few spray dots off the crest
+    for j, (u, v) in enumerate(((-0.4, -1.5), (0.3, -1.8), (1.1, -1.4), (1.6, -0.7))):
+        rr = 1.5 - (j % 2) * 0.5
+        disk(cx + u * r, cy + v * r, rr, fill)
+
+def style_mariners(t):
+    """The Busan Mariners (the owner, 2026-11-26: "we can take inspo from this wave one", the
+    marketplace's black #17 with a woodblock wave): black, a great white wave breaking across the
+    lower body front and back, a thin swoosh across the chest, the number high on the chest."""
+    body, wave, ink, acc = t["body"], t["wave"], t["ink"], t["accent"]
+    tor = Strip(384)
+    tor.paste(vgrad(tor.w, tor.h, lerp(body, (255, 255, 255), 0.06), lerp(body, (0, 0, 0), 0.3)))
+    lay = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    _great_wave(d, 64 - 24, 128, 176, 74, rgba(wave), rgba(body))
+    _great_wave(d, 256 - 6, 128, 170, 70, rgba(wave), rgba(body), flip=True)
+    _great_wave(d, -6, 128, 80, 34, rgba(wave), rgba(body), flip=True)  # smaller swells on the sides
+    _great_wave(d, 186, 128, 80, 34, rgba(wave), rgba(body))
+    tor.paste(lay)
+    # a thin swoosh across the chest, in the accent
+    pts = [(0, 40), (64, 36), (64 + 40, 44), (64 + 96, 30), (192, 24), (256, 30), (256 + 64, 40), (384, 34)]
+    tor.line(pts, rgba(acc), 1.6)
+    tor.line([(64 + 44, -2), (64 + 64, 14), (64 + 84, -2)], rgba(acc), 3)
+    arm = Strip(256)
+    arm.paste(vgrad(arm.w, arm.h, body, lerp(body, (0, 0, 0), 0.15)))
+    arm.rect(0, 30, 256, 34, rgba(wave))
+    arm.rect(0, 36, 256, 37.5, rgba(acc))
+    arm.rect(0, SLEEVE - 3, 256, SLEEVE, rgba(acc))
+    sleeve_mask(arm, SLEEVE)
+    leg = Strip(256)
+    leg.paste(vgrad(leg.w, leg.h, body, lerp(body, (0, 0, 0), 0.2)))
+    ll = Image.new("RGBA", (leg.w, leg.h), (0, 0, 0, 0))
+    _great_wave(ImageDraw.Draw(ll), 150, SHORTS, 110, 30, rgba(wave), rgba(body))
+    leg.paste(ll)
+    return tor, arm, leg, {"num": wave, "numStroke": acc, "upper": body, "numY": 40, "numPx": 26, "numX": 64 + 98, "mark": None}
+
+
+STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop, "mariners": style_mariners}
 
 # ---------------------------------------------------------------------------------------------
 # the teams (colours match Config.Story.Kits where the team already had one)
@@ -419,6 +496,9 @@ TEAMS = {
     "Ironworks": {"style": "hoop", "body": (32, 32, 34), "band": (170, 70, 40), "trim": (200, 110, 60), "num": (230, 230, 230), "numStroke": (170, 70, 40), "numbers": [31, 8, 2, 14]},
     # Cheongun Academy: the raglan cut, white with blue sleeves
     "Cheongun": {"style": "raglan", "body": (240, 242, 248), "sleeve": (36, 70, 190), "num": (36, 70, 190), "numbers": [1, 4, 7, 12]},
+    # the Busan Mariners, Kaien's pro team: the owner's wave reference (the black #17), a great
+    # white wave over black, teal trim
+    "Mariners": {"style": "mariners", "body": (16, 18, 26), "wave": (240, 244, 248), "ink": (16, 18, 26), "accent": (30, 170, 190), "numbers": [10, 5, 7]},
     # the Jeonju Foxes: the split cut in orange and white
     "Foxes": {"style": "split", "dark": (220, 100, 30), "light": (248, 246, 240), "trim": (160, 60, 20), "numbers": [11, 3, 6, 9]},
 }
@@ -434,7 +514,7 @@ import numpy as np
 HANGUL = r"C:\Windows\Fonts\malgunbd.ttf"
 # each team's name in Korean, small on the chest where the anime kits carry kanji
 LOCAL = {"Garam": "가람", "Herons": "목포", "Thunder": "벼락", "Storm": "인천", "Skyhawks": "서울", "Haeyang": "해양",
-         "Haeoreum": "해오름", "Baekho": "백호", "Cheonghae": "청해", "Ironworks": "대구", "Cheongun": "청운", "Foxes": "전주"}
+         "Haeoreum": "해오름", "Baekho": "백호", "Cheonghae": "청해", "Ironworks": "대구", "Mariners": "부산", "Cheongun": "청운", "Foxes": "전주"}
 
 
 def luma(c):
@@ -572,6 +652,12 @@ def finish_torso(tor, spec, info):
         reg = np.asarray(tor.im.crop((int(x0 * S), int(y0 * S), int(x1 * S), int(y1 * S))).convert("RGB")).reshape(-1, 3).mean(0)
         return (240, 240, 240) if luma(reg) < 135 else (36, 36, 44)
 
+    if spec["style"] == "mariners":
+        ln = local_name(spec["team"], rgba(under(64 + 12, 64 + 40, 22, 36), 245))
+        if ln:
+            ln = ln.resize((int(ln.width * 1.5), int(ln.height * 1.5)), Image.LANCZOS)
+            tor.im.alpha_composite(ln, (int((64 + 12) * S), int(22 * S)))
+        return
     b = brand(rgba(info.get("mark") or under(64 + 14, 64 + 42, 28, 38), 235))
     tor.im.alpha_composite(b, (int((64 + 14) * S), int(28 * S)))
     ln = local_name(spec["team"], rgba(info.get("local") or under(64 + 90, 64 + 112, 26, 38), 235))
@@ -781,7 +867,7 @@ def build(team, spec, number=None):
         outline = info.get("numStroke")
         if outline is None:
             outline = lerp(info["upper"], (0, 0, 0), 0.6) if luma(fill) > luma(info["upper"]) else (245, 245, 245)
-        place_center(tor, big_number(number, npx, fill, outline), 64 + 64, ny)
+        place_center(tor, big_number(number, npx, fill, outline), info.get("numX", 64 + 64), ny)
         place_center(tor, big_number(number, npx + 16, fill, outline), 256 + 64, 66)
         if info.get("underline"):
             tor.rect(64 + 54, ny + npx * 0.46, 64 + 74, ny + npx * 0.46 + 3, rgba(info["underline"]))
