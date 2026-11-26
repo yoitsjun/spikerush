@@ -3727,9 +3727,11 @@ Config.Story = {
 	-- the place of all of it. A roster character without a row gets a skin and a hair of
 	-- DefaultHair by its id, and its stage's Kit.
 	Cast = {
-		riku = { Name = "Rui", Skin = Color3.fromRGB(234, 184, 146), Hair = 13655562, Kit = "Garam" },
-		daichi = { Name = "Kanta", Skin = Color3.fromRGB(204, 142, 105), Hair = 3814456274, Kit = "Garam", Scale = 1.08 },
-		hana = { Name = "Noeul", Skin = Color3.fromRGB(245, 205, 170), Hair = 164482468, Kit = "Garam", Scale = 0.93 },
+		-- (the owner, 2026-11-25, with art for each: Rui white messy hair, Kanta black messy hair with a
+		-- cowlick, Noeul a short golden mop with a whistle; catalog hairs picked side by side in Studio)
+		riku = { Name = "Rui", Skin = Color3.fromRGB(228, 186, 156), Hair = 14031294746, Kit = "Garam" },
+		daichi = { Name = "Kanta", Skin = Color3.fromRGB(240, 206, 180), Hair = 5064651922, Kit = "Garam", Scale = 1.08 },
+		hana = { Name = "Noeul", Skin = Color3.fromRGB(250, 226, 210), Hair = 102553827901815, Kit = "Garam", Scale = 0.93, Accessories = { NeckAccessory = "128688577556719" } },
 		kaede = { Name = "Momiji", Skin = Color3.fromRGB(234, 184, 146), Hair = 3814481268, Kit = "Seniors" },
 		sakura = { Name = "Tsubaki", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Badminton" },
 		ganghyun = { Name = "Kangjun", Skin = Color3.fromRGB(224, 172, 140), Hair = 2830383855, Kit = "Cheongun", Scale = 1.05 },
@@ -3782,9 +3784,12 @@ Config.Story = {
 		-- above about 80% of maxed ("should we nerf them, maybe 70-80% max stats or less"): a fresh
 		-- recruit is about 69%, Seho goes 72 / 77 / 80% (0.1 / 0.25 / 0.35), Dasol 69 / 72 / 75%, Hwan 69%, Sae 74%.
 		-- Hwan whips out a charmer smile every so often (a line's grin; the owner: "shiny teeth face by
-		-- roblox": that bundle's head, Grin) and wears aviators ("give hwan the glasses")
-		daon = { Name = "Hwan", Kit = "Haeoreum", Grin = 15554865353, Accessories = { FaceAccessory = "136591222747465" } },
-		haesol = { Name = "Dasol", Kit = "Haeoreum", Scale = 1.05 },
+		-- roblox": that bundle's head, Grin) and sunglasses ("give hwan the glasses")
+		-- (and their art: Hwan dark-tanned, silver hair, black sunglasses pushed up on his head, shirtless
+		-- in board shorts (Shirt/Shorts: his story portrait only; a match dresses him in his team's);
+		-- Dasol red hair tied high with bangs)
+		daon = { Name = "Hwan", Skin = Color3.fromRGB(130, 82, 56), Hair = 73656945022983, Kit = "Haeoreum", Shirt = Color3.fromRGB(130, 82, 56), Shorts = Color3.fromRGB(24, 24, 28), Grin = 15554865353, Accessories = { HatAccessory = "18167935068" } },
+		haesol = { Name = "Dasol", Skin = Color3.fromRGB(246, 218, 200), Hair = 14124088440, Kit = "Haeoreum", Scale = 1.05 },
 		itsuki = { Name = "Naoki", Kit = "Cheonghae", Scale = 1.06 },
 		zara = { Name = "Amara", Skin = Color3.fromRGB(160, 110, 80), Hair = 878922157, Kit = "NightBoat" },
 		hayato = { Name = "Kyohei", Skin = Color3.fromRGB(160, 110, 80), Hair = 376548738, Kit = "Dock" },

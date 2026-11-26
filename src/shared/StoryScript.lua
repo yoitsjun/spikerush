@@ -1229,7 +1229,7 @@ StoryScript["3-12"] = {
 		{ "daon", "Hi! I'm Hwan! You're the one who laughs at the short ones. Dasol wrote me about you. A whole sentence!", pose = "Wave", emote = "spark", grin = true },
 		{ "haesol", "...It was two sentences.", pose = "Idle", emote = ":3" },
 		{ on = { "riku", "daon" } },
-		{ "riku", "(Sunglasses. Indoors.)", pose = "Think", think = true },
+		{ "riku", "(Sunglasses on his head. Indoors.)", pose = "Think", think = true },
 		{ "riku", "You're taped up to the hip.", pose = "Think" },
 		{ "daon", "This? It's nothing! It's a little something. The doctor said one match, so I'll make it a bright one.", pose = "Shrug" },
 		{ "daon", "When it hurts, I turn it up. The sun doesn't come up halfway.", pose = "Fist", emote = "spark", grin = true },

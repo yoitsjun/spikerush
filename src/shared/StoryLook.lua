@@ -45,8 +45,8 @@ function StoryLook.describe(id, shirt, shorts, grin)
 	d.LeftArmColor = skin
 	d.RightArmColor = skin
 	local kit = c.Kit and ST.Kits[c.Kit] or nil
-	d.TorsoColor = shirt or (kit and kit[1]) or Color3.fromRGB(120, 124, 140)
-	local legs = shorts or (kit and kit[2]) or Color3.fromRGB(40, 44, 60)
+	d.TorsoColor = shirt or c.Shirt or (kit and kit[1]) or Color3.fromRGB(120, 124, 140) -- (Shirt/Shorts: a portrait's own, over its kit)
+	local legs = shorts or c.Shorts or (kit and kit[2]) or Color3.fromRGB(40, 44, 60)
 	d.LeftLegColor = legs
 	d.RightLegColor = legs
 	local hair = c.Hair or (not c.Bald and ST.DefaultHair[hash % #ST.DefaultHair + 1]) or nil
