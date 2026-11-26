@@ -109,6 +109,22 @@ function StoryLook.dress(model, kitKey, id, role)
 	local pants = Instance.new("Pants")
 	pants.PantsTemplate = "rbxassetid://" .. tostring(set.Pants)
 	pants.Parent = model
+	-- bare legs under the shorts, in the face's skin (a match bot's legs were its side's colour,
+	-- which read as long trousers)
+	local head = model:FindFirstChild("Head")
+	local skin = head and head:IsA("BasePart") and head.Color or nil
+	if skin then
+		for _, n in ipairs({ "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" }) do
+			local part = model:FindFirstChild(n)
+			if part and part:IsA("BasePart") then
+				part.Color = skin
+			end
+		end
+		local bc = model:FindFirstChildOfClass("BodyColors")
+		if bc then
+			bc.LeftLegColor3, bc.RightLegColor3 = skin, skin
+		end
+	end
 	return true
 end
 

@@ -168,6 +168,10 @@ function State.teamClan(team)
 end
 
 function State.teamName(team)
+	local story = ReplicatedStorage:GetAttribute("TeamName" .. tostring(team)) -- (a story match's teams: Story.teamNames)
+	if type(story) == "string" then
+		return story
+	end
 	local _, name = State.teamClan(team)
 	local t = Config.Teams[team or ""]
 	return name or (t and t.Name) or "?"
@@ -175,6 +179,10 @@ end
 
 -- The short name on the arena's scoreboards: the clan's tag, or SUN / TDL.
 function State.teamShort(team)
+	local story = ReplicatedStorage:GetAttribute("TeamShort" .. tostring(team))
+	if type(story) == "string" then
+		return story
+	end
 	local tag = State.teamClan(team)
 	local t = Config.Teams[team or ""]
 	return tag or (t and t.Short) or "?"

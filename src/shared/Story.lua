@@ -405,6 +405,39 @@ function Story.jerseyKit(stage, id)
 	return nil
 end
 
+-- The names a story match shows for its teams (the owner, 2026-11-26: "shouldn't the names at the
+-- top change"): yours, the chapter's School; theirs, the stage's Versus. Each with a three-letter
+-- short for the arena's boards: a pro club's own name (Incheon Storm: STO), else its first word
+-- (Byeorak High: BYE), told apart from yours when they'd match (Garam Seniors: SEN).
+local CITIES = { Incheon = true, Daegu = true, Jeonju = true, Seoul = true, Mokpo = true, Busan = true, Dolseom = true }
+
+local function short(name, avoid)
+	local words = {}
+	for w in string.gmatch(name or "", "[%a']+") do
+		table.insert(words, (string.gsub(w, "'.*$", "")))
+	end
+	if #words == 0 then
+		return "?"
+	end
+	local pick = (CITIES[words[1]] and #words > 1) and words[#words] or words[1]
+	local out = string.upper(string.sub(pick, 1, 3))
+	if out == avoid and #words > 1 then
+		out = string.upper(string.sub(words[#words], 1, 3))
+	end
+	return out
+end
+
+function Story.teamNames(stage)
+	local e = stage and BY_KEY[stage.Key]
+	if not e then
+		return nil
+	end
+	local home = e.chapter.School or "Garam Academy"
+	local away = stage.Versus or "?"
+	local hs = short(home)
+	return home, hs, away, short(away, hs)
+end
+
 -- A cast member's shirt and shorts colours (nil without a kit).
 function Story.kit(id)
 	local c = Story.cast(id)

@@ -862,6 +862,15 @@ function MatchService.playMatch()
 	-- You play your own character (the owner, 2026-11-11: "story mode shouldn't lock your
 	-- character"; it first forced the stage's lead on you, as The Spike Cross does)
 	TS.story = lobby.story and Story.stage(lobby.story.key) or nil
+	-- (the teams under their story names at the top and on the boards: State.teamName)
+	local hn, hs, an, as = nil, nil, nil, nil
+	if TS.story then
+		hn, hs, an, as = Story.teamNames(TS.story)
+	end
+	ReplicatedStorage:SetAttribute("TeamNameHome", hn)
+	ReplicatedStorage:SetAttribute("TeamShortHome", hs)
+	ReplicatedStorage:SetAttribute("TeamNameAway", an)
+	ReplicatedStorage:SetAttribute("TeamShortAway", as)
 	TS.winter = lobby.winter and lobby.winter.diff or nil -- (a Winter Match: Jaja's strength across the net)
 	TS.assign(lobby.mode, reg.LobbyService.plan(lobby), Lobbies.botPicks(lobby))
 	TS.resetStats()
@@ -1164,6 +1173,9 @@ function MatchService.intermission()
 	TS.event = nil
 	TS.story = nil
 	TS.winter = nil
+	for _, k in ipairs({ "TeamNameHome", "TeamShortHome", "TeamNameAway", "TeamShortAway" }) do
+		ReplicatedStorage:SetAttribute(k, nil)
+	end
 	ReplicatedStorage:SetAttribute("EventMatch", nil)
 	ReplicatedStorage:SetAttribute("RankedMatch", nil)
 	BS.hide()

@@ -6538,6 +6538,10 @@ do
 	local s11 = StoryJ.stage("1-1")
 	check(StoryJ.jerseyKit(s63, "yejun") == "Storm" and StoryJ.jerseyKit(s63, "taesan") == "Herons" and StoryJ.jerseyKit(s11, "daichi") == "Garam" and StoryJ.jerseyKit(s63, "nobody") == nil,
 		"a story match dresses its foes in the stage's kit and your teammates in their chapter's")
+	local h, hs, a, as = StoryJ.teamNames(s63)
+	local _, gs, _, ss = StoryJ.teamNames(StoryJ.stage("1-2"))
+	check(h == "Mokpo Herons" and hs == "HER" and a == "Incheon Storm" and as == "STO" and gs == "GAR" and ss ~= "GAR",
+		"a story match names its teams: the chapter's school against the stage's opponent", hs .. " v " .. as .. ", " .. gs .. " v " .. tostring(ss))
 end
 
 print("== determinism ==")
