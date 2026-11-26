@@ -3828,8 +3828,9 @@ Config.Story = {
 		jaehyun = { Name = "Hojun", Kit = "Alumni" },
 		-- chapter 3: Cheonghae High (Seho, Taemin's nephew), the harbour's teams, Byeorak's spare spiker
 		-- (roster names until the owner names them)
-		-- (the owner's art, 2026-11-25: short spiky red hair, a bandaid on his cheek)
-		yeonho = { Name = "Seho", Skin = Color3.fromRGB(238, 202, 178), Hair = 87674317225131, Kit = "Cheonghae", Scale = 1.03, Accessories = { FaceAccessory = "10782173461" } },
+		-- (the owner's art, 2026-11-25: red hair, a bandaid on his cheek; then "give seho cooler hair
+		-- like this": ericdapotbelly's "red hair", the messy fluffy one)
+		yeonho = { Name = "Seho", Skin = Color3.fromRGB(238, 202, 178), Hair = 81315849263523, Kit = "Cheonghae", Scale = 1.03, Accessories = { FaceAccessory = "10782173461" } },
 		-- the chapter's bosses are S tier (the owner, 2026-11-25: "from here on out, we have s tier
 		-- bosses and work up to s+", "since its the beach put in hwan and dasol", "go dasol, then add
 		-- hwan", "put sae in tournament so that it doesn't go super easy after beach"): Haeoreum
@@ -3848,6 +3849,10 @@ Config.Story = {
 		-- Alexis, Shu's mentor-to-be (the owner's art: red hair up in a messy high ponytail, tan, all in
 		-- white; portraits only, a match dresses her in her team's)
 		alexis = { Name = "Alexis", Skin = Color3.fromRGB(196, 132, 96), Hair = 122412139359887, Shirt = Color3.fromRGB(245, 245, 245), Shorts = Color3.fromRGB(245, 245, 245), Accessories = { Shirt = 134530344015869 } },
+		-- Kaien (chapter 4's boss): a goofball in a blue dino onesie, the avatar of the owner's friend
+		-- (the owner: "make kaien look like my friend dinobiz"; "theres too many cool calm characters
+		-- already"), copied piece by piece as it was on 2026-11-25 so it doesn't follow their account
+		kaien = { Name = "Kaien", Skin = Color3.fromRGB(248, 248, 248), Hair = 16630147, Kit = "Tidal", Accessories = { HatAccessory = "5797139950", Shirt = 9487915610, Pants = 5882995868 } },
 		-- Sae, Haeoreum's setter (he: nonchalant, calculated, very smart): the catalog's Sae Itoshi hair (the owner: "there is itoshi sae hair on the
 		-- market just use that")
 		haeri = { Name = "Sae", Skin = Color3.fromRGB(240, 208, 186), Hair = 89964471534523, Kit = "Haeoreum" },
@@ -3882,6 +3887,7 @@ Config.Story = {
 		NightBoat = { Color3.fromRGB(34, 40, 60), Color3.fromRGB(236, 190, 70) },
 		Cheonghae = { Color3.fromRGB(30, 140, 170), Color3.fromRGB(245, 250, 250) }, -- Seho's
 		Haeoreum = { Color3.fromRGB(242, 242, 238), Color3.fromRGB(200, 40, 40) }, -- Hwan, Dasol and Sae's (haeoreum: sunrise): white and red like their jerseys, apart from Garam's orange
+		Tidal = { Color3.fromRGB(24, 44, 92), Color3.fromRGB(240, 244, 250) }, -- Kaien's school (chapter 4): deep-sea navy and white
 		Teacher = { Color3.fromRGB(120, 96, 72), Color3.fromRGB(60, 52, 46) },
 		-- Snowed In (the Winter side story)
 		Joker = { Color3.fromRGB(214, 30, 44), Color3.fromRGB(26, 22, 30) }, -- Jaja's (only if his avatar can't load)
