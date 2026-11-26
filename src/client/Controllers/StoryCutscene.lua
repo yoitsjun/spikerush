@@ -230,6 +230,7 @@ local function silhouette(model, on, color, saved)
 end
 
 local SCENES = {}
+local TIDE_TURN = 0 -- (the wave mesh's turn about Y so its curl faces +z: checked in Studio)
 
 -- YeJun's thunder spike, the black thunderclap, and the cut to black
 SCENES.thunderclap = function(st, at, cancelled)
@@ -385,21 +386,32 @@ SCENES.tsunami = function(st, at, cancelled)
 	local Z0 = -3.5
 	st.vp.Ambient = Color3.fromRGB(80, 110, 150)
 	st.vp.LightColor = Color3.fromRGB(200, 230, 255)
-	-- the wave: the score effect's mesh when the place has it, else a slab of water
-	local box = ReplicatedStorage:FindFirstChild("ToolboxAssets")
-	local src = box and box:FindFirstChild("ScoreFx") and box.ScoreFx:FindFirstChild("Wave", true)
-	local wave
-	if src and src:IsA("MeshPart") then
-		wave = src:Clone()
-		wave.TextureID = ""
+	-- the wave: our own curling wave and its foam (FxMeshes.TideWave / TideCrest, assets/fx/TideWave.fbx,
+	-- made in Blender for this), else a slab of water
+	local fxm = ReplicatedStorage:FindFirstChild("FxMeshes")
+	local srcW = fxm and fxm:FindFirstChild("TideWave")
+	local srcC = fxm and fxm:FindFirstChild("TideCrest")
+	local wave, crest
+	if srcW and srcW:IsA("MeshPart") then
+		wave = srcW:Clone()
+		crest = srcC and srcC:Clone() or nil
 	else
 		wave = Instance.new("Part")
 	end
 	wave.Anchored = true
 	wave.Material = Enum.Material.SmoothPlastic
 	wave.Color = WATER
-	wave.Transparency = 0.15
+	wave.Transparency = 0
 	wave.Parent = st.vp
+	if crest then
+		crest.Anchored = true
+		crest.Material = Enum.Material.SmoothPlastic
+		crest.Color = WHITE
+		crest.Parent = st.vp
+	end
+	-- (the mesh's native box, for its proportions: width, height, depth)
+	local native = srcW and srcW.Size or Vector3.new(100, 445, 600)
+	local crestK = (srcC and srcC.Size.Y or native.Y) / native.Y
 	local drops = {}
 	TweenService:Create(st.fade, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
 	sound("BigSplash", 0.7)
@@ -427,11 +439,19 @@ SCENES.tsunami = function(st, at, cancelled)
 		-- the wall rears up behind him, curls over at the hit, and falls
 		local rise = math.clamp((t - 0.3) / 0.6, 0, 1)
 		local fall = math.clamp((t - 1.4) / 0.8, 0, 1)
-		local h = math.max(0.3, 11 * ease(rise) * (1 - 0.85 * fall))
-		local z = Z0 - 5.5 + 2.5 * math.clamp((t - 0.98) / 0.4, 0, 1)
+		local h = math.max(0.3, 12 * ease(rise) * (1 - 0.85 * fall))
+		local z = Z0 - 3 + 2.5 * math.clamp((t - 0.98) / 0.4, 0, 1)
 		if wave:IsA("MeshPart") then
-			wave.Size = Vector3.new(14, h, h * 0.9)
-			wave.CFrame = CFrame.new(0, h / 2, z)
+			-- standing on the floor, curling over him toward the net (+z)
+			local d = h * native.Z / native.Y
+			local turn = CFrame.Angles(0, TIDE_TURN, 0)
+			wave.Size = Vector3.new(16, h, d)
+			wave.CFrame = CFrame.new(0, h / 2, z) * turn
+			if crest then
+				crest.Size = Vector3.new(16, h * crestK, d)
+				crest.CFrame = CFrame.new(0, h * crestK / 2, z) * turn
+				crest.Transparency = fall
+			end
 		else
 			wave.Size = Vector3.new(14, h, 3)
 			wave.CFrame = CFrame.new(0, h / 2, z) * CFrame.Angles(rad(-14), 0, 0)
