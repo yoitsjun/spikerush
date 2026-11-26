@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Story = require(Shared.Story)
 local StoryLook = require(Shared.StoryLook)
+local Config = require(Shared.Config)
 local Gui = require(script.Parent.Gui)
 
 local StoryDialogue = {}
@@ -455,6 +456,32 @@ local function newActor(id)
 	vp.CurrentCamera = cam
 	rig.model.Parent = vp
 	local a = { id = id, vp = vp, rig = rig, cam = cam, from = POSES.Idle, to = POSES.Idle, t0 = 0, yaw = 0, phase = (#id * 1.7) % 6, on = false, x = 0.5 }
+	-- a face this one whips out on some lines (the cast's Grin, a head; a line's grin = true): the
+	-- faces are heads of their own (no face decal to swap), so that head rides on top of the usual
+	-- one, hidden until a line wants it
+	local row = Config.Story.Cast[id]
+	local head = rig.model:FindFirstChild("Head")
+	if row and row.Grin and head and head:IsA("BasePart") then
+		local gm = StoryLook.build(id, nil, nil, true) -- (yields)
+		local gh = gm and gm:FindFirstChild("Head")
+		if gh and gh:IsA("BasePart") then
+			for _, c in ipairs(gh:GetChildren()) do
+				if not (c:IsA("Attachment") or c:IsA("SurfaceAppearance") or c:IsA("Decal") or c:IsA("FaceControls")) then
+					c:Destroy()
+				end
+			end
+			gh.Name = "Grin"
+			gh.Color = head.Color -- (his skin: the model's body colours only reach the usual head)
+			gh.Anchored = true
+			gh.Transparency = 1
+			gh.Parent = rig.model
+			table.insert(rig.attached, { part = gh, target = head, rel = CFrame.identity })
+			a.grin, a.head = gh, head
+		end
+		if gm then
+			gm:Destroy()
+		end
+	end
 	a.emotes = make("Frame", { Name = "Emote_" .. id, AnchorPoint = Vector2.new(0.5, 1), Position = vp.Position, Size = vp.Size, BackgroundTransparency = 1, ZIndex = 4 }, ui.emotes)
 	mods.AnimationController.poseModel(rig, POSES.Idle, CFrame.identity)
 	return a
@@ -808,6 +835,10 @@ local function say(s, who, text, opts)
 	if a then
 		setPose(a, opts.pose)
 		showEmote(a, opts.emote)
+		if a.grin then
+			a.grin.Transparency = opts.grin and 0 or 1
+			a.head.Transparency = opts.grin and 1 or 0
+		end
 	end
 	ui.more.Visible = false
 	ui.name.Text = who and Story.castName(who) or ""
