@@ -376,6 +376,7 @@ Assets.Images = {
 	AbilityEnflamed = "74912170368284", -- our own: a roaring dragon's head, a mane of flame (decal 74429107187750; assets/icon, tools/generate_ability_icons.py)
 	-- the Winter collab's own (assets/ui, tools/generate_winter_icons.py; tools/winter_manifest.json)
 	AbilityJoker = "83270353215459", -- our own: a playing card with a jester's cap cut out of it, a second card behind (decal 127397131164566)
+	AbilityTidebreaker = "72494691776976", -- our own: a breaking wave curling over, spray off its lip (decal 123055207874671; assets/icon, tools/generate_ability_icons.py)
 	IconSnowflake = "138369302391625", -- our own: a six-armed snowflake, the Winter event's currency (decal 113672591733367)
 	AbilityFallingStar = "138229616616420", -- our own: a star on three streaks (decal 99761296818435; assets/icon, tools/generate_ability_icons.py)
 	KuroMeterTop = "129356055360995", -- our own: Kuro's meter, the dragon's head and top jaw, hinge at the centre (assets/icon, tools/generate_ability_icons.py)

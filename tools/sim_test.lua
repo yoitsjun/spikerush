@@ -1316,7 +1316,7 @@ do
 			okLimits = okLimits and c[k] >= Config.Stats.Min and c[k] <= Config.Stats.Max
 		end
 		if c.Tier == "S+" then
-			okAbility = okAbility and ((c.Role == "WS" and (c.Ability == "Thunder" or c.Ability == "Azure" or c.Ability == "Feral" or c.Ability == "Enflamed" or c.Ability == "ZeroPoint" or c.Ability == "Corona" or c.Ability == "Squall" or c.Ability == "Joker"))
+			okAbility = okAbility and ((c.Role == "WS" and (c.Ability == "Thunder" or c.Ability == "Azure" or c.Ability == "Feral" or c.Ability == "Enflamed" or c.Ability == "ZeroPoint" or c.Ability == "Corona" or c.Ability == "Squall" or c.Ability == "Joker" or c.Ability == "Tidebreaker"))
 				or (c.Role == "MB" and c.Ability == "Ironclad") or (c.Role == "SE" and c.Ability == "Tyrant"))
 		elseif c.Tier == "S" then
 			okAbility = okAbility and want[c.Role][c.Ability or ""] == true and Config.Abilities[c.Ability].Role == c.Role
@@ -2379,6 +2379,32 @@ do
 	check(s0 == ines and ines.Attack < hayun.Attack and ines.Defense <= 130 and s50.Attack > s0.Attack and s50.Defense < s100.Defense
 		and s100.Defense >= 195 and s100.Attack >= 205 and full.meta.kmh >= 200 and full.meta.kmh <= 210 and full.meta.kmh > empty.meta.kmh * 1.25 and full.meta.counterRelease == 100 and empty.meta.counterRelease == nil,
 		"Counter Edge: a full meter makes her 210 / 200 and her spike releases it for a big hit", string.format("ATK %d / %d / %d, DEF %d / %d / %d (empty / half / full); spike %.0f -> %.0f km/h", s0.Attack, s50.Attack, s100.Attack, s0.Defense, s50.Defense, s100.Defense, empty.meta.kmh, full.meta.kmh))
+
+	-- Tidebreaker (Kaien, 2026-11-25): a clean receive of theirs fills the Tide Gauge (a perfect one
+	-- more); full, his hitting point rises (Surge Jump) and his spike is a Tsunami: faster, and
+	-- receiving it costs more guard and always knocks back; Undertow eases what he receives himself
+	do
+		local TB = Config.Abilities.Tidebreaker
+		local kaien = Characters.derive(Characters.fromRoster(Roster.get("kaien"), "max"))
+		local _, mateDig = receive(recRoot, recBall, { value = 90, max = 90 }, { stanceAge = 0.6 }, { lastHit = last, ballVel = fast, stats = ines })
+		local _, ownDig = receive(recRoot, recBall, { value = 90, max = 90 }, { stanceAge = 0.6 }, { lastHit = last, ballVel = fast, ability = "Tidebreaker", stats = ines })
+		local kr = apexRoot(kaien, 3.5 * K)
+		local kb = ballAt(kr, Z.SpikeCenterDz, Z.SpikeCenterDy)
+		local _, calm = spike(kr, kb, { ability = "Tidebreaker", stats = kaien, tide = 50 })
+		local _, wave = spike(kr, kb, { ability = "Tidebreaker", stats = kaien, tide = TB.Max })
+		local sLow = HitLogic.effectiveStats(kaien, "Tidebreaker", nil, { tide = 50 })
+		local sFull = HitLogic.effectiveStats(kaien, "Tidebreaker", nil, { tide = TB.Max })
+		local waveLast = { team = "Home", hitType = "Spike", kmh = 140, tsunami = true }
+		local _, hitByWave = receive(recRoot, recBall, { value = 90, max = 90 }, { stanceAge = 0.6 }, { lastHit = waveLast, ballVel = fast, stats = ines })
+		local okGain = mateDig.meta.tideGain == TB.CleanGain or mateDig.meta.tideGain == TB.PerfectGain
+		local okSurge = sLow == kaien and (sFull.Lift or 0) > (kaien.Lift or 0) and (sFull.ContactMaxM or 0) > (kaien.ContactMaxM or 0)
+		local okWave = wave.meta.tsunami == true and calm.meta.tsunami == nil and wave.meta.kmh > calm.meta.kmh * (1 + TB.TsunamiBoost * 0.75)
+		local okHit = math.abs((hitByWave.meta.drain or 0) - TB.TsunamiDrainMul * (dig2.meta.drain or 0)) < 0.05 and hitByWave.meta.knock == 1 and hitByWave.meta.wave == true
+		local okUnder = ownDig.meta.undertow == true and (ownDig.meta.drain or 0) < (dig2.meta.drain or 0)
+		check(okGain and okSurge and okWave and okHit and okUnder,
+			"Tidebreaker: clean receives fill the Tide Gauge; full, a Surge Jump and a Tsunami Spike (faster, more guard, a knockback); Undertow eases his own digs",
+			string.format("gain %s, contact %.2f -> %.2f m, spike %.0f -> %.0f km/h, guard %.1f -> %.1f (knock %s), his own dig %.1f; %s %s %s %s %s", tostring(mateDig.meta.tideGain), kaien.ContactMaxM or 0, sFull.ContactMaxM or 0, calm.meta.kmh, wave.meta.kmh, dig2.meta.drain or 0, hitByWave.meta.drain or 0, tostring(hitByWave.meta.knock), ownDig.meta.drain or 0, tostring(okGain), tostring(okSurge), tostring(okWave), tostring(okHit), tostring(okUnder)))
+	end
 
 	-- the server re-tunes a humanoid only when its boosted stats change (TeamService.refreshBoosts
 	-- compares tables): no boost is the base table, the same boost the same cached table, and

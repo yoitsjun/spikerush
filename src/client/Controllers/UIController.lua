@@ -1207,6 +1207,11 @@ local function badgeState(ability, id, model, team, mine)
 		local c = (mine and player:GetAttribute("Counter")) or (model and model:GetAttribute("Counter")) or 0
 		p, hot = math.clamp(c / 100, 0, 1), c >= 100
 		sub = c > 0 and (math.floor(c + 0.5) .. "%") or ""
+	elseif ability == "Tidebreaker" then
+		-- the Tide Gauge: full, the next spike is a Tsunami
+		local c = (mine and player:GetAttribute("Tide")) or (model and model:GetAttribute("Tide")) or 0
+		p, hot = math.clamp(c / def.Max, 0, 1), c >= def.Max
+		sub = c >= def.Max and "TSUNAMI" or (c > 0 and (math.floor(c / def.Max * 100 + 0.5) .. "%") or "")
 	else
 		-- always on (Chain Reaction, Vector Set)
 		p = 1

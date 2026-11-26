@@ -172,6 +172,7 @@ local function buildCtx(info, action, t)
 		grounded = player:GetAttribute("Grounded") or nil, -- (Sovereign's Guard)
 		sunOn = has.Sunshine and State.sunOn(player, t) or nil,
 		counter = has.Counter and (player:GetAttribute("Counter") or 0) or nil,
+		tide = has.Tidebreaker and (player:GetAttribute("Tide") or 0) or nil,
 		lift = has.Skyward and player:GetAttribute("Lift") or nil,
 		turnabout = has.Turnabout and AC.abilityActive("Turnabout") or nil,
 		firstStrike = has.Feral and not player:GetAttribute("FirstStrikeUsed") or nil,

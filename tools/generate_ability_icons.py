@@ -5,6 +5,7 @@
   AbilitySunshine.png  a sun with a ring of rays (Haesol, Sunshine)
   AbilityEnflamed.png  a roaring dragon's head with a mane of flame (Kuro, Enflamed Dragon)
   AbilityFallingStar.png  a star coming down on three streaks (Byeol, Falling Star)
+  AbilityTidebreaker.png  a breaking wave curling over, spray off its lip (Kaien, Tidebreaker)
   KuroMeterTop.png, KuroMeterJaw.png  the dragon on Kuro's meter, in two jaws
 
 Drawn at 4x and scaled down for smooth edges. Re-run:  python3 tools/generate_ability_icons.py
@@ -184,7 +185,30 @@ def sun():
     finish(img, "AbilitySunshine.png")
 
 
+def wave():
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    clear = (0, 0, 0, 0)
+    # the crest: a big disc with a smaller one cut out down and to the right of its middle, leaving
+    # a thick crescent that rolls over the top and thins as it curls down into the barrel
+    d.ellipse((150, 90, 830, 770), fill=WHITE)
+    d.ellipse((380, 300, 800, 720), fill=clear)
+    # the lip curling back in: a small disc at the crescent's tip, its own little hollow
+    d.ellipse((640, 300, 790, 450), fill=WHITE)
+    d.ellipse((660, 360, 740, 440), fill=clear)
+    # the swell under it, rising from the left into the crest, flat across the bottom
+    swell = [(40, 940), (40, 700), (150, 610), (250, 600), (330, 660), (420, 720), (560, 740), (700, 730), (840, 700), (984, 690), (984, 940)]
+    d.polygon(curve(swell, 8), fill=WHITE)
+    # the barrel's opening: clear water between the curl and the swell
+    d.polygon([(420, 700), (560, 640), (760, 600), (900, 640), (760, 690), (560, 712)], fill=clear)
+    # spray flung off the lip
+    for (x, y, r) in [(880, 230, 44), (950, 330, 30), (820, 140, 28)]:
+        d.ellipse((x - r, y - r, x + r, y + r), fill=WHITE)
+    finish(img, "AbilityTidebreaker.png")
+
+
 if __name__ == "__main__":
+    wave()
     crown()
     sun()
     dragon()

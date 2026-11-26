@@ -8,6 +8,7 @@ local Roster = {
 	{ Id = "dante", Name = "Valen", Role = "WS", Tier = "S+", Height = 186, Attack = 222, Defense = 120, Speed = 152, Jump = 184, Ability = "Feral" },
 	{ Id = "haneul", Name = "Hayul", Role = "WS", Tier = "S+", Height = 178, Attack = 204, Defense = 116, Speed = 230, Jump = 190, Ability = "Squall" },
 	{ Id = "jaja", Name = "Jaja", Role = "WS", Tier = "S+", Height = 184, Attack = 200, Defense = 124, Speed = 168, Jump = 186, Ability = "Joker", Limited = "Winter" },
+	{ Id = "kaien", Name = "Kaien", Role = "WS", Tier = "S+", Height = 187, Attack = 206, Defense = 134, Speed = 150, Jump = 184, Ability = "Tidebreaker" },
 	{ Id = "kuro", Name = "Kuro", Role = "WS", Tier = "S+", Height = 185, Attack = 210, Defense = 130, Speed = 154, Jump = 196, Ability = "Enflamed" },
 	{ Id = "laith", Name = "Laith", Role = "WS", Tier = "S+", Height = 183, Attack = 204, Defense = 122, Speed = 192, Jump = 188, Ability = "Corona" },
 	{ Id = "seojin", Name = "Mujin", Role = "WS", Tier = "S+", Height = 184, Attack = 210, Defense = 128, Speed = 140, Jump = 175, Ability = "Azure" },

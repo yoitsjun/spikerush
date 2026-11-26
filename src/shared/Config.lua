@@ -477,6 +477,7 @@ Config.Breakthrough = {
 		-- (the fan's breakthroughs: "more buffs per fever charge and duration, higher too cold
 		-- chance"; at +5 "fever maxed gives +8%", "+10 to everything", "too cold 5%, with fever 7%")
 		TigerClaw = { FierceAdd = { Grow = 0.8, Label = "Fierce Tiger: Attack", Show = "num", Field = "Attack" } },
+		Tidebreaker = { TsunamiBoost = { Grow = 0.5, Label = "Tsunami Spike power", Show = "pct" }, UndertowSlow = { Grow = 0.4, Label = "Undertow", Show = "pct" } },
 		Joker = { SurpriseBoost = { Grow = 0.5, Label = "Surprise!", Show = "pct" }, JackpotAdd = { Grow = 0.4, Label = "Jackpot!: every stat", Show = "num" } },
 		Fever = { PerBlock = { Grow = 0.5, Label = "Fever a block", Show = "pct" }, Max = { Grow = 0.5, Label = "Fever's most", Show = "pct" }, Duration = { Grow = 0.25, Label = "Fever lasts", Show = "s" }, StatAdd = { Grow = 0.6, Label = "Fever: Defense", Show = "num", Field = "Defense" }, ColdChance = { Grow = 1.5, Label = "Too cold", Show = "pct" }, ColdFever = { Grow = 0.75, Label = "Too cold in Fever", Show = "pct" } }, -- (Too cold grows less since the 2026-11-14 buff doubled its base: still 5% / 7% at +5)
 	},
@@ -2186,6 +2187,38 @@ Config.Abilities = {
 		Passives = {
 			{ Name = "Surprise!", Blurb = "Spike on your team's second touch: +10% spike power." },
 			{ Name = "Sleight of Hand", Blurb = "Every rally you also play a random S or S+ ability of a wing spiker or middle blocker, from Zero Point to Iron Wall." },
+		},
+	},
+	-- Kaien, "the Tidebreaker" (the owner, 2026-11-25: planned for Jaja's game, "add him to ours",
+	-- "rework it to fit our style"). One gauge, Tide (0..Max, on the character): every receive his
+	-- team makes of the other team's ball that comes off clean (quality CleanAt or better) adds
+	-- CleanGain, a perfect one PerfectGain (HitLogic's meta.tideGain, given to every Tidebreaker on
+	-- that team: HitService). Full, Surge Jump: SurgeLift metres on his hitting point (effectiveStats'
+	-- Lift); and his next spike is a Tsunami Spike, TsunamiBoost faster (grown by breakthroughs):
+	-- receiving it costs TsunamiDrainMul of the guard it would and always knocks the receiver back
+	-- (meta.tsunami). The spike empties the gauge. Undertow: their attacks he receives himself come in
+	-- UndertowSlow slower (the receive's quality and guard). Left out of the 3D design: aiming
+	-- sideways (a 2D court), and his team's digs pulled toward him (the client's prediction has to
+	-- match the server's to the stud, so nothing bends the ball for him).
+	Tidebreaker = {
+		Name = "Tidebreaker",
+		Tier = "S+",
+		Role = "WS",
+		Kind = "Passive: a gauge your team fills",
+		Blurb = "Every clean receive or dig your team makes fills the Tide Gauge, a perfect one more. Full, your next jump is a Surge Jump: a geyser throws you higher and your spike rides a wall of water, harder, and whoever receives it is knocked back and loses more guard. Undertow: their spikes you receive yourself come in slower.",
+		Color = Color3.fromRGB(40, 150, 230),
+		Max = 100,
+		CleanAt = 0.5, -- a receive this good or better fills the gauge
+		CleanGain = 12,
+		PerfectGain = 25,
+		SurgeLift = 0.35, -- metres on his hitting point while it's full (Kuro's gold jump)
+		TsunamiBoost = 0.12,
+		TsunamiDrainMul = 1.5,
+		UndertowSlow = 0.15,
+		Passives = {
+			{ Name = "Tsunami Spike", Blurb = "With a full gauge your spike rides a wave: 12% faster, and receiving it costs 1.5x the guard and knocks the receiver back. It empties the gauge." },
+			{ Name = "Surge Jump", Blurb = "With a full gauge a geyser bursts under your jump: +0.35 m on your hitting point." },
+			{ Name = "Undertow", Blurb = "Their spikes you receive come in 15% slower: less guard lost and an easier perfect." },
 		},
 	},
 	-- Alexis (a fan's middle blocker, the owner, 2026-10-29, "buff or nerf accordingly"): Fever

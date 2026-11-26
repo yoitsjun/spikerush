@@ -63,6 +63,7 @@ local FEVER = Config.Abilities.Fever
 local STAR = Config.Abilities.FallingStar
 local TIGER = Config.Abilities.TigerClaw
 local JOKER = Config.Abilities.Joker
+local TIDE = Config.Abilities.Tidebreaker
 local MOODS = Config.Moods
 local BEGIN = Config.Beginner
 
@@ -914,6 +915,11 @@ function HitLogic.effectiveStats(stats, ability, stamina, extra)
 		add.Attack = (add.Attack or 0) + math.floor(SKY.AttackAtMax * math.min(1, (lift - SKY.StartLift) / (SKY.MaxLift - SKY.StartLift)) + 0.5)
 		any = true
 	end
+	if on("Tidebreaker") and ((extra and extra.tide) or 0) >= TIDE.Max then
+		-- Surge Jump: a full Tide Gauge throws him higher (his hitting point, and his jump with it)
+		add.Lift = (add.Lift or 0) + TIDE.SurgeLift
+		any = true
+	end
 	if on("Squall") and extra and extra.squallOn then
 		-- Squall: faster, and Attack with her (boosted) Speed
 		local speed = math.floor(stats.Speed * SQUALL.SpeedBoost + 0.5)
@@ -1601,6 +1607,12 @@ local function attack(kind, input, ctx, rng, stats, scale)
 		kmh = kmh * (1 + ab("Counter", "ReleaseBoost", levelOf(ctx, "Counter")) * c / 100)
 		meta.counterRelease = c
 	end
+	-- Tidebreaker: with the Tide Gauge full this spike is a Tsunami Spike, faster, and the wave
+	-- crashes on whoever receives it (their touch: meta.tsunami); it empties the gauge (HitService)
+	if kind == "Spike" and has(ctx, "Tidebreaker") and (ctx.tide or 0) >= TIDE.Max then
+		kmh = kmh * (1 + ab("Tidebreaker", "TsunamiBoost", levelOf(ctx, "Tidebreaker")))
+		meta.tsunami = true
+	end
 	-- Feral Leap: the gauge his leap took off with powers the spike or the jump serve (input.gauge,
 	-- 0..1, to OverMax with Bloodlust on: ctx.bloodlust). A full spike leaping at the net
 	-- (input.toward) smashes through a block with less Attack than his (meta.breakAtk, read by the
@@ -2269,6 +2281,11 @@ function HitLogic.compute(input, ctx)
 		local last = ctx.lastHit
 		local heavy = touchN == 1 and HitLogic.isHeavy(last)
 		local incomingKmh = HitLogic.kmh(((ctx.ballVel or Vector3.zero)).Magnitude)
+		-- Undertow: their attack received by a Tidebreaker comes in slower (its quality and guard)
+		local undertow = heavy and last.team ~= ctx.team and has(ctx, "Tidebreaker")
+		if undertow then
+			incomingKmh = incomingKmh * (1 - ab("Tidebreaker", "UndertowSlow", levelOf(ctx, "Tidebreaker")))
+		end
 
 		-- timing: a receive pressed a little early is ideal
 		local qTime = 1
@@ -2340,6 +2357,9 @@ function HitLogic.compute(input, ctx)
 				-- Kuro's Inferno: "instant breaks", the same way
 				drain = math.max(drain, stam.value + 1)
 			end
+			if last.tsunami then
+				drain = drain * TIDE.TsunamiDrainMul -- the Tsunami Spike's wave crashes on them
+			end
 		end
 		if has(ctx, "Counter") and touchN == 1 and last and last.team ~= ctx.team then
 			-- Counter Edge: any ball of theirs she digs fills the meter; a hard spike fills it most
@@ -2361,12 +2381,25 @@ function HitLogic.compute(input, ctx)
 		end
 		meta.drain = drain > 0 and drain or nil
 		meta.perfect = perfect or nil
+		-- the Tide Gauge: a clean receive of the other team's ball fills every Tidebreaker's on this
+		-- team, a perfect one more (HitService)
+		if touchN == 1 and last and last.team ~= ctx.team and q >= TIDE.CleanAt then
+			meta.tideGain = perfect and TIDE.PerfectGain or TIDE.CleanGain
+		end
+		meta.undertow = undertow or nil
 		meta.sunshine = (perfect and has(ctx, "Sunshine")) or nil -- (a perfect dig of hers lights Sunshine)
 		meta.dig = (ctx.digging and not sliding) or nil -- (her sun aura)
 		-- a heavy ball knocks the receiver back (0..1), unless they slid
 		if heavy and not sliding then
 			local knock = clamp((incomingKmh - ST.KnockFromKmh) / 90, 0, 1)
 			meta.knock = knock > 0 and knock or nil
+		end
+		if heavy and last.tsunami then
+			-- the wave: always knocked back (unless they slid under it), and its crash drawn there
+			meta.wave = true
+			if not sliding then
+				meta.knock = 1
+			end
 		end
 
 		-- Tiger Claw: marked by her (one of her spikes dug cleanly), this receive of her attack fails:

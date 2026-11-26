@@ -268,6 +268,7 @@ function HitService.process(entity, input, opts)
 		grounded = entity.grounded or nil, -- (Sovereign's Guard)
 		sunOn = TS.has(entity, "Sunshine") and (entity.sunUntil or -1) >= input.t - 0.05 or nil,
 		counter = TS.has(entity, "Counter") and (entity.counter or 0) or nil,
+		tide = TS.has(entity, "Tidebreaker") and (entity.tide or 0) or nil,
 		lift = TS.has(entity, "Skyward") and entity.lift or nil,
 		turnabout = armed("Turnabout"),
 		firstStrike = TS.has(entity, "Feral") and not entity.firstStrikeUsed or nil,
@@ -432,6 +433,17 @@ function HitService.process(entity, input, opts)
 		TS.setCounter(entity, math.min(100, (entity.counter or 0) + meta.counterGain))
 	elseif meta.counterRelease then
 		TS.setCounter(entity, 0) -- her spike released it
+	end
+	if meta.tideGain then
+		-- the Tide Gauge: a clean receive of theirs fills every Tidebreaker's on this team
+		for _, mate in ipairs(TS.members(team)) do
+			if TS.has(mate, "Tidebreaker") then
+				TS.setTide(mate, math.min(Config.Abilities.Tidebreaker.Max, (mate.tide or 0) + meta.tideGain))
+			end
+		end
+	end
+	if meta.tsunami then
+		TS.setTide(entity, 0) -- the Tsunami Spike spent it
 	end
 	if entity.isBot and HitLogic.hangs(meta) then
 		-- the freeze frame: the hitter hangs where they hit it while the ball holds on the hand (a

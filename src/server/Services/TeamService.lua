@@ -362,6 +362,7 @@ function TeamService.applyToModel(e)
 	for _, inst in ipairs({ model, e.player or false }) do
 		if inst then
 			inst:SetAttribute("Counter", has(e, "Counter") and (e.counter or 0) or nil)
+			inst:SetAttribute("Tide", has(e, "Tidebreaker") and (e.tide or 0) or nil)
 			inst:SetAttribute("Lift", has(e, "Skyward") and HitLogic.skyLift(e.lift, e.ability == "Skyward" and e.breakLevel or 0) or nil)
 			if has(e, "Skyward") and e.peakM then
 				-- (a stand-in's new body shows the peak its player had)
@@ -413,6 +414,7 @@ function TeamService.boostCtx(e, t)
 		abilityList = e.abilities,
 		enemyPoints = scores[Court.other(e.team)] or 0,
 		counter = e.counter or 0,
+		tide = e.tide or 0,
 		lift = e.lift,
 		auto = e.isBot or nil,
 		teamBoost = (TeamService.rallyUntil[e.team] or -1) >= now and TeamService.rallyBoost[e.team] or nil,
@@ -872,6 +874,20 @@ function TeamService.setCounter(e, value)
 	refreshBoosts(e.team)
 end
 
+-- Kaien's Tide Gauge (0..Max) on the character and the player (the HUD, his effects and
+-- prediction); full, his jump and hitting point rise (Surge Jump: effectiveStats).
+function TeamService.setTide(e, value)
+	e.tide = value
+	local model = TeamService.getModel(e)
+	if model then
+		model:SetAttribute("Tide", value)
+	end
+	if e.player then
+		e.player:SetAttribute("Tide", value)
+	end
+	refreshBoosts(e.team)
+end
+
 -- Skyward's lift (metres on her hitting point) on the character and the player (the HUD, her
 -- effects and prediction); her real jump follows it.
 function TeamService.setLift(e, value)
@@ -907,6 +923,9 @@ function TeamService.resetSetAbilities()
 	for _, e in pairs(TeamService.entities) do
 		if TeamService.has(e, "Counter") then
 			TeamService.setCounter(e, 0)
+		end
+		if TeamService.has(e, "Tidebreaker") then
+			TeamService.setTide(e, 0) -- (a new set: the gauge starts empty)
 		end
 		if TeamService.has(e, "Skyward") then
 			TeamService.setLift(e, nil) -- back to the bottom of her climb
@@ -1433,6 +1452,7 @@ function TeamService.swapCharacter(plr)
 	end
 	e.liveStats = nil
 	e.counter = 0
+	e.tide = 0
 	e.windows = {} -- every active's window off (the cooldowns stay)
 	e.coronaStacks = 0 -- a substitution clears Corona's penalty
 	usedChars[e.team][c.Id] = true
@@ -1470,6 +1490,7 @@ end
 -- keeps its own.
 local function carryAbilityState(to, from)
 	to.counter = from.counter
+	to.tide = from.tide
 	to.firstStrikeUsed = from.firstStrikeUsed
 	to.lift = from.lift
 	to.peakM, to.peakY, to.peakZ = from.peakM, from.peakY, from.peakZ

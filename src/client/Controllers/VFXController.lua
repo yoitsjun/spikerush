@@ -2434,6 +2434,7 @@ function PR.setScreen(on)
 end
 
 local nextStatusScan = 0
+local WAVE_FORWARD = 1 -- the imported wave's curl faces +z (checked in Studio)
 
 -- Auras for boosts the server flags on characters (and the team's Rally Cry): flame colours,
 -- how hard they burn, and a highlight for the loud ones.
@@ -2443,6 +2444,8 @@ local STATUS = {
 	Rally = { fire = { Color3.fromRGB(255, 255, 220), Config.Abilities.RallyCry.Color }, rate = 14, fill = Config.Abilities.RallyCry.Color, edge = Color3.fromRGB(255, 240, 170) },
 	Armed = { fire = { Color3.fromRGB(230, 255, 245), Config.Abilities.Turnabout.Color }, rate = 22, size = 1.6 },
 	Edge = { fire = { Color3.fromRGB(255, 255, 255), Config.Abilities.Counter.Color }, rate = 30, size = 1.4 },
+	-- Kaien's Tide Gauge full: water streaming off him
+	Tide = { fire = { Color3.fromRGB(225, 245, 255), Config.Abilities.Tidebreaker.Color }, rate = 26, size = 1.5, fill = Color3.fromRGB(30, 120, 210), edge = Color3.fromRGB(170, 225, 255) },
 	Corona = { fire = { Color3.fromRGB(255, 250, 215), Config.Abilities.Corona.Color }, rate = 26, fill = Color3.fromRGB(255, 200, 80), edge = Color3.fromRGB(255, 236, 160) },
 	Squall = { fire = { Color3.fromRGB(235, 255, 250), Config.Abilities.Squall.Color }, rate = 24, fill = Color3.fromRGB(60, 200, 175), edge = Color3.fromRGB(190, 255, 240) },
 	Storm = { fire = { Color3.fromRGB(255, 255, 230), Config.Abilities.Thunder.Color }, rate = 30, fill = Color3.fromRGB(255, 210, 40), edge = Color3.fromRGB(255, 245, 170) },
@@ -3780,6 +3783,9 @@ local function updateAbilityFx(dt)
 				local edge = model:GetAttribute("Counter") or 0
 				if edge > 0 then
 					w.Edge = edge / 100
+				end
+				if (model:GetAttribute("Tide") or 0) >= Config.Abilities.Tidebreaker.Max then
+					w.Tide = 1 -- Kaien's next spike is a Tsunami
 				end
 				want[model] = w
 			end
@@ -5331,6 +5337,28 @@ local function onHit(snap)
 		starburst(pos, tcol, 8, 12, 0.3)
 		VFXController.popup(pos + Vector3.new(0, 2, 0), "Turnabout!", tcol, 1.1)
 	end
+	if meta.tsunami then
+		-- Kaien's Tsunami Spike: the geyser under his Surge Jump, the wall behind him, the wake
+		local tcol = Config.Abilities.Tidebreaker.Color
+		tag("TSUNAMI SPIKE", tcol, 1.4)
+		local root = model and model:FindFirstChild("HumanoidRootPart")
+		local at = root and root.Position or pos
+		VFXController.tide.geyser(Vector3.new(at.X, 0, at.Z), math.max(2, at.Y - 2.6))
+		VFXController.tide.wall(at, dirZ)
+		VFXController.tide.wake(1.1)
+		if close then
+			shaker.shake(0.4)
+		end
+	end
+	if meta.wave then
+		VFXController.tide.crash(pos, 0.9) -- the Tsunami Spike breaks on whoever received it
+	end
+	if meta.tideGain and close then
+		VFXController.popup(pos + Vector3.new(0, 2.2, 0), "Tide +" .. math.floor(meta.tideGain + 0.5), Config.Abilities.Tidebreaker.Color, 0.75)
+	end
+	if meta.undertow then
+		ringFx(pos, Config.Abilities.Tidebreaker.Color, 1, 6, 0.35, 5) -- the current that slowed their spike
+	end
 	if meta.counterGain then
 		counterBlades(model, COUNTER, math.clamp((meta.counterGain or 50) / 100, 0, 1)) -- more and further the harder their spike
 		VFXController.popup(pos + Vector3.new(0, 2.2, 0), "Counter +" .. math.floor(meta.counterGain + 0.5), COUNTER, 0.85)
@@ -6437,10 +6465,147 @@ local function blackHole(pos, tint, k)
 	end
 end
 
+-- Kaien's Tidebreaker (Config.Abilities.Tidebreaker), each in a shape of its own (none of them
+-- the Tsunami score effect's wave sweeping the court): a geyser, a column of water, under his Surge
+-- Jump; a short wall of water rearing behind him as he spikes, and spray streaming off the ball (its
+-- wake); and where it's received or lands, a ring of water breaking outward along the floor.
+VFXController.tide = {}
+local TIDE_BLUE = Config.Abilities.Tidebreaker.Color
+
+-- the geyser: a column of water shooting up from the floor under him to his feet, spray off its
+-- top, a ring where it left the floor
+function VFXController.tide.geyser(feet, height)
+	local h = math.max(2, height)
+	local col = take(Enum.PartType.Cylinder)
+	col.Material = Enum.Material.Glass
+	col.Color = TIDE_BLUE:Lerp(WHITE, 0.25)
+	col.Transparency = 0.25
+	local base = Vector3.new(feet.X, 0.1, feet.Z)
+	local top = holderPart(base)
+	top.Size = Vector3.new(2.4, 0.5, 2.4)
+	local spray = foamEmitter(top, TIDE_BLUE, 2.2)
+	spray.Speed = NumberRange.new(10, 24)
+	spray:Emit(26)
+	ringFx(base + Vector3.new(0, 0.3, 0), TIDE_BLUE, 1, 9, 0.45, 6)
+	sfx("BigSplash", base)
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local e = os.clock() - t0
+		local up = math.clamp(e / 0.16, 0, 1)
+		local fade = math.clamp((e - 0.3) / 0.35, 0, 1)
+		local len = h * up
+		local w = 2.1 * (1 - 0.5 * fade)
+		-- (a cylinder's axis is its X: stood up on end)
+		col.Size = Vector3.new(math.max(len, 0.1), w, w)
+		col.CFrame = CFrame.new(base + Vector3.new(0, len / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		col.Transparency = 0.25 + 0.75 * fade
+		top.CFrame = CFrame.new(base + Vector3.new(0, len, 0))
+		if e >= 0.68 then
+			conn:Disconnect()
+			release(col)
+			task.delay(1.4, top.Destroy, top)
+		end
+	end)
+end
+
+-- the wall: a wave about his height rearing up behind him, curling toward the net, then falling
+-- away; spray blown off its crest
+function VFXController.tide.wall(at, dirZ)
+	local width, height = 9, 6.5
+	local wave = fxMesh("Wave")
+	local base = Vector3.new(at.X, 0.1, at.Z - dirZ * 2.6)
+	if wave then
+		wave.Material = Enum.Material.Glass
+		wave.Color = TIDE_BLUE
+		wave.Transparency = 0.2
+	else
+		wave = take(Enum.PartType.Block)
+		wave.Material = Enum.Material.Glass
+		wave.Color = TIDE_BLUE
+	end
+	local crest = holderPart(base)
+	crest.Size = Vector3.new(width, 0.6, 1.5)
+	local spray = foamEmitter(crest, TIDE_BLUE, 2.6)
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local e = os.clock() - t0
+		local rise = math.clamp(e / 0.18, 0, 1)
+		local fall = math.clamp((e - 0.45) / 0.4, 0, 1)
+		local h = math.max(0.4, height * rise * (1 - 0.8 * fall))
+		local face = CFrame.new(base) * CFrame.Angles(0, dirZ * WAVE_FORWARD > 0 and 0 or math.pi, 0)
+		if wave:IsA("MeshPart") then
+			wave.Size = Vector3.new(width, h, h * 1.4)
+			wave.CFrame = face * CFrame.new(0, h / 2, 0)
+		else
+			wave.Size = Vector3.new(width, h, 2)
+			wave.CFrame = CFrame.new(base + Vector3.new(0, h / 2, 0)) * CFrame.Angles(-dirZ * math.rad(18), 0, 0)
+		end
+		wave.Transparency = 0.2 + 0.8 * fall
+		crest.CFrame = CFrame.new(base + Vector3.new(0, h, dirZ * h * 0.35))
+		if fall < 0.6 then
+			spray:Emit(2)
+		end
+		if e >= 0.9 then
+			conn:Disconnect()
+			if wave:IsA("MeshPart") then
+				wave:Destroy()
+			else
+				release(wave)
+			end
+			spray.Enabled = false
+			task.delay(1.4, crest.Destroy, crest)
+		end
+	end)
+end
+
+-- the wake: spray streaming off the ball while it flies (follows the drawn ball)
+function VFXController.tide.wake(dur)
+	local BR = mods.BallRenderer
+	if not (BR and BR.renderPosition) then
+		return
+	end
+	local holder = holderPart(BR.renderPosition())
+	holder.Size = Vector3.new(0.8, 0.8, 0.8)
+	local spray = foamEmitter(holder, TIDE_BLUE, 1.2)
+	spray.Speed = NumberRange.new(2, 6)
+	spray.Acceleration = Vector3.new(0, -12, 0)
+	spray.Lifetime = NumberRange.new(0.5, 0.8)
+	spray.Rate = 70
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		holder.CFrame = CFrame.new(BR.renderPosition())
+		if os.clock() - t0 >= dur then
+			conn:Disconnect()
+			spray.Enabled = false
+			task.delay(1, holder.Destroy, holder)
+		end
+	end)
+end
+
+-- the crash: the wave breaking outward along the floor from where it came down, spray thrown up
+function VFXController.tide.crash(pos, k)
+	k = k or 1
+	local at = Vector3.new(pos.X, 0.15, pos.Z)
+	shockDisc(at, TIDE_BLUE, 11 * k, 0.7)
+	shockDisc(at, WHITE, 6 * k, 0.5)
+	local burstAt = holderPart(at + Vector3.new(0, 0.8, 0))
+	burstAt.Size = Vector3.new(6 * k, 0.6, 6 * k)
+	local s = foamEmitter(burstAt, TIDE_BLUE, 3.2 * k)
+	s.Speed = NumberRange.new(14, 30)
+	s:Emit(math.floor(34 * k))
+	task.delay(1.8, burstAt.Destroy, burstAt)
+	sfx("TsunamiCrash", at)
+	if near(at) then
+		mods.CameraController.shake(0.45 * k)
+	end
+end
+
 -- Tsunami (Legendary): a curling wall of water (the Blender wave, the water texture) rears up
 -- behind the scorer's end and sweeps the whole court, spray (the foam flipbook) blowing off its
 -- crest, leaving the floor awash behind it; it bursts over the spot and drains away.
-local WAVE_FORWARD = 1 -- the imported wave's curl faces +z (checked in Studio)
 local function tsunami(pos, tint, dirZ, k)
 	local color = tint or Color3.fromRGB(60, 170, 255)
 	local C = Config.Court
@@ -9483,6 +9648,9 @@ local function onBallEvent(kind, ev, meta)
 			if mods.AudioController and mods.AudioController.hearsMatch() then
 				mods.AudioController.play("ReaperSouls", { pos = pos, volume = 0.6 + 0.5 * hot, minGap = 0.3 })
 			end
+		end
+		if meta and meta.tsunami then
+			VFXController.tide.crash(pos, 1.2) -- a Tsunami Spike nobody touched breaks on the floor
 		end
 		Fx.play("FloorImpact", pos, { color = c, scale = hard and (1 + 0.8 * hot) or 0.55, count = hard and (1.4 + 1.4 * hot) or 0.6 })
 		if hard then
