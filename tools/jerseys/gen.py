@@ -298,6 +298,10 @@ def style_bolt(t):
     tor.paste(vgrad(tor.w, tor.h, lerp(body, (255, 255, 255), 0.06), lerp(body, (0, 0, 0), 0.3)))
     bolt = [(0, 30), (70, 22), (96, 40), (150, 24), (176, 48), (230, 30), (262, 46), (320, 28), (350, 44), (384, 34)]
     lower = [(x, y + 12) for x, y in reversed(bolt)]
+    # the band glows: a wide soft halo of its colour under it
+    halo = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    ImageDraw.Draw(halo).polygon([(x * S, y * S) for x, y in bolt + lower], fill=rgba(acc, 200))
+    tor.paste(halo.filter(ImageFilter.GaussianBlur(5 * S)))
     tor.poly(bolt + lower, rgba(acc))
     tor.poly([(x, y + 13) for x, y in bolt] + [(x, y + 16) for x, y in reversed(bolt)], rgba(lerp(acc, (0, 0, 0), 0.4)))
     tor.line([(64 + 44, -2), (64 + 64, 18), (64 + 84, -2)], rgba(acc), 4)
@@ -589,9 +593,185 @@ def finish_leg(leg):
     stitches(leg, [(0, SHORTS - 2), (256, SHORTS - 2)], (255, 255, 255, 60))
 
 
+# ---------------------------------------------------------------------------------------------
+# motifs (the owner's second round of references, 2026-11-26: the best kits carry one big line-art
+# picture across the shirt, a dragon, a breaking wave, tribal flowers): each team's own, from what
+# its name means. Drawn as lines on a layer over the torso strip (front and back alike), and
+# kept off the number's middle by the number drawn after.
+# ---------------------------------------------------------------------------------------------
+
+def _ln(d, pts, c, w):
+    d.line([(x * S, y * S) for x, y in pts], fill=c, width=max(1, int(w * S)), joint="curve")
+
+
+def _arc(d, cx, cy, r, a0, a1, c, w):
+    d.arc([(cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S], a0, a1, fill=c, width=max(1, int(w * S)))
+
+
+def motif_waves(d, c):  # Haeyang: breaking waves curling along the lower body
+    for base in (64, 256):
+        for i, x in enumerate(range(base - 30, base + 150, 34)):
+            y = 104 - (i % 2) * 8
+            for k, r in enumerate((16, 11, 6)):
+                _arc(d, x, y, r, 180, 360 + 40, c, 2.2 - k * 0.5)
+            for j in range(5):  # the spray's claws off the crest
+                a = math.radians(200 + j * 22)
+                _ln(d, [(x + math.cos(a) * 16, y + math.sin(a) * 16), (x + math.cos(a) * 21, y + math.sin(a) * 21 - 2)], c, 1.4)
+        _ln(d, [(base - 40, 122), (base + 168, 116)], c, 1.6)
+
+
+def motif_tiger(d, c):  # Baekho, the white tiger: tapering stripes in from both sides
+    for sx in (32, 224, 32 + 384):
+        for k, y in enumerate((44, 62, 80, 98, 114)):
+            ln = 44 + (k % 2) * 16
+            for side in (-1, 1):
+                x0 = sx + side * 8
+                pts = [(x0, y - 3), (x0 + side * ln * 0.55, y - 5), (x0 + side * ln, y + 1), (x0 + side * ln * 0.5, y + 1.5), (x0, y + 3)]
+                d.polygon([(x * S, yy * S) for x, yy in pts], fill=c)
+
+
+def motif_rays(d, c):  # Haeoreum, sunrise: a sun on the hem, rays fanning up
+    for cx in (128, 320):
+        _arc(d, cx, 128, 18, 180, 360, c, 2.4)
+        for j in range(11):
+            a = math.radians(192 + j * 15.6)
+            _ln(d, [(cx + math.cos(a) * 24, 128 + math.sin(a) * 24), (cx + math.cos(a) * (50 + (j % 2) * 14), 128 + math.sin(a) * (50 + (j % 2) * 14))], c, 2.2 if j % 2 else 1.4)
+
+
+def motif_clouds(d, c):  # Cheongun, blue cloud: cloud scrolls
+    for cx, cy, sc in ((84, 104, 1.0), (176, 96, 0.8), (276, 106, 1.0), (360, 92, 0.75), (20, 90, 0.8)):
+        for dx, r in ((-12, 7), (0, 10), (12, 7)):
+            _arc(d, cx + dx * sc, cy, r * sc, 180, 360, c, 1.8)
+        _ln(d, [(cx - 22 * sc, cy), (cx + 22 * sc, cy)], c, 1.8)
+        _arc(d, cx + 22 * sc, cy + 5 * sc, 5 * sc, 270, 90, c, 1.6)
+        _arc(d, cx - 22 * sc, cy - 5 * sc, 5 * sc, 90, 270, c, 1.6)
+
+
+def motif_swirl(d, c):  # Cheonghae, the blue sea: whirlpools
+    for cx, cy in ((100, 100), (164, 112), (292, 96), (356, 112), (32, 104), (224, 104)):
+        r = 14
+        a = 0
+        pts = []
+        while r > 1.5:
+            pts.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+            a += 0.35
+            r -= 0.35
+        _ln(d, pts, c, 1.6)
+
+
+def motif_river(d, c):  # Garam, the river: long flowing lines slanting across
+    for k in range(7):
+        pts = []
+        for x in range(-10, 400, 6):
+            y = 52 + k * 11 + math.sin((x + k * 20) / 22) * 5 + (x / 384) * 18
+            pts.append((x, y))
+        _ln(d, pts, c, 1.4 + (k % 3) * 0.5)
+
+
+def motif_feathers(d, c):  # the Skyhawks: feathers sweeping up from the sides
+    for sx, flip in ((32, 1), (224, -1), (416, 1)):
+        for k in range(6):
+            y = 120 - k * 13
+            x0 = sx - flip * 6
+            x1 = sx + flip * (40 + k * 5)
+            y1 = y - 22
+            _ln(d, [(x0, y), ((x0 + x1) / 2, y - 6), (x1, y1)], c, 1.8)
+            for t in (0.35, 0.55, 0.75):  # barbs
+                bx = x0 + (x1 - x0) * t
+                by = y + (y1 - y) * t - 4
+                _ln(d, [(bx, by), (bx - flip * 6, by + 7)], c, 1.0)
+            for side in (-1, 1):
+                _ln(d, [(sx - flip * 8, 128 - k * 2), (sx + side * 10, 128 - k * 2 - 6)], c, 0.8)
+
+
+def motif_bolts(d, c):  # Byeorak, the thunderbolt: forked lightning down the sides
+    for sx in (40, 216, 40 + 384, 120, 300):
+        pts = [(sx, 0), (sx - 6, 26), (sx + 4, 30), (sx - 4, 60), (sx + 6, 64), (sx - 2, 96)]
+        _ln(d, pts, c, 2.6)
+        _ln(d, [(sx + 4, 30), (sx + 16, 46), (sx + 12, 50), (sx + 22, 66)], c, 1.6)
+        _ln(d, [(sx - 4, 60), (sx - 16, 76), (sx - 12, 80), (sx - 20, 96)], c, 1.6)
+
+
+def motif_gears(d, c):  # the Ironworks: gears at the sides and hem
+    for cx, cy, r in ((32, 100, 16), (224, 100, 16), (416, 100, 16), (92, 118, 10), (164, 118, 10), (284, 118, 10), (356, 118, 10)):
+        _arc(d, cx, cy, r, 0, 360, c, 1.8)
+        _arc(d, cx, cy, r * 0.4, 0, 360, c, 1.4)
+        for j in range(10):
+            a = math.radians(j * 36)
+            _ln(d, [(cx + math.cos(a) * r, cy + math.sin(a) * r), (cx + math.cos(a) * (r + 4), cy + math.sin(a) * (r + 4))], c, 2.6)
+
+
+def motif_flames(d, c):  # the Foxes: fox-fire flames licking up from the hem
+    for x in range(-8, 400, 22):
+        h = 30 + (x * 7 % 23)
+        pts = [(x, 128), (x + 4, 128 - h * 0.5), (x - 2, 128 - h * 0.75), (x + 8, 128 - h), (x + 10, 128 - h * 0.6), (x + 16, 128 - h * 0.45), (x + 14, 128)]
+        _ln(d, pts, c, 1.6)
+
+
+def motif_ripples(d, c):  # the Herons: ripples on still water, a heron's stillness
+    for cx, cy in ((110, 108), (300, 100), (20, 112), (212, 116), (364, 118)):
+        for k, r in enumerate((6, 12, 19, 27)):
+            d.ellipse([(cx - r) * S, (cy - r * 0.35) * S, (cx + r) * S, (cy + r * 0.35) * S], outline=c, width=max(1, int((1.6 - k * 0.25) * S)))
+
+
+def motif_storm(d, c):  # the Storm: sharp lightning forking off the band down to the hem
+    import random
+    rnd = random.Random(11)
+
+    def bolt(x, y, length, w, depth, lean):
+        pts = [(x, y)]
+        left = length
+        while left > 0:
+            seg = rnd.uniform(6, 11)
+            x += rnd.uniform(-7, 7) + lean * seg * 0.3
+            y += seg
+            left -= seg
+            pts.append((x, y))
+            if depth < 1 and rnd.random() < 0.3:
+                bolt(x, y, length * 0.4, w * 0.55, depth + 1, rnd.choice((-1.4, 1.4)))
+        _ln(d, pts, c, w)
+
+    for x0 in (20, 104, 168, 214, 296, 360):
+        bolt(x0, 44 + rnd.uniform(-4, 4), rnd.uniform(56, 78), 2.4, 0, rnd.uniform(-0.6, 0.6))
+
+MOTIFS = {"storm": motif_storm, "waves": motif_waves, "tiger": motif_tiger, "rays": motif_rays, "clouds": motif_clouds, "swirl": motif_swirl,
+          "river": motif_river, "feathers": motif_feathers, "bolts": motif_bolts, "gears": motif_gears, "flames": motif_flames, "ripples": motif_ripples}
+TEAM_MOTIF = {  # team -> (motif, its ink, how strong[, glow])
+    "Storm": ("storm", (255, 226, 70), 230, True),
+    "Haeyang": ("waves", (24, 44, 92), 150), "Baekho": ("tiger", (70, 70, 78), 255), "Haeoreum": ("rays", (200, 40, 40), 70),
+    "Cheongun": ("clouds", (36, 70, 190), 80), "Cheonghae": ("swirl", (245, 250, 250), 90), "Garam": ("river", (255, 124, 28), 70),
+    "Skyhawks": ("feathers", (255, 255, 255), 110), "Thunder": ("bolts", (240, 190, 50), 170), "Ironworks": ("gears", (170, 70, 40), 150),
+    "Foxes": ("flames", (255, 220, 120), 120), "Herons": ("ripples", (220, 255, 240), 130),
+}
+
+
+def draw_motif(tor, team):
+    m = TEAM_MOTIF.get(team)
+    if not m:
+        return
+    fn, ink, alpha = MOTIFS[m[0]], m[1], m[2]
+    lay = Image.new("RGBA", (tor.w + 64 * S, tor.h), (0, 0, 0, 0))  # (a strip's width more: the wrap past the back)
+    fn(ImageDraw.Draw(lay), (ink[0], ink[1], ink[2], 255))
+    if len(m) > 3 and m[3]:  # a glow round the lines: a wide blurred copy under them
+        glow = lay.filter(ImageFilter.GaussianBlur(2.6 * S))
+        ga = np.asarray(glow.split()[3]).astype(np.float32) * 3.0
+        glow.putalpha(Image.fromarray(np.clip(ga, 0, 255).astype(np.uint8)))
+        glow.alpha_composite(lay)
+        lay = glow
+    wrap = lay.crop((tor.w, 0, tor.w + 64 * S, tor.h))
+    lay = lay.crop((0, 0, tor.w, tor.h))
+    lay.alpha_composite(wrap, (0, 0))
+    a = np.asarray(lay.split()[3]).astype(np.float32) * (alpha / 255.0)
+    a = np.minimum(a, np.asarray(tor.im.split()[3]).astype(np.float32))
+    lay.putalpha(Image.fromarray(a.astype(np.uint8)))
+    tor.im.alpha_composite(lay)
+    tor.d = ImageDraw.Draw(tor.im)
+
+
 def build(team, spec, number=None):
     spec = dict(spec, team=team)
     tor, arm, leg, info = STYLES[spec["style"]](spec)
+    draw_motif(tor, team)
     # numbers: big and outlined on the front and back, small on the shorts
     num_small = None
     if number is not None:
