@@ -3765,6 +3765,41 @@ Config.Story = {
 				{ Key = "4-9", Name = "After Nationals", Kind = "Story", First = { VP = 180, Gold = 4000 } },
 			},
 		},
+		-- Chapter 5 (2026-11-26; the owner: the camp, "introduce some new faces as well", "this is
+		-- when rui finally unlocks an ability", "the players unlock a character for free just by
+		-- reaching this part"): the Seoul Skyhawks' winter camp. The new faces stand on roster
+		-- characters under story names and looks (Cast): Seojun on Lucia (ines), Minjae on Narae
+		-- (arin: the real Featherfall), Seol on Minji (soyeon), Mirae on Chiaki (aoi), Mateo on
+		-- Shunta (kenji); the pros as themselves (Valen, Dongha, Byeol). 5-10 gives the awakened Rui.
+		{
+			Key = "c5",
+			Number = 5,
+			Season = "s1",
+			Name = "Skyhawks",
+			Blurb = "January. The Seoul Skyhawks' winter camp: the twenty-four best players under nineteen, and twelve places. Kanta is late on everything, Noeul is up against a setter who counts, and Rui still hasn't gone in on purpose.",
+			Color = Color3.fromRGB(60, 150, 230),
+			School = "Garam Academy",
+			FoeLevel = { 0.7, 0.9 },
+			FoeBlock = { 0.6, 0.85 },
+			Face = "riku",
+			FacePose = "Fist",
+			Stages = {
+				{ Key = "5-1", Name = "January", Kind = "Story", First = { VP = 140, Gold = 3000 } },
+				{ Key = "5-2", Name = "Bibs", Kind = "Match", MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { ines = { Level = 0.5 }, arin = { Level = 0.5 }, kenji = { Level = 0.5 } }, Versus = "Red Bibs", Kit = "BibsRed", As = "riku", Mates = { "daichi", "hana" }, Foes = { "ines", "kenji", "arin" }, Bots = "A-", Points = 10, Court = "Arena", First = { VP = 160, Gold = 3500 }, Three = { VP = 100, Gold = 2500 } },
+				{ Key = "5-3", Name = "The Metronome", Kind = "Match", Lock = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { arin = { Level = 0.6 } }, Versus = "Red Bibs", Kit = "BibsRed", As = "riku", Mates = { "daichi", "hana" }, Foes = { "arin", "soyeon", "aoi" }, Bots = "A-", Points = 10, Court = "Arena", First = { VP = 170, Gold = 3500 }, Three = { VP = 100, Gold = 2500 } },
+				{ Key = "5-4", Name = "Gym Two", Kind = "Story", First = { VP = 150, Gold = 3000 } },
+				{ Key = "5-5", Name = "Copycat", Kind = "Match", MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { aoi = { Level = 0.7 }, tetsuo = { Level = 0.55 } }, Versus = "White Bibs", Kit = "BibsWhite", As = "riku", Mates = { "daichi", "hana" }, Foes = { "aoi", "tetsuo", "genji" }, Bots = "A", Points = 12, Court = "Arena", First = { VP = 180, Gold = 4000 }, Three = { VP = 110, Gold = 3000 } },
+				{ Key = "5-6", Name = "Middles", Kind = "Match", Lock = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { kenji = { Level = 0.6 }, arin = { Level = 0.55 } }, Versus = "Blue Bibs", Kit = "BibsBlue", As = "riku", Mates = { "daichi", "hana" }, Foes = { "aoi", "kenji", "arin" }, Bots = "A", Points = 12, Court = "Arena", First = { VP = 190, Gold = 4000 }, Three = { VP = 110, Gold = 3000 } },
+				{ Key = "5-7", Name = "The List", Kind = "Story", First = { VP = 160, Gold = 3500 } },
+				{ Key = "5-8", Name = "Safe", Kind = "Match", Lock = true, Gold = true, MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { ines = { Level = 0.7 }, arin = { Level = 0.65 }, kenji = { Level = 0.6 } }, Score = { 4, 8, 11 }, Versus = "Red Bibs", Kit = "BibsRed", As = "riku", Mates = { "daichi", "hana" }, Foes = { "ines", "kenji", "arin" }, Bots = "A", Points = 15, Court = "Arena", First = { VP = 220, Gold = 4500 }, Three = { VP = 130, Gold = 3500 } },
+				{ Key = "5-9", Name = "The Roof", Kind = "Story", First = { VP = 160, Gold = 3500 } },
+				{ Key = "5-10", Name = "Go In", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { ines = { Level = 0.75 }, arin = { Level = 0.7 }, kenji = { Level = 0.65 } }, Versus = "Red Bibs", Kit = "BibsRed", As = "riku", Mates = { "daichi", "hana" }, Foes = { "ines", "kenji", "arin" }, Bots = "A+", Points = 15, Court = "Arena", First = { VP = 320, Gold = 6500, Lucky = 1, Chars = { "rui" } }, Three = { VP = 190, Gold = 4500 } },
+				{ Key = "5-11", Name = "Twelve", Kind = "Story", First = { VP = 180, Gold = 4000 } },
+				{ Key = "5-12", Name = "All-Stars", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { yejun = { Level = 0.6 }, tetsuo = { Level = 0.65 }, arin = { Level = 0.7 } }, Versus = "Camp All-Stars", Kit = "BibsWhite", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "tetsuo", "arin" }, Bots = "S-", Points = 15, Court = "Arena", First = { VP = 340, Gold = 7000, Lucky = 1 }, Three = { VP = 200, Gold = 5000 } },
+				{ Key = "5-13", Name = "Skyhawks", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { dante = { Level = 0.6 }, taesan = { Level = 0.55 }, byeol = { Level = 0.7 } }, Score = { 5, 10, 13 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "daichi", "hana" }, Foes = { "dante", "taesan", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 380, Gold = 8000, Lucky = 2 }, Three = { VP = 230, Gold = 5500 } },
+				{ Key = "5-14", Name = "Spring", Kind = "Story", First = { VP = 200, Gold = 4500 } },
+			},
+		},
 		-- the Winter event's side story (the owner, 2026-11-16: "a christmas theme mini-story? maybe
 		-- about jaja coming in from volleyball evolution"): Side, so it stands apart from the main
 		-- story (its first stage is always open, the rest open one by one, Story.next skips it);
@@ -3920,6 +3955,16 @@ Config.Story = {
 		kyungmin = { Name = "Sangwoo", Kit = "Dock", Scale = 1.08 },
 		kotaro = { Name = "Daigo", Skin = Color3.fromRGB(204, 142, 105), Hair = 343584973, Kit = "Dock" },
 		akari = { Name = "Saki", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Thunder" },
+		-- chapter 5's new faces, on roster characters (the story's names and looks over them)
+		ines = { Name = "Seojun", Skin = Color3.fromRGB(236, 200, 172), Hair = 14258472141, Kit = "Camp" }, -- Baek Seojun: neat slicked-back black hair
+		arin = { Name = "Minjae", Skin = Color3.fromRGB(232, 196, 166), Hair = 126342058704598, Kit = "Camp" }, -- Jin Minjae: a middle part
+		soyeon = { Name = "Seol", Skin = Color3.fromRGB(240, 210, 186), Hair = 6536255505, Kit = "Camp", Scale = 1.05 }, -- long black hair, the tallest there
+		aoi = { Name = "Mirae", Skin = Color3.fromRGB(238, 204, 178), Hair = 8022071060, Kit = "Camp" }, -- messy pink hair
+		kenji = { Name = "Mateo", Skin = Color3.fromRGB(176, 120, 86), Hair = 121358086398510, Kit = "Camp" }, -- dark curls
+		ryu = { Name = "Coach Ryu", Skin = Color3.fromRGB(222, 178, 146), Hair = 128977425250405, Kit = "Skyhawks" }, -- grey, slicked back
+		dante = { Name = "Valen", Skin = Color3.fromRGB(214, 164, 130), Hair = 13645347891, Kit = "Skyhawks" }, -- the Skyhawks' pros, as themselves (Valen: messy short black hair, not Han's bun)
+		taesan = { Name = "Dongha", Skin = Color3.fromRGB(226, 182, 150), Kit = "Skyhawks", Scale = 1.05 },
+		byeol = { Name = "Byeol", Skin = Color3.fromRGB(240, 206, 180), Kit = "Skyhawks" },
 		-- (Director Han, the Seoul Skyhawks' scout from 3-14's card; the owner: "give director han a
 		-- suit", then "a proper suit not a vest. just a black one with a white collared shirt": the
 		-- catalog's "Black suit +" (Byte's suits: black jacket, white collar, thin tie) and Roblox's
@@ -3949,6 +3994,11 @@ Config.Story = {
 		NightBoat = { Color3.fromRGB(34, 40, 60), Color3.fromRGB(236, 190, 70) },
 		Cheonghae = { Color3.fromRGB(30, 140, 170), Color3.fromRGB(245, 250, 250) }, -- Seho's
 		Haeoreum = { Color3.fromRGB(242, 242, 238), Color3.fromRGB(200, 40, 40) }, -- Hwan, Dasol and Sae's (haeoreum: sunrise): white and red like their jerseys, apart from Garam's orange
+		BibsRed = { Color3.fromRGB(220, 52, 52), Color3.fromRGB(30, 30, 40) }, -- chapter 5's camp bibs
+		BibsBlue = { Color3.fromRGB(44, 92, 220), Color3.fromRGB(30, 30, 40) },
+		BibsWhite = { Color3.fromRGB(240, 240, 245), Color3.fromRGB(40, 44, 60) },
+		Camp = { Color3.fromRGB(170, 176, 190), Color3.fromRGB(36, 40, 52) }, -- the camp's grey training gear
+		Skyhawks = { Color3.fromRGB(60, 150, 230), Color3.fromRGB(18, 22, 34) }, -- the Seoul Skyhawks: sky blue and black
 		Haeyang = { Color3.fromRGB(24, 44, 92), Color3.fromRGB(240, 244, 250) }, -- Kaien's Haeyang Marine High (chapter 4): deep-sea navy and white
 		Eunha = { Color3.fromRGB(120, 90, 200), Color3.fromRGB(30, 26, 60) }, -- (chapter 4's round one: eunha, the galaxy)
 		Cheolbyeok = { Color3.fromRGB(110, 118, 130), Color3.fromRGB(36, 38, 46) }, -- Gaku's (cheolbyeok: an iron wall)

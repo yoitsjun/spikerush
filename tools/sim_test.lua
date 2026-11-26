@@ -5654,7 +5654,7 @@ do
 				end
 				if s.MateTier then
 					local t = Characters.tierIndex(s.MateTier)
-					if not t or t < Characters.tierIndex("C-") or t > Characters.tierIndex((c.Key == "c3" and "B") or (c.Key == "c4" and "B+") or "C+") or t < lastTier then table.insert(bad2, s.Key .. " tier") end
+					if not t or t < Characters.tierIndex("C-") or t > Characters.tierIndex((c.Key == "c3" and "B") or (c.Key == "c4" and "B+") or (c.Key == "c5" and "A-") or "C+") or t < lastTier then table.insert(bad2, s.Key .. " tier") end
 					lastTier = t or lastTier
 				elseif lastTier > 0 and Story.isMatch(s) and has(s.Mates, "daichi") then
 					table.insert(bad2, s.Key .. " no tier")
@@ -5861,7 +5861,7 @@ do
 	-- maxed (no hold) by the last
 	local climbs, lastL, lastMatch = true, -1, nil
 	for _, c in ipairs(Story.chapters()) do
-		for _, s in ipairs(c.Stages) do
+		for _, s in ipairs(c.Key == "c2" and c.Stages or {}) do -- (chapter 2's climb; later chapters have their own)
 			if has(s.Foes, "yejun") then
 				local h = s.FoeHold and s.FoeHold.yejun
 				local l = h and (h.Level or 1) or 1
