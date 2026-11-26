@@ -457,12 +457,15 @@ local function newActor(id)
 	rig.model.Parent = vp
 	local a = { id = id, vp = vp, rig = rig, cam = cam, from = POSES.Idle, to = POSES.Idle, t0 = 0, yaw = 0, phase = (#id * 1.7) % 6, on = false, x = 0.5 }
 	-- a face this one whips out on some lines (the cast's Grin, a classic face's image; a line's grin
-	-- = true): drawn on the front of the head while the head's own face texture steps aside (the
-	-- Shiny Teeth bundle's head has white skin baked in, so it can't take his skin colour)
+	-- = true): while the head's own face texture steps aside, the image sits on a clear plate just
+	-- in front of the face (the Shiny Teeth bundle's head has white skin baked in; a decal straight
+	-- on these heads follows the mesh's texture layout and comes out scrambled)
 	local row = Config.Story.Cast[id]
 	local head = rig.model:FindFirstChild("Head")
 	if row and row.Grin and head and head:IsA("MeshPart") then
-		a.grin = make("Decal", { Name = "Grin", Face = Enum.NormalId.Front, Texture = "rbxassetid://" .. tostring(row.Grin), Transparency = 1 }, head)
+		local plate = make("Part", { Name = "Grin", Size = Vector3.new(head.Size.X * 0.9, head.Size.Y * 0.9, 0.05), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false }, rig.model)
+		a.grin = make("Decal", { Face = Enum.NormalId.Front, Texture = "rbxassetid://" .. tostring(row.Grin), Transparency = 1 }, plate)
+		table.insert(rig.attached, { part = plate, target = head, rel = CFrame.new(0, 0, -head.Size.Z / 2 - 0.02) })
 		a.head, a.headTex = head, head.TextureID
 	end
 	a.emotes = make("Frame", { Name = "Emote_" .. id, AnchorPoint = Vector2.new(0.5, 1), Position = vp.Position, Size = vp.Size, BackgroundTransparency = 1, ZIndex = 4 }, ui.emotes)
