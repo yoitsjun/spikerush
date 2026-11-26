@@ -1774,8 +1774,93 @@ function ArenaBuilder.build(opts)
 	return arena
 end
 
+-- A court for the story's cutscenes (the owner, 2026-11-26, on the cutscenes' own little arena: "they
+-- are so bad", "cant you reuse our maps", "do the nationals arena"): the same floor, net and scene as
+-- the real court, built once into ReplicatedStorage.CutsceneCourts.<id> (not in the workspace, so
+-- nobody sees it; StoryCutscene clones it far off the map for the one player watching). Its lighting
+-- rides along: the "Light" folder's attributes are the Lighting properties, its children the court's
+-- post effects.
+function ArenaBuilder.cutsceneCourt(id)
+	local court = COURTS[id]
+	if not court then
+		return nil
+	end
+	local folder = ReplicatedStorage:FindFirstChild("CutsceneCourts")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "CutsceneCourts"
+		folder.Parent = ReplicatedStorage
+	end
+	local old = folder:FindFirstChild(id)
+	if old then
+		old:Destroy()
+	end
+	local model = Instance.new("Model")
+	model.Name = id
+	local W, D = C.WallHalfX, C.WallHalfZ
+	local floor = part(model, "Floor", Vector3.new(W - NEAR, 2, D * 2 + 4), CFrame.new((W + NEAR) / 2, -1, 0), court.floor[1], court.floor[2])
+	floor.CanCollide = false
+	buildNet(model)
+	local barrier = model:FindFirstChild("NetBarrier")
+	if barrier then
+		barrier:Destroy()
+	end
+	local net = model:FindFirstChild("Net")
+	if net then
+		for _, p in ipairs(net:GetChildren()) do
+			if p.Name == "PostPad" then
+				p.Color = court.pad
+			end
+		end
+	end
+	local scene = Instance.new("Model")
+	scene.Name = "Scene"
+	scene:SetAttribute("Court", id)
+	local ok, err = pcall(function()
+		paint(scene, court.paint)
+		court.build(scene, id)
+	end)
+	if not ok then
+		warn("[SpikeRush] cutscene court " .. id .. ": " .. tostring(err))
+	end
+	scene.Parent = model
+	local light = Instance.new("Folder")
+	light.Name = "Light"
+	for k, v in pairs(court.light.props) do
+		light:SetAttribute(k, v)
+	end
+	local function effect(class, props)
+		if not props then
+			return
+		end
+		local e = Instance.new(class)
+		for k, v in pairs(props) do
+			e[k] = v
+		end
+		e.Parent = light
+	end
+	effect("BloomEffect", court.light.bloom)
+	effect("ColorCorrectionEffect", court.light.grade)
+	effect("Atmosphere", court.light.atmo)
+	effect("SunRaysEffect", court.light.rays)
+	light.Parent = model
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+		end
+	end
+	model.Parent = folder
+	return model
+end
+
 function ArenaBuilder.init()
 	workspace.Gravity = Config.Player.Gravity
+	-- (the story's cutscene court, once: Config.Story.CutsceneCourt)
+	task.defer(function()
+		ArenaBuilder.cutsceneCourt((Config.Story and Config.Story.CutsceneCourt) or "Nationals")
+	end)
 	-- a baked arena (built from the command bar and saved) keeps its core; the court still changes
 	local existing = workspace:FindFirstChild("Arena")
 	if existing and existing:GetAttribute("Baked") then

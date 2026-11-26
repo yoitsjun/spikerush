@@ -87,8 +87,6 @@ SCENES.tsunami = function(st, at, cancelled)
 	local T = TSUNAMI_TAKE
 	local END = T.pose[#T.pose].t
 	local hand = rig.model:FindFirstChild("RightHand")
-	st.vp.Ambient = Color3.fromRGB(90, 115, 150)
-	st.vp.LightColor = Color3.fromRGB(210, 235, 255)
 	local fxm = ReplicatedStorage:FindFirstChild("FxMeshes")
 	local function mesh(name, color)
 		local src = fxm and fxm:FindFirstChild(name)
@@ -100,7 +98,10 @@ SCENES.tsunami = function(st, at, cancelled)
 		m.Material = Enum.Material.SmoothPlastic
 		m.Color = color
 		m.Transparency = 1
-		m.Parent = st.vp
+		m.CanCollide = false
+		m.CanQuery = false
+		m.CastShadow = false
+		m.Parent = st.world
 		return m, src.Size
 	end
 	local wave, waveSize = mesh("TideWave", WATER)
@@ -110,16 +111,17 @@ SCENES.tsunami = function(st, at, cancelled)
 	local drops = {}
 	local function spray(at0, n, speed, color)
 		for i = 1, n do
-			local d = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.3 + math.random() * 0.5), Color = (i % 3 == 0) and WHITE or (color or WATER), Material = Enum.Material.SmoothPlastic }, st.vp)
+			local d = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.3 + math.random() * 0.5), Color = (i % 3 == 0) and WHITE or (color or WATER), Material = Enum.Material.SmoothPlastic, CanCollide = false, CanQuery = false, CastShadow = false }, st.world)
 			table.insert(drops, { p = d, v = Vector3.new((math.random() - 0.5) * speed, speed * (0.5 + math.random() * 0.7), (math.random() - 0.5) * speed), at = at0 })
 		end
 	end
 	local orbit = {}
 	for i = 1, 10 do
-		local o = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.25 + math.random() * 0.3), Color = (i % 2 == 0) and WHITE or Color3.fromRGB(120, 200, 255), Material = Enum.Material.SmoothPlastic, Transparency = 1 }, st.vp)
+		local o = make("Part", { Anchored = true, Shape = Enum.PartType.Ball, Size = Vector3.one * (0.25 + math.random() * 0.3), Color = (i % 2 == 0) and WHITE or Color3.fromRGB(120, 200, 255), Material = Enum.Material.SmoothPlastic, Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false }, st.world)
 		table.insert(orbit, { p = o, a = i / 10 * math.pi * 2, r = 1.8 + math.random() * 0.8, y = (math.random() - 0.5) * 3 })
 	end
 	TweenService:Create(st.fade, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
+	sound("CrowdServe", 0.45, { fade = 2.4 }) -- (the arena swelling as it starts)
 	local fired = {}
 	local function once(key, t, at0)
 		if t >= at0 and not fired[key] then
@@ -138,11 +140,11 @@ SCENES.tsunami = function(st, at, cancelled)
 		local dt = math.clamp(t - lastT, 0, 0.05)
 		lastT = t
 		-- him, the camera
-		local root = takeRoot(T.pose, t)
+		local root = ORIGIN * takeRoot(T.pose, t)
 		mods.AnimationController.poseModel(rig, takeJoints(T.pose, t), root)
 		local rp = root.Position
 		local feet = rp.Y - 3.2
-		st.cam.CFrame = CFrame.lookAt(takeSpline(T.cam, "pos", t), takeSpline(T.cam, "look", t)) * CFrame.Angles(0, 0, rad(takeLin(T.cam, "roll", t, 0)))
+		st.cam.CFrame = ORIGIN * CFrame.lookAt(takeSpline(T.cam, "pos", t), takeSpline(T.cam, "look", t)) * CFrame.Angles(0, 0, rad(takeLin(T.cam, "roll", t, 0)))
 		st.cam.FieldOfView = takeLin(T.cam, "fov", t, 70)
 		-- the ball: on his hand, or along its path; flattened where it lands
 		local bk = T.ball[(takeSeg(T.ball, t))]
@@ -150,7 +152,7 @@ SCENES.tsunami = function(st, at, cancelled)
 			if bk.hand and hand then
 				st.ball.CFrame = hand.CFrame * CFrame.new(0, -bk.hand, bk.front or 0) -- (front: toward his chest side)
 			else
-				st.ball.CFrame = CFrame.new(takeSpline(T.ball, "pos", t))
+				st.ball.CFrame = ORIGIN * CFrame.new(takeSpline(T.ball, "pos", t)) * CFrame.Angles(t * 9, t * 4, 0) -- (spinning in flight)
 			end
 		end
 		-- the typhoon: from the floor up to his feet, from the takeoff through the shots from below
@@ -180,36 +182,44 @@ SCENES.tsunami = function(st, at, cancelled)
 		if wave then
 			local rise = math.clamp((t - 3.8) / 0.6, 0, 1)
 			local fall = math.clamp((t - 5.75) / 0.9, 0, 1)
-			local h = math.max(0.3, 12 * ease(rise) * (1 - 0.85 * fall))
+			local h = math.max(0.3, 17 * ease(rise) * (1 - 0.85 * fall))
 			-- (the mesh is 1.35x deeper than tall: its front edge held 2.5 studs behind him, so all of
 			-- it stays at his back until it crashes forward after the hit)
 			local d = h * waveSize.Z / waveSize.Y
 			local z = rp.Z - 2.5 - d / 2 + 3 * math.clamp((t - 5.6) / 0.5, 0, 1)
 			local turn = CFrame.Angles(0, TIDE_TURN, 0)
-			wave.Size = Vector3.new(14, h, d)
+			wave.Size = Vector3.new(18, h, d)
 			wave.CFrame = CFrame.new(rp.X, h / 2, z) * turn
 			wave.Transparency = (rise <= 0) and 1 or (0.1 + 0.9 * fall)
 			if crest then
-				crest.Size = Vector3.new(14, h * crestK, d)
+				crest.Size = Vector3.new(18, h * crestK, d)
 				crest.CFrame = CFrame.new(rp.X, h * crestK / 2, z) * turn
 				crest.Transparency = (rise <= 0) and 1 or fall
 			end
 		end
 		-- the beats
 		if once("toss", t, 0.8) then
-			sound("BigSplash", 0.35)
+			sound("Toss", 0.7)
+			sound("BigSplash", 0.25)
+		end
+		if once("plant", t, 0.86) then
+			sound("Squeak", 1.1)
 		end
 		if once("leap", t, 0.95) then
 			sound("TsunamiRush", 0.55)
+			sound("TornadoBurst", 0.55) -- (the typhoon spinning up under him)
+			sound("Boom", 0.6)
 			spray(Vector3.new(rp.X, 0.4, rp.Z), 18, 16, Color3.fromRGB(140, 210, 255))
 			flashScreen(st, Color3.fromRGB(200, 235, 255), 0.25, 0.3)
 			speedLines(st, 22, WHITE, Vector2.new(0.5, 0.35))
 			st.shakeUntil, st.shakeAmp = t + 0.25, 12
 		end
 		if once("rise", t, 1.3) then
+			sound("TornadoHowl", 0.35, { fade = 0.95, speed = 1.15 }) -- (the spout whistling round him)
 			speedLines(st, 18, Color3.fromRGB(170, 220, 255))
 		end
 		if once("spread", t, 2.35) then
+			sound("Whoosh", 0.7) -- (the spout blown apart)
 			ring(st, Vector2.new(0.5, 0.45), Color3.fromRGB(150, 210, 255), 520)
 			flashScreen(st, WHITE, 0.15, 0.6)
 		end
@@ -221,16 +231,25 @@ SCENES.tsunami = function(st, at, cancelled)
 			spray(st.ball.Position, 1, 3, Color3.fromRGB(180, 220, 255))
 		end
 		if once("over", t, 3.65) then
+			sound("Whoosh", 0.45, { speed = 0.85 })
 			flashScreen(st, WHITE, 0.15, 0.5)
 		end
 		if once("wave", t, 3.8) then
 			sound("BigSplash", 0.8)
+			sound("TsunamiRush", 0.75, { speed = 0.9 }) -- (the wall of water rising at his back)
+			sound("ScoreRumble", 0.35, { fade = 1.4 })
+		end
+		if once("build", t, 5.6 - 1.07) then
+			sound("BlackHoleSuck", 0.55) -- (swelling to a hard stop on the hit)
 			flashScreen(st, Color3.fromRGB(60, 150, 230), 0.35, 0.35)
 			spray(Vector3.new(rp.X, 0.5, rp.Z - 3.6), 24, 20)
 			st.shakeUntil, st.shakeAmp = t + 0.35, 14
 		end
 		if once("hit", t, 5.6) then
+			st.excite = 1
 			sound("TsunamiCrash", 0.85)
+			sound("Spike", 1, { speed = 0.85 }) -- (the crack of it, deeper)
+			sound("BlackHoleBoom", 0.55)
 			impactFrame(st)
 			speedLines(st, 30, WHITE, Vector2.new(0.5, 0.4))
 			st.shakeUntil, st.shakeAmp = t + 0.3, 20
@@ -244,6 +263,8 @@ SCENES.tsunami = function(st, at, cancelled)
 			ring(st, Vector2.new(0.45, 0.7), WHITE, 700)
 			st.shakeUntil, st.shakeAmp = t + 0.4, 22
 			sound("BigSplash", 0.7)
+			sound("FloorHitHeavy", 1)
+			sound("CrowdCheer", 0.85)
 		end
 		for _, dd in ipairs(drops) do
 			dd.v = dd.v + Vector3.new(0, -40, 0) * dt

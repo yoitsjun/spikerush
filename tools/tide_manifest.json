@@ -4,5 +4,11 @@
   "file": "assets/fx/TideWave.fbx",
   "type": "Model",
   "name": "TideWave"
+ },
+ {
+  "old": "TideSpout",
+  "file": "assets/fx/TideSpout.fbx",
+  "type": "Model",
+  "name": "TideSpout"
  }
 ]

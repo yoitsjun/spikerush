@@ -42,8 +42,8 @@ BODY = [
     (111, "hang", [0, 7.0, -1.2], [0, 180, 0]),
     (112, "hit", [0, 7.0, -1.4], [0, 180, 0]),
     (114, "hit", [0, 5.2, -1.4], [0, 180, 0]),
-    (116, "land", [0, 3.1, -1.3], [0, 180, 0]),
-    (139, "land", [0, 3.1, -1.3], [0, 180, 0]),
+    (116, "land", [0, 3.3, -1.3], [0, 180, 0]),
+    (139, "land", [0, 3.3, -1.3], [0, 180, 0]),
 ]
 
 # (n, camera position, look at, roll, fov, cut?)
@@ -110,10 +110,33 @@ BALL = [(n, [pos[0], pos[1], pos[2] + (dz(n) if n < 113 else 0.0)], hand) for n,
 
 # (the owner, 2026-11-26: "make him spike on either the left or right hand side": the whole thing
 # 10 studs toward the -X post (at -16), cameras and ball with him; the wide shot framed for it)
-XS = -10.0
+XS = -15.0
 BODY = [(n, p, [pos[0] + XS, pos[1], pos[2]], r) for n, p, pos, r in BODY]
 CAM = [(n, [pos[0] + XS, pos[1], pos[2]], [lk[0] + XS, lk[1], lk[2]], roll, fov, cut) for n, pos, lk, roll, fov, cut in CAM]
 BALL = [(n, [pos[0] + XS, pos[1], pos[2]], hand) for n, pos, hand in BALL]
+
+# (2026-11-26: played on the real Nationals court, whose net is taller than the old cutscene box's:
+# tape top 11.18 (2.43 m at 4.6 studs/m) instead of 7.8. Heights above standing stretch so he hangs
+# with the tape at his chest as before; the cameras and the ball rise with him by the same amount at
+# each moment; the wide shot's camera stays on the floor and looks up higher.)
+TAPE_NEW, HANG = 11.18, 7.05
+KY = (TAPE_NEW - 0.75 - 3.2) / (HANG - 3.2)
+def fy(y):
+    return y if y <= 3.2 else 3.2 + (y - 3.2) * KY
+def root_y(n):
+    if n <= BODY[0][0]:
+        return BODY[0][2][1]
+    for (a, _, pa, _), (b, _, pb, _) in zip(BODY, BODY[1:]):
+        if a <= n <= b:
+            u = (n - a) / (b - a) if b > a else 0
+            return pa[1] + (pb[1] - pa[1]) * u
+    return BODY[-1][2][1]
+def lift(n):
+    y = root_y(n)
+    return fy(y) - y
+CAM = [(n, [pos[0], pos[1] + (lift(n) if n < 112 else 0), pos[2]], [lk[0], lk[1] + (lift(n) if n < 112 else 2.5), lk[2]], roll, fov, cut) for n, pos, lk, roll, fov, cut in CAM]
+BALL = [(n, [pos[0], pos[1] + (lift(n) if n < 113 else 0), pos[2]], hand) for n, pos, hand in BALL]
+BODY = [(n, p, [pos[0], fy(pos[1]), pos[2]], r) for n, p, pos, r in BODY]
 
 K = {"pose": [], "cam": [], "ball": []}
 for n, p, pos, r in BODY:

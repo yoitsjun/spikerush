@@ -3581,6 +3581,8 @@ Config.UI = {
 --   * Gold marks the big matches in the stage list.
 Config.Story = {
 	Mode = 3,
+	-- the court the story's cutscenes play on (ArenaBuilder.cutsceneCourt; the owner: "do the nationals arena")
+	CutsceneCourt = "Nationals",
 	Timeouts = 1,
 	StarDiff = { 0, 3, 5 },
 	Goals = { "Win the match", "Win by 3 or more points", "Win by 5 or more points" },

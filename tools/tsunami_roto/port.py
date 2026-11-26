@@ -34,10 +34,17 @@ lines.append("}")
 take = "\n".join(lines)
 
 scene = io.open(os.path.join(HERE, "scene.lua"), encoding="utf-8").read().replace("\r\n", "\n").replace("--@@TAKE@@", take)
-p = r"C:\Users\yejun\spikerush\src\client\Controllers\StoryCutscene.lua"
+# (YeJun's thunderclap after the Tsunami: it uses the same take helpers)
+scene = scene + io.open(os.path.join(HERE, "thunder.lua"), encoding="utf-8").read().replace("\r\n", "\n")
+p = os.path.join(HERE, "..", "..", "src", "client", "Controllers", "StoryCutscene.lua")
 raw = io.open(p, encoding="utf-8", newline="").read(); eol = "\r\n" if "\r\n" in raw else "\n"; s = raw.replace("\r\n", "\n")
 a = s.index("-- Kaien's Tsunami, ")
 b = s.index("-- Plays cutscene `name` and returns when it's over")
+old = s.find("-- YeJun's thunder spike, the black thunderclap, and the cut to black\nSCENES.thunderclap")
+if old >= 0:
+    s = s[:old] + s[a:]
+    a = s.index("-- Kaien's Tsunami, ")
+    b = s.index("-- Plays cutscene `name` and returns when it's over")
 s = s[:a] + scene + s[b:]
 # (the hand-posed reach is gone: the take carries every pose now)
 i = s.find("\t-- the owner's picture (\"make him actually hit this pose\")")

@@ -5,7 +5,8 @@ import bpy, json, math, os
 import numpy as np
 from mathutils import Matrix, Vector, Quaternion
 
-ROOT = r"C:\Users\yejun\AppData\Local\Temp\claude\f693c6e4e34225cb\7b9b12e7-fb94-43e2-a8fa-82e343dbcabc\scratchpad"
+# (a working folder holding refvid/c20, the reference video's 20 fps crops, which are not in the repo)
+ROOT = os.environ.get("ROTO_ROOT", os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(ROOT, "refvid", "c20")
 OUT = os.path.join(ROOT, "roto")
 W, H = 427, 189
@@ -114,13 +115,14 @@ def build():
     place("Floor", (80, 1, 100), (0, -0.5, 0), (0.05, 0.08, 0.1))
     # (the owner: "net is way too small in comparison to the video ... make it way longer")
     place("Court", (28, 0.06, 40), (0, 0.01, 0), (0.25, 0.12, 0.06))
-    place("Tape", (32, 0.45, 0.14), (0, 7.8, 0), (0.9, 0.9, 0.75))
-    place("Band", (32, 0.14, 0.1), (0, 5.3, 0), (0.1, 0.1, 0.1))
-    for i in range(5):
-        place("NetH%d" % i, (32, 0.07, 0.07), (0, 5.3 + i * 0.6, 0), (0.08, 0.08, 0.08))
-    for i in range(-26, 27):
-        place("NetV%d" % (i + 26), (0.07, 2.45, 0.07), (i * 0.6, 6.55, 0), (0.08, 0.08, 0.08))
-    for x in (-16, 16):
+    # (the real court's net: ArenaBuilder.buildNet, 4.6 studs/m)
+    place("Tape", (45.4, 0.34, 0.14), (0, 11.01, 0), (0.9, 0.9, 0.75))
+    place("Band", (45.4, 0.16, 0.1), (0, 6.66, 0), (0.1, 0.1, 0.1))
+    for i in range(1, 5):
+        place("NetH%d" % i, (45.4, 0.05, 0.05), (0, 6.58 + i * 0.92, 0), (0.08, 0.08, 0.08))
+    for i in range(0, 29):
+        place("NetV%d" % i, (0.05, 4.25, 0.05), (-22.7 + i * 45.4 / 28, 8.88, 0), (0.08, 0.08, 0.08))
+    for x in (-23.6, 23.6):
         place("Post%d" % (x > 0), (0.5, 8.6, 0.5), (x, 4.3, 0), (0.8, 0.8, 0.85))
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.95, segments=24, ring_count=12)
     ball = bpy.context.active_object
@@ -288,7 +290,7 @@ def sheet(ns, out_name, cols=2, keys_file="keys.json"):
 
 def check(keys_file="keys.json", step=0.025):
     # every part's corners over the whole timeline: crossing the net plane (z = 0) where the net is
-    # (y 5.2 to 8.05, |x| < 16), or under the floor
+    # (the real net: y 6.58 to 11.18), or under the floor
     K = json.load(open(os.path.join(OUT, keys_file)))
     end = K["pose"][-1]["t"]
     bad = []
@@ -306,9 +308,9 @@ def check(keys_file="keys.json", step=0.025):
                         v = m @ Vector((cx * sx, cy * sy, cz * sz))
                         zs.append(v.z)
                         ys.append(v.y)
-            if max(zs) > -0.05 and min(zs) < 0.05 and max(ys) > 5.2 and min(ys) < 8.05:
+            if max(zs) > -0.05 and min(zs) < 0.05 and max(ys) > 6.5 and min(ys) < 11.3:
                 bad.append("t=%.3f %s through the net (z %.2f..%.2f)" % (t, n, min(zs), max(zs)))
-            elif max(zs) > -0.05 and max(ys) > 5.2 and min(ys) < 8.05 and t < 5.6:
+            elif max(zs) > -0.05 and max(ys) > 6.5 and min(ys) < 11.3 and t < 5.6:
                 bad.append("t=%.3f %s on the far side (z max %.2f)" % (t, n, max(zs)))
             if min(ys) < -0.05:
                 bad.append("t=%.3f %s under the floor (y %.2f)" % (t, n, min(ys)))

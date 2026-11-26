@@ -1546,6 +1546,12 @@ StoryScript["4-6"] = {
 		{ note = "Kaien goes up first." },
 		{ cutscene = "tsunami" },
 		{ bg = "arena" },
+		-- (the owner, 2026-11-26: Rui, "he look completely different out there. was he even trying
+		-- against us?")
+		{ on = { "riku", "daichi" } },
+		{ "riku", "He looks completely different out there.", pose = "Idle", emote = "..." },
+		{ "riku", "...Was he even trying against us?", pose = "Slump", emote = "gloom" },
+		{ "daichi", "...", pose = "Slump", emote = "sweat" },
 		{ on = { "yejun" } },
 		{ note = "YeJun looks at the floor where it landed. Then at Kaien." },
 		{ note = "Then, for the first time anyone in this arena has seen, he smiles." },

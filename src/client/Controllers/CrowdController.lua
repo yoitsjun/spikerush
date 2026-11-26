@@ -112,6 +112,61 @@ local function buildCrowd(courtId)
 	workspace:BulkMoveTo(parts, cframes, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+-- A crowd for a court somewhere else (StoryCutscene's copy of a court, moved by `origin`, a
+-- CFrame): the same rows, shirts and faces as the live crowd, in `parent`. Returns a function
+-- update(t, excitement 0..1) that bounces them; it never touches the live crowd.
+function CrowdController.crowdAt(courtId, parent, origin)
+	local court = Config.Courts.List[courtId] or Config.Courts.List[Config.Courts.Default]
+	local density = State.isMobile and Config.Graphics.CrowdDensityMobile or Config.Graphics.CrowdDensityDesktop
+	density = density * (court.Crowd or 1)
+	local rng = Random.new(11)
+	local mine, myParts, myCf = {}, {}, {}
+	for _, row in ipairs(Court.standRows(courtId)) do
+		local count = math.floor(row.length / 2.2)
+		for i = 0, count - 1 do
+			if rng:NextNumber() < density then
+				local along = -row.length / 2 + (i + 0.5) * (row.length / count) + (rng:NextNumber() - 0.5) * 0.5
+				local pos, look
+				if row.axis == "X" then
+					pos = Vector3.new(row.center.X, row.top + 1.0, along)
+					look = Vector3.new(-row.sign, 0, 0)
+				else
+					pos = Vector3.new(row.center.X + along, row.top + 1.0, row.center.Z)
+					look = Vector3.new(0, 0, -row.sign)
+				end
+				local team = pos.Z < 0 and "Home" or "Away"
+				local shirt
+				if rng:NextNumber() < 0.62 then
+					shirt = Config.Teams[team].Color:Lerp(Color3.new(1, 1, 1), rng:NextNumber() * 0.25)
+				else
+					shirt = NEUTRAL[rng:NextInteger(1, #NEUTRAL)]
+				end
+				local base = origin * CFrame.lookAt(pos, pos + look)
+				local body = fanPart(Enum.PartType.Block, Vector3.new(1.5, 1.9, 0.9), shirt, parent)
+				local head = fanPart(Enum.PartType.Ball, Vector3.new(1.05, 1.05, 1.05), SKIN[rng:NextInteger(1, #SKIN)], parent)
+				table.insert(mine, { base = base, phase = rng:NextNumber() * math.pi * 2, freq = 7 + rng:NextNumber() * 4 })
+				table.insert(myParts, body)
+				table.insert(myParts, head)
+				table.insert(myCf, base)
+				table.insert(myCf, base * CFrame.new(0, 1.45, 0))
+			end
+		end
+	end
+	workspace:BulkMoveTo(myParts, myCf, Enum.BulkMoveMode.FireCFrameChanged)
+	return function(t, excite)
+		local n = 0
+		for _, f in ipairs(mine) do
+			local bounce = math.abs(math.sin(t * f.freq * (0.5 + excite * 0.6) + f.phase)) * (0.06 + excite * 0.9)
+			local cf = f.base * CFrame.new(0, bounce, 0) * CFrame.Angles(0, 0, math.sin(t * 1.3 + f.phase) * 0.06)
+			n = n + 1
+			myCf[n] = cf
+			n = n + 1
+			myCf[n] = cf * CFrame.new(0, 1.45, 0)
+		end
+		workspace:BulkMoveTo(myParts, myCf, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
 local function updateCrowd(t)
 	local idle = 0.06
 	local n = 0
