@@ -3828,7 +3828,8 @@ Config.Story = {
 		jaehyun = { Name = "Hojun", Kit = "Alumni" },
 		-- chapter 3: Cheonghae High (Seho, Taemin's nephew), the harbour's teams, Byeorak's spare spiker
 		-- (roster names until the owner names them)
-		yeonho = { Name = "Seho", Skin = Color3.fromRGB(224, 172, 140), Hair = 62234425, Kit = "Cheonghae", Scale = 1.03 },
+		-- (the owner's art, 2026-11-25: short spiky red hair, a bandaid on his cheek)
+		yeonho = { Name = "Seho", Skin = Color3.fromRGB(238, 202, 178), Hair = 87674317225131, Kit = "Cheonghae", Scale = 1.03, Accessories = { FaceAccessory = "10782173461" } },
 		-- the chapter's bosses are S tier (the owner, 2026-11-25: "from here on out, we have s tier
 		-- bosses and work up to s+", "since its the beach put in hwan and dasol", "go dasol, then add
 		-- hwan", "put sae in tournament so that it doesn't go super easy after beach"): Haeoreum
