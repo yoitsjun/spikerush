@@ -3637,7 +3637,7 @@ Config.Story = {
 		-- the final of the capital invitational. YeJun only watches: he's kept for nationals. Kanta and
 		-- Noeul keep their abilities (under the real thing) and go C+ to B; in 3-6 they play without Rui,
 		-- in 3-9 they're across the net (FoeTiers, FoeAbilities, FoeWeak: MateTier's and MateAbilities'
-		-- twins for the other team). Seho climbs 0.1 / 0.3 / 0.5 (FoeHold); 3-8 is lost in the story (Score).
+		-- twins for the other team). Seho climbs 0.1 / 0.25 / 0.35 (FoeHold); 3-8 is lost in the story (Score).
 		{
 			Key = "c3",
 			Number = 3,
@@ -3657,13 +3657,14 @@ Config.Story = {
 				{ Key = "3-4", Name = "Dolseom", Kind = "Match", MateTier = "C+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Versus = "Dolseom Dockers", Kit = "Dock", As = "riku", Mates = { "daichi", "hana" }, Foes = { "hayato", "kyungmin", "kotaro" }, Bots = "B-", Points = 10, Court = "Beach", First = { VP = 140, Gold = 3000 }, Three = { VP = 80, Gold = 2000 } },
 				{ Key = "3-5", Name = "No Lines", Kind = "Match", MateTier = "C+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Versus = "Night Boat Crew", Kit = "NightBoat", As = "riku", Mates = { "daichi", "hana" }, Foes = { "zara", "seulgi", "nico" }, Bots = "B", Points = 10, Court = "Beach", First = { VP = 140, Gold = 3000 }, Three = { VP = 90, Gold = 2500 } },
 				{ Key = "3-6", Name = "Meanwhile, Garam", Kind = "Match", MateTier = "B-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Lock = true, Versus = "Namsan High", Kit = "Namsan", As = "kaede", Mates = { "daichi", "hana" }, Foes = { "noa", "nari", "hikari" }, Bots = "B", Points = 10, Court = "Arena", First = { VP = 150, Gold = 3000 }, Three = { VP = 90, Gold = 2500 } },
-				{ Key = "3-7", Name = "Shaking Hands", Kind = "Match", MateTier = "B-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Gold = true, FoeHold = { yeonho = { Level = 0.1, NoActive = true } }, Versus = "Cheonghae High", Kit = "Cheonghae", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yeonho", "itsuki", "chaewon" }, Bots = "B", Points = 10, Court = "Beach", First = { VP = 160, Gold = 3500 }, Three = { VP = 100, Gold = 2500 } },
-				{ Key = "3-8", Name = "Low Tide", Kind = "Match", MateTier = "B-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Gold = true, FoeHold = { yeonho = { Level = 0.3 } }, Score = { 3, 6, 8 }, Versus = "Cheonghae High", Kit = "Cheonghae", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yeonho", "itsuki", "chaewon" }, Bots = "B+", Points = 10, Court = "Beach", First = { VP = 180, Gold = 3500 }, Three = { VP = 110, Gold = 3000 } },
+				{ Key = "3-7", Name = "Shaking Hands", Kind = "Match", MateTier = "B-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Gold = true, FoeHold = { yeonho = { Level = 0.1, NoActive = true }, haesol = { Level = 0, NoActive = true } }, Versus = "Cheonghae High", Kit = "Cheonghae", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yeonho", "haesol", "chaewon" }, Bots = "B", Points = 10, Court = "Beach", First = { VP = 160, Gold = 3500 }, Three = { VP = 100, Gold = 2500 } },
+				{ Key = "3-8", Name = "Low Tide", Kind = "Match", MateTier = "B-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Gold = true, FoeHold = { yeonho = { Level = 0.25 }, haesol = { Level = 0.1 } }, Score = { 3, 6, 8 }, Versus = "Cheonghae High", Kit = "Cheonghae", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yeonho", "haesol", "chaewon" }, Bots = "B+", Points = 10, Court = "Beach", First = { VP = 180, Gold = 3500 }, Three = { VP = 110, Gold = 3000 } },
 				{ Key = "3-9", Name = "Homecoming", Kind = "Match", Gold = true, FoeTiers = { kaede = "C+", daichi = "B-", hana = "B-" }, FoeAbilities = { daichi = "RallyCry", hana = "Featherfall" }, FoeWeak = -2, Versus = "Garam Academy", Kit = "Garam", As = "riku", Mates = { "kaito", "asahi" }, Foes = { "kaede", "daichi", "hana" }, Bots = "B", Points = 10, Court = "Arena", First = { VP = 180, Gold = 3500 }, Three = { VP = 110, Gold = 3000 } },
 				{ Key = "3-10", Name = "The Capital", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Baekho Tech", Kit = "Baekho", As = "riku", Mates = { "daichi", "hana" }, Foes = { "natsuki", "insoo", "theo" }, Bots = "B+", Points = 12, Court = "Nationals", First = { VP = 180, Gold = 3500 }, Three = { VP = 110, Gold = 3000 } },
 				{ Key = "3-11", Name = "Top Row", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Versus = "Byeorak High", Kit = "Thunder", As = "riku", Mates = { "daichi", "hana" }, Foes = { "akari", "yoonseo", "genji" }, Bots = "B+", Points = 12, Court = "Nationals", First = { VP = 200, Gold = 4000 }, Three = { VP = 120, Gold = 3000 } },
-				{ Key = "3-12", Name = "The Quiet", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Lock = true, Gold = true, FoeHold = { yeonho = { Level = 0.5 } }, Versus = "Cheonghae High", Kit = "Cheonghae", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yeonho", "itsuki", "chaewon" }, Bots = "A-", Points = 15, Court = "Nationals", First = { VP = 300, Gold = 6000, Lucky = 1 }, Three = { VP = 180, Gold = 4500 } },
-				{ Key = "3-13", Name = "Five in the Morning", Kind = "Story", First = { VP = 150, Gold = 3000 } },
+				{ Key = "3-12", Name = "Sunrise", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Gold = true, FoeHold = { daon = { Level = 0 }, haesol = { Level = 0.2 }, haeri = { Level = 0.15 } }, Versus = "Haeoreum High", Kit = "Haeoreum", As = "riku", Mates = { "daichi", "hana" }, Foes = { "daon", "haesol", "haeri" }, Bots = "A-", Points = 12, Court = "Nationals", First = { VP = 240, Gold = 5000 }, Three = { VP = 140, Gold = 3500 } },
+				{ Key = "3-13", Name = "The Quiet", Kind = "Match", MateTier = "B", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, Lock = true, Gold = true, FoeHold = { yeonho = { Level = 0.35 } }, Versus = "Cheonghae High", Kit = "Cheonghae", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yeonho", "itsuki", "chaewon" }, Bots = "A-", Points = 15, Court = "Nationals", First = { VP = 300, Gold = 6000, Lucky = 1 }, Three = { VP = 180, Gold = 4500 } },
+				{ Key = "3-14", Name = "Five in the Morning", Kind = "Story", First = { VP = 150, Gold = 3000 } },
 			},
 		},
 		-- the Winter event's side story (the owner, 2026-11-16: "a christmas theme mini-story? maybe
@@ -3738,7 +3739,10 @@ Config.Story = {
 		jiho = { Name = "Dojin", Skin = Color3.fromRGB(224, 172, 140), Hair = 376548738, Kit = "Street" },
 		-- Baekho Tech (stage 1-7), named by the owner, 2026-11-14: "add 3 names into story onto one team,
 		-- shu yano and ray"
-		natsuki = { Name = "Shu", Skin = Color3.fromRGB(234, 184, 146), Hair = 62234425, Kit = "Baekho" },
+		-- Shu (the owner, 2026-11-25: "make him a femboy, who is a tsundere towards the main character.
+		-- he gains feelings after he gets beat. he will come back later, with alexis as his mentor"):
+		-- smaller and prettier than the rest of Baekho (his hair a stand-in until the owner picks one)
+		natsuki = { Name = "Shu", Skin = Color3.fromRGB(245, 205, 170), Hair = 62234425, Kit = "Baekho", Scale = 0.94 },
 		insoo = { Name = "Yano", Skin = Color3.fromRGB(204, 142, 105), Hair = 376548738, Kit = "Baekho", Scale = 1.06 },
 		theo = { Name = "Ray", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Baekho", Scale = 0.96 },
 		-- the other teams' players, named by the owner, 2026-11-14: "add this name somewhere in the story
@@ -3768,12 +3772,22 @@ Config.Story = {
 		-- chapter 3: Cheonghae High (Seho, Taemin's nephew), the harbour's teams, Byeorak's spare spiker
 		-- (roster names until the owner names them)
 		yeonho = { Name = "Seho", Skin = Color3.fromRGB(224, 172, 140), Hair = 62234425, Kit = "Cheonghae", Scale = 1.03 },
+		-- the chapter's bosses are S tier (the owner, 2026-11-25: "from here on out, we have s tier
+		-- bosses and work up to s+", "since its the beach put in hwan and dasol", "go dasol, then add
+		-- hwan", "put sae in tournament so that it doesn't go super easy after beach"): Haeoreum
+		-- High. Dasol (Sunshine; quiet, brightens up when Hwan's around) guests with Seho at the
+		-- beach while Hwan (Rising Sun; bright as the sun, playing through an injury, so he turns it
+		-- up) heals; the three of them, with Sae setting, are the semifinal (3-12). Held back (FoeHold),
+		-- Hwan the most: he's hurt. None
+		-- above about 80% of maxed ("should we nerf them, maybe 70-80% max stats or less"): a fresh
+		-- recruit is about 69%, Seho goes 72 / 77 / 80% (0.1 / 0.25 / 0.35), Dasol 69 / 72 / 75%, Hwan 69%, Sae 74%.
+		daon = { Name = "Hwan", Kit = "Haeoreum" },
+		haesol = { Name = "Dasol", Kit = "Haeoreum", Scale = 1.05 },
 		itsuki = { Name = "Naoki", Kit = "Cheonghae", Scale = 1.06 },
-		chaewon = { Name = "Eunseo", Kit = "Cheonghae" },
+		zara = { Name = "Amara", Skin = Color3.fromRGB(160, 110, 80), Hair = 878922157, Kit = "NightBoat" },
 		hayato = { Name = "Kyohei", Skin = Color3.fromRGB(160, 110, 80), Hair = 376548738, Kit = "Dock" },
 		kyungmin = { Name = "Sangwoo", Kit = "Dock", Scale = 1.08 },
 		kotaro = { Name = "Daigo", Skin = Color3.fromRGB(204, 142, 105), Hair = 343584973, Kit = "Dock" },
-		zara = { Name = "Amara", Skin = Color3.fromRGB(160, 110, 80), Hair = 878922157, Kit = "NightBoat" },
 		akari = { Name = "Saki", Skin = Color3.fromRGB(245, 205, 170), Hair = 185812297, Kit = "Thunder" },
 		teacher = { Name = "Mr. Bae", Skin = Color3.fromRGB(224, 172, 140), Hair = 402302859, Kit = "Teacher" },
 		-- the Winter side story's (Snowed In): Jaja as his own avatar; the other teams by their roster
@@ -3798,6 +3812,7 @@ Config.Story = {
 		Dock = { Color3.fromRGB(236, 226, 200), Color3.fromRGB(44, 70, 96) }, -- the harbour (chapter 3)
 		NightBoat = { Color3.fromRGB(34, 40, 60), Color3.fromRGB(236, 190, 70) },
 		Cheonghae = { Color3.fromRGB(30, 140, 170), Color3.fromRGB(245, 250, 250) }, -- Seho's
+		Haeoreum = { Color3.fromRGB(255, 150, 40), Color3.fromRGB(255, 244, 225) }, -- Hwan, Dasol and Sae's (haeoreum: sunrise)
 		Teacher = { Color3.fromRGB(120, 96, 72), Color3.fromRGB(60, 52, 46) },
 		-- Snowed In (the Winter side story)
 		Joker = { Color3.fromRGB(214, 30, 44), Color3.fromRGB(26, 22, 30) }, -- Jaja's (only if his avatar can't load)

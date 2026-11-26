@@ -5677,7 +5677,7 @@ do
 	-- points, and at the homecoming Kanta and Noeul are across the net, awake and stronger than their D
 	do
 		local c3 = Story.chapter("c3")
-		local okC, lastL3, lockN = c3 ~= nil and #c3.Stages == 13 and not c3.Stages[13].Foes, 0, 0
+		local okC, lastL3, lockN = c3 ~= nil and #c3.Stages == 14 and not c3.Stages[14].Foes, 0, 0
 		for _, s in ipairs(c3 and c3.Stages or {}) do
 			for _, id in ipairs(s.Foes or {}) do
 				if id == "yejun" then okC = false end
@@ -5704,7 +5704,7 @@ do
 			if f.id == "daichi" or f.id == "hana" then up = up + (f.tier == "B-" and 1 or 0) end
 		end
 		check(okC and lockN == 2 and up == 2 and home.FoeWeak < 0 and Story.starsFor(false, 3, 10, Story.stage("3-8")) == 1,
-			"story: chapter 3's thirteen stages: no YeJun, Seho climbs, Low Tide clears on points, the homecoming's Kanta and Noeul across the net")
+			"story: chapter 3's fourteen stages: no YeJun, Seho climbs, Low Tide clears on points, the homecoming's Kanta and Noeul across the net")
 	end
 
 	-- a stage the story loses (the final's first and third sets): its stars are the points you took,
