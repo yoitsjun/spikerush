@@ -3782,9 +3782,9 @@ Config.Story = {
 		-- above about 80% of maxed ("should we nerf them, maybe 70-80% max stats or less"): a fresh
 		-- recruit is about 69%, Seho goes 72 / 77 / 80% (0.1 / 0.25 / 0.35), Dasol 69 / 72 / 75%, Hwan 69%, Sae 74%.
 		-- Hwan whips out a charmer smile every so often (a line's grin; the owner: "shiny teeth face by
-		-- roblox": that bundle's head, Grin); Dasol wears sunglasses ("give dasol sunglasses")
-		daon = { Name = "Hwan", Kit = "Haeoreum", Grin = 15554865353 },
-		haesol = { Name = "Dasol", Kit = "Haeoreum", Scale = 1.05, Accessories = { FaceAccessory = "136591222747465" } },
+		-- roblox": that bundle's head, Grin) and wears aviators ("give hwan the glasses")
+		daon = { Name = "Hwan", Kit = "Haeoreum", Grin = 15554865353, Accessories = { FaceAccessory = "136591222747465" } },
+		haesol = { Name = "Dasol", Kit = "Haeoreum", Scale = 1.05 },
 		itsuki = { Name = "Naoki", Kit = "Cheonghae", Scale = 1.06 },
 		zara = { Name = "Amara", Skin = Color3.fromRGB(160, 110, 80), Hair = 878922157, Kit = "NightBoat" },
 		hayato = { Name = "Kyohei", Skin = Color3.fromRGB(160, 110, 80), Hair = 376548738, Kit = "Dock" },
