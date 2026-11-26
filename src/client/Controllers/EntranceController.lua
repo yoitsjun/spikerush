@@ -474,6 +474,56 @@ local function sunStrike(r, layer, rp, at2d)
 	sound("ScoreSparkle", 0.6)
 end
 
+-- Style "claw" (Valen's, the Skyhawks' ace; the owner, 2026-11-26: entrances for chapter 5's S+):
+-- a low growl under a sky-blue glow over the stands, then three huge claw marks rake across the
+-- screen one after another, a sky-blue flash, a ring on the floor where he stands and a hard shake.
+local SKY = Color3.fromRGB(90, 175, 255)
+local function clawStrike(r, layer, rp, at2d)
+	local vs = viewport()
+	local p = at2d or vs / 2
+	local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(225, 240, 255), BorderSizePixel = 0, ZIndex = layer.ZIndex + 2 }, layer)
+	tween(flash, 0.55 * r.slow, { BackgroundTransparency = 1, BackgroundColor3 = SKY }, Enum.EasingStyle.Quad)
+	later(0.6 * r.slow, flash)
+	-- the three marks: long, thin, tapering, white with a sky-blue edge, drawn across in turn
+	local len = math.max(vs.X, vs.Y) * 1.35
+	for i = -1, 1 do
+		task.delay((i + 1) * 0.07 * r.slow, function()
+			if not alive(r) then
+				return
+			end
+			local off = Vector2.new(-0.55, 0.83) * px(110) * i -- (side by side, across the slash)
+			local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X + off.X, p.Y + off.Y), Size = UDim2.fromOffset(0, px(34)), Rotation = -34, BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = layer.ZIndex + 4 }, layer)
+			make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, mark)
+			make("UIStroke", { Color = SKY, Thickness = px(5) }, mark)
+			make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0), NumberSequenceKeypoint.new(0.85, 0), NumberSequenceKeypoint.new(1, 1) }) }, mark)
+			tween(mark, 0.12 * r.slow, { Size = UDim2.fromOffset(len, px(34)) }, Enum.EasingStyle.Quart)
+			task.delay(0.35 * r.slow, function()
+				if mark.Parent then
+					tween(mark, 0.5 * r.slow, { BackgroundTransparency = 1, Size = UDim2.fromOffset(len, px(6)) }, Enum.EasingStyle.Quad)
+				end
+			end)
+			later(0.95 * r.slow, mark)
+			sound("ReaperSwing", 0.7)
+		end)
+	end
+	-- the ring on the floor under him
+	local ground = rp.Y - 2.9
+	local ring = Instance.new("Part")
+	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
+	ring.Material = Enum.Material.Neon
+	ring.Color = SKY
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Size = Vector3.new(0.15, 2, 2)
+	ring.CFrame = CFrame.new(rp.X, ground + 0.1, rp.Z) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Parent = workspace
+	table.insert(r.parts, ring)
+	tween(ring, 0.8 * r.slow, { Size = Vector3.new(0.15, 28, 28), Transparency = 1 })
+	mods.CameraController.shake(0.9)
+	sound("Bloodlust", 0.9)
+	sound("ScoreImpact", 0.7)
+	sound("FloorHitHeavy", 0.8)
+end
+
 -- The cut-in: bars, him big on the right with afterimages, his name and title.
 local function cutIn(r, layer, def, rival, model, school)
 	local vs = viewport()
@@ -660,11 +710,16 @@ function EntranceController.play(onDone)
 	-- the game's Tsunami sweeps the court from behind his end and he rides its crest onto his spot)
 	local wave = def.Style == "wave"
 	local sun = def.Style == "sun"
+	local claw = def.Style == "claw"
 	sound(wave and "TsunamiRush" or "ScoreRumble", 0.5)
-	-- (sun: the light gathering high over the stands, warm, before it strikes)
+	-- (sun: the light gathering high over the stands, warm, before it strikes; claw: sky blue, with a
+	-- low growl under it)
 	local glow
-	if sun then
-		glow = make("Frame", { Size = UDim2.fromScale(1, 0.7), BackgroundColor3 = GOLD, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, root)
+	if sun or claw then
+		if claw then
+			sound("Bloodlust", 0.35)
+		end
+		glow = make("Frame", { Size = UDim2.fromScale(1, 0.7), BackgroundColor3 = claw and SKY or GOLD, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, root)
 		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, glow)
 		tween(glow, (T.Strike - T.Bolts) * r.slow, { BackgroundTransparency = 0.25 }, Enum.EasingStyle.Quad)
 	end
@@ -679,7 +734,7 @@ function EntranceController.play(onDone)
 		if not at(r, T.Bolts) then
 			return
 		end
-		if not wave and not sun then
+		if not wave and not sun and not claw then
 			flashes(r, flashLayer, r.rng)
 		end
 		if not at(r, wave and T.Strike - 0.9 or T.Strike) then
@@ -719,11 +774,15 @@ function EntranceController.play(onDone)
 		-- the drop to the court and the strike
 		r.shot = "court"
 		task.wait() -- (the camera cuts this frame)
-		if sun then
+		if sun or claw then
 			if glow then
 				glow:Destroy()
 			end
-			sunStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
+			if claw then
+				clawStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
+			else
+				sunStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
+			end
 		elseif not wave then
 			local p2 = onScreen(rp) or viewport() / 2
 			strike(r, flashLayer, r.rng, p2, onScreen(rp - Vector3.new(0, 2.8, 0)))

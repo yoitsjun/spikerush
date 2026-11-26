@@ -867,7 +867,9 @@ function LobbyService.enterStory(plr, key)
 		return
 	end
 	local progress = reg.ProfileService.story(plr)
-	if not progress or not Story.unlocked(progress, key) then
+	-- (Studio only: Workspace StoryAnyStage opens every stage, to test a late one in a playtest)
+	local any = game:GetService("RunService"):IsStudio() and workspace:GetAttribute("StoryAnyStage") == true
+	if not progress or not (any or Story.unlocked(progress, key)) then
 		notify(plr, "Clear the stage before it first.")
 		return
 	end

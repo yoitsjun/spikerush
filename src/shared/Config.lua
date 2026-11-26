@@ -3795,8 +3795,8 @@ Config.Story = {
 				{ Key = "5-9", Name = "The Roof", Kind = "Story", First = { VP = 160, Gold = 3500 } },
 				{ Key = "5-10", Name = "Go In", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { ines = { Level = 0.75 }, arin = { Level = 0.7 }, kenji = { Level = 0.65 } }, Versus = "Red Bibs", Kit = "BibsRed", As = "riku", Mates = { "daichi", "hana" }, Foes = { "ines", "kenji", "arin" }, Bots = "A+", Points = 15, Court = "Arena", First = { VP = 320, Gold = 6500, Lucky = 1, Chars = { "rui" } }, Three = { VP = 190, Gold = 4500 } },
 				{ Key = "5-11", Name = "Twelve", Kind = "Story", First = { VP = 180, Gold = 4000 } },
-				{ Key = "5-12", Name = "All-Stars", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { yejun = { Level = 0.6 }, tetsuo = { Level = 0.65 }, arin = { Level = 0.7 } }, Versus = "Camp All-Stars", Kit = "BibsWhite", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "tetsuo", "arin" }, Bots = "S-", Points = 15, Court = "Arena", First = { VP = 340, Gold = 7000, Lucky = 1 }, Three = { VP = 200, Gold = 5000 } },
-				{ Key = "5-13", Name = "Skyhawks", Kind = "Match", Lock = true, Gold = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { dante = { Level = 0.6 }, taesan = { Level = 0.55 }, byeol = { Level = 0.7 } }, Score = { 5, 10, 13 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "daichi", "hana" }, Foes = { "dante", "taesan", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 380, Gold = 8000, Lucky = 2 }, Three = { VP = 230, Gold = 5500 } },
+				{ Key = "5-12", Name = "All-Stars", Kind = "Match", Lock = true, Gold = true, Entrance = "yejun", MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { yejun = { Level = 0.6 }, tetsuo = { Level = 0.65 }, arin = { Level = 0.7 } }, Versus = "Camp All-Stars", Kit = "BibsWhite", As = "riku", Mates = { "daichi", "hana" }, Foes = { "yejun", "tetsuo", "arin" }, Bots = "S-", Points = 15, Court = "Arena", First = { VP = 340, Gold = 7000, Lucky = 1 }, Three = { VP = 200, Gold = 5000 } },
+				{ Key = "5-13", Name = "Skyhawks", Kind = "Match", Lock = true, Gold = true, Entrance = "dante", MateTier = "A-", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { dante = { Level = 0.6 }, taesan = { Level = 0.55 }, byeol = { Level = 0.7 } }, Score = { 5, 10, 13 }, Versus = "Seoul Skyhawks", Kit = "Skyhawks", As = "riku", Mates = { "daichi", "hana" }, Foes = { "dante", "taesan", "byeol" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 380, Gold = 8000, Lucky = 2 }, Three = { VP = 230, Gold = 5500 } },
 				{ Key = "5-14", Name = "Spring", Kind = "Story", First = { VP = 200, Gold = 4500 } },
 			},
 		},
@@ -3844,6 +3844,9 @@ Config.Story = {
 		-- (Style "wave": EntranceController sweeps the court with the Tsunami and he rides in on it)
 		-- (Style "sun": the sunlight strikes down on him; Grin: his grin on the cut-in, as his Cast's)
 		daon = { Title = "Rising Sun", Quote = "Morning! Is it morning? It's morning somewhere!", Color = Color3.fromRGB(255, 196, 60), Icon = "AbilityRisingSun", Pose = "Shades", Time = 7.2, Style = "sun", Grin = 20722053 },
+		-- (Style "claw": Valen, the Skyhawks' ace, chapter 5's pros; the owner, 2026-11-26, entrances
+		-- for chapter 5's S+: him here, YeJun's own at the all-stars)
+		dante = { Title = "Skyhawks Ace", Quote = "Kids. Show me what Han's been so excited about.", Color = Color3.fromRGB(90, 175, 255), Icon = "AbilityFeral", Pose = "Point", Time = 7.2, Style = "claw" },
 		kaien = { Title = "Tidebreaker", Quote = "Is this the best day ever? I think it's the best day ever!", Color = Color3.fromRGB(40, 150, 230), Icon = "AbilityTidebreaker", Pose = "Point", Time = 7.2, Style = "wave" },
 	},
 	-- A stage's FoeHold = { [character id] = { Level = 0.6, NoActive = true } } holds one of the
