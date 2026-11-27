@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Story = require(Shared.Story)
 local StoryLook = require(Shared.StoryLook)
 local Config = require(Shared.Config)
+local Assets = require(Shared.Assets)
 local Gui = require(script.Parent.Gui)
 
 local StoryDialogue = {}
@@ -709,6 +710,45 @@ EMOTES.spark = function(a)
 	end
 end
 
+-- Kuro's flame-dragon aura (the owner, 2026-11-26: "make kuro ever so often burst into flames when he
+-- talks, like maybe his eyes, or something. gives him the flame dragon aura"): a burst of fire up from
+-- under him, a heat glow, and his Enflamed Dragon's head roaring up behind him in flame and fading.
+-- (His red eyes are his cast's Grin, put on with it: say.)
+EMOTES.inferno = function(a)
+	local box = a.emotes
+	local glow = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 90, 20), BackgroundTransparency = 0.3, BorderSizePixel = 0, ZIndex = 3 }, box)
+	make("UIGradient", { Rotation = -90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.6, 0.8), NumberSequenceKeypoint.new(1, 1) }) }, glow)
+	tween(glow, 1.5, { BackgroundTransparency = 1 })
+	local dragon = make("ImageLabel", {
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.4),
+		Size = UDim2.fromScale(0.7, 0.7),
+		Image = "rbxassetid://" .. tostring(Assets.Images.AbilityEnflamed),
+		ImageColor3 = Color3.fromRGB(255, 110, 30),
+		ImageTransparency = 0.3,
+		ZIndex = 3,
+	}, box)
+	make("UIAspectRatioConstraint", {}, dragon)
+	tween(dragon, 1.3, { Size = UDim2.fromScale(1.2, 1.2), ImageTransparency = 1 }, Enum.EasingStyle.Quad)
+	for i = 1, 18 do
+		local x = 0.12 + math.random() * 0.76
+		local w = 0.05 + math.random() * 0.07
+		local f = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(x, 1.02), Size = UDim2.fromScale(w, 0.2 + math.random() * 0.22), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 4 }, box)
+		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+		make("UIGradient", {
+			Rotation = -90,
+			Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 236, 140)), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 110, 30)), ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 20, 10)) }),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 1) }),
+		}, f)
+		task.delay(i * 0.035, function()
+			if f.Parent then
+				tween(f, 0.7 + math.random() * 0.45, { Position = UDim2.fromScale(x + (math.random() - 0.5) * 0.1, 0.5 - math.random() * 0.25), Size = UDim2.fromScale(w * 0.35, 0.05), BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
+			end
+		end)
+	end
+end
+
 function StoryDialogue.emotes()
 	return EMOTES
 end
@@ -818,9 +858,29 @@ local function say(s, who, text, opts)
 		end
 	end
 	light(who)
+	-- a cast member who flares (Kuro): every so often a line bursts into his flame-dragon aura with his
+	-- eyes lit red; a line's flare = true / false decides it, else about half of them
+	local castRow = who and Config.Story.Cast[who]
+	local flare = false
+	if a and castRow and castRow.Flare and not opts.think then
+		flare = opts.flare
+		if flare == nil then
+			flare = math.random() < 0.45
+		end
+		if flare then
+			opts = table.clone(opts)
+			opts.grin = true
+		end
+	end
 	if a then
 		setPose(a, opts.pose)
 		showEmote(a, opts.emote)
+		if flare then
+			EMOTES.inferno(a)
+			if mods.AudioController then
+				mods.AudioController.play("DragonFire", { volume = 0.45 })
+			end
+		end
 		if a.grin then
 			a.grin.Transparency = opts.grin and 0 or 1
 			a.head.TextureID = opts.grin and "" or a.headTex

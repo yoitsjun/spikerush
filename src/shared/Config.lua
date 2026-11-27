@@ -4059,7 +4059,7 @@ Config.Story = {
 		-- chapter 7's emperor and chapter 8's shadow (Kuro: the owner's reference, dark skin and wild
 		-- spiky black hair; "intimidating ... evil ... a shady volleyball league")
 		dohwan = { Name = "Gunwoo", Skin = Color3.fromRGB(232, 196, 170), Hair = 105426922026188, Kit = "Crowns" }, -- the Ulsan Crowns' setter: black, half slicked back
-		kuro = { Name = "Kuro", Skin = Color3.fromRGB(96, 62, 44), Hair = 14649836917, Shirt = Color3.fromRGB(20, 20, 24), Shorts = Color3.fromRGB(14, 14, 18) }, -- in black
+		kuro = { Name = "Kuro", Skin = Color3.fromRGB(96, 62, 44), Hair = 14649836917, Shirt = Color3.fromRGB(20, 20, 24), Shorts = Color3.fromRGB(14, 14, 18), Grin = 98310725163606, Flare = true }, -- in black; Grin: his eyes lit red (assets/story/kuro_eyes.png), Flare: his lines burst into flame now and then (StoryDialogue)
 		shoyo = { Name = "Riki", Skin = Color3.fromRGB(200, 150, 112), Hair = 8696281057, Kit = "Ironworks" }, -- the Ironworks' captain, thirty-one
 		byeol = { Name = "Byeol", Skin = Color3.fromRGB(240, 206, 180), Kit = "Skyhawks" },
 		-- (Director Han, the Seoul Skyhawks' scout from 3-14's card; the owner: "give director han a
