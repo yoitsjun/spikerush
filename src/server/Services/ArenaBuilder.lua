@@ -509,6 +509,117 @@ end
 -- courts
 ------------------------------------------------------------------------------------------
 
+-- The end walls, dressed (the owner, 2026-11-27: "fill up this empty space thats all gray walls on the
+-- sides", and the team banners high on the far wall sat under Roblox's own buttons, the left one grey
+-- in its light: "ui overlap", "the title is gray not black"). Nothing on the floor: the end seats came
+-- out so a ball run down past the end stays in view. Each end wall gets a big team screen turned to
+-- the camera (BannerFarHome / BannerFarAway: teamBanners writes the story's names on them), black
+-- whatever the light, edged in the team's colour; a players' tunnel under it with a lit sign; a row of
+-- stadium lamps along the top; and the far wall's bare corners past the stands get hanging banners.
+local function teamScreen(scene, name, pos, color, text)
+	local cam = Vector3.new(-60, pos.Y - 4, 0)
+	local cf = CFrame.lookAt(pos, Vector3.new(cam.X, pos.Y, cam.Z * 0 + pos.Z * 0.15))
+	local bezel = deco(part(scene, name .. "Bezel", Vector3.new(27, 14.5, 1), cf * CFrame.new(0, 0, 0.6), Color3.fromRGB(24, 26, 32), Enum.Material.Metal))
+	local glow = deco(part(scene, name .. "Edge", Vector3.new(27.6, 15.1, 0.6), cf * CFrame.new(0, 0, 0.9), color, Enum.Material.Neon))
+	local screen = deco(part(scene, name, Vector3.new(25.6, 13, 0.3), cf, INK, Enum.Material.SmoothPlastic))
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 24
+	gui.LightInfluence = 0 -- (black in any light: the left one read grey)
+	gui.Parent = screen
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromRGB(8, 9, 14)
+	bg.BorderSizePixel = 0
+	bg.Parent = gui
+	local grad = Instance.new("UIGradient")
+	grad.Rotation = 90
+	grad.Color = ColorSequence.new(Color3.fromRGB(30, 32, 44), Color3.fromRGB(6, 6, 10))
+	grad.Parent = bg
+	local stripe = Instance.new("Frame")
+	stripe.AnchorPoint = Vector2.new(0.5, 1)
+	stripe.Position = UDim2.fromScale(0.5, 0.86)
+	stripe.Size = UDim2.fromScale(0.7, 0.05)
+	stripe.BackgroundColor3 = color
+	stripe.BorderSizePixel = 0
+	stripe.Parent = bg
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.45)
+	label.Size = UDim2.fromScale(0.9, 0.5)
+	label.Text = text
+	label.TextScaled = true
+	label.FontFace = DISPLAY
+	label.TextColor3 = color
+	label.Parent = bg
+	local st = Instance.new("UIStroke")
+	st.Thickness = 4
+	st.Color = Color3.new(0, 0, 0)
+	st.Parent = label
+	return screen, bezel, glow
+end
+
+local function endWalls(scene, id, wx, D, h)
+	local f = folder(scene, "EndWalls")
+	for _, sz in ipairs({ -1, 1 }) do
+		local wallZ = sz * D -- (the end wall's inside face)
+		local home = sz < 0
+		local color = home and HOME or AWAY
+		-- the team screen, high and turned toward the camera
+		teamScreen(f, home and "BannerFarHome" or "BannerFarAway", Vector3.new(22, 30, wallZ - sz * 6), color, string.upper(home and Config.Teams.Home.Name or Config.Teams.Away.Name))
+		-- the players' tunnel: a dark opening, a frame, a lit sign over it
+		local tx = 24
+		deco(part(f, "Tunnel", Vector3.new(14, 10, 0.4), CFrame.new(tx, 5, wallZ - sz * 0.25), Color3.fromRGB(6, 6, 10), Enum.Material.SmoothPlastic))
+		for _, dx in ipairs({ -7.6, 7.6 }) do
+			deco(part(f, "TunnelPost", Vector3.new(1.2, 11, 1), CFrame.new(tx + dx, 5.5, wallZ - sz * 0.5), Color3.fromRGB(48, 52, 64), Enum.Material.Metal))
+		end
+		deco(part(f, "TunnelLintel", Vector3.new(16.4, 1.2, 1), CFrame.new(tx, 11, wallZ - sz * 0.5), Color3.fromRGB(48, 52, 64), Enum.Material.Metal))
+		local sign = deco(part(f, "TunnelSign", Vector3.new(9, 1.8, 0.4), CFrame.new(tx, 13, wallZ - sz * 0.4), color, Enum.Material.Neon))
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = sz < 0 and Enum.NormalId.Back or Enum.NormalId.Front
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = 30
+		sg.LightInfluence = 0
+		sg.Parent = sign
+		local sl = Instance.new("TextLabel")
+		sl.BackgroundTransparency = 1
+		sl.Size = UDim2.fromScale(1, 1)
+		sl.Text = "PLAYERS"
+		sl.TextScaled = true
+		sl.FontFace = DISPLAY
+		sl.TextColor3 = Color3.fromRGB(14, 14, 20)
+		sl.Parent = sg
+		lamp(f, Vector3.new(tx, 9, wallZ - sz * 1.5), "PointLight", { Range = 12, Brightness = 1.4, Color = color })
+		-- the stadium lamps along the top of the wall, angled down at the floor
+		for i, x in ipairs({ -14, 4, 22, 40, 58 }) do
+			if x < wx - 2 then
+				local housing = deco(part(f, "Floodlight", Vector3.new(3.4, 2.2, 1.4), CFrame.new(x, 46, wallZ - sz * 1) * CFrame.Angles(math.rad(-sz * 35), 0, 0), Color3.fromRGB(40, 42, 50), Enum.Material.Metal))
+				local lens = deco(part(f, "FloodLens", Vector3.new(3, 1.8, 0.2), housing.CFrame * CFrame.new(0, 0, sz * -0.75), Color3.fromRGB(255, 246, 220), Enum.Material.Neon))
+				local spot = Instance.new("SpotLight")
+				spot.Face = sz < 0 and Enum.NormalId.Back or Enum.NormalId.Front
+				spot.Angle = 50
+				spot.Range = 40
+				spot.Brightness = i % 2 == 0 and 0.5 or 0.3
+				spot.Color = Color3.fromRGB(255, 240, 210)
+				spot.Parent = lens
+			end
+		end
+		-- the far wall's corner past the stands: two hanging banners
+		local S = Court.stands(id)
+		local standEnd = S.FarLength / 2
+		local gap = D - standEnd
+		if gap > 8 then
+			local words = home and { { "HOME", "OF THE", "RUSH" }, { "SERVE", "SPIKE", "WIN" } } or { { "ONE", "MORE", "POINT" }, { "JUMP", "HIGHER", "HIT" } }
+			for k = 1, 2 do
+				local z = sz * (standEnd + gap * (k / 3))
+				hangBanner(f, Vector3.new(wx - 0.6, 30, z), k == 1 and color or (h.bannerColor or color), words[k])
+			end
+		end
+	end
+end
+
 -- A closed hall: far wall behind the stands, end walls, a ceiling with light panels, banners.
 -- h = { wall, accentA, accentB, bannerText, bannerColor, bannerBack, ceiling, light, lightBrightness, wash }
 local function hall(scene, id, h)
@@ -523,8 +634,7 @@ local function hall(scene, id, h)
 		deco(part(scene, "Accent", Vector3.new(0.3, 0.35, D), CFrame.new(wx - 0.1, y, -D / 2), h.accentA))
 		deco(part(scene, "Accent", Vector3.new(0.3, 0.35, D), CFrame.new(wx - 0.1, y, D / 2), h.accentB))
 	end
-	banner(scene, "BannerFarHome", Vector3.new(0.4, 8, 34 * LEN), CFrame.new(wx - 0.3, 54, -46 * LEN), Enum.NormalId.Left, string.upper(Config.Teams.Home.Name), HOME, h.bannerBack)
-	banner(scene, "BannerFarAway", Vector3.new(0.4, 8, 34 * LEN), CFrame.new(wx - 0.3, 54, 46 * LEN), Enum.NormalId.Left, string.upper(Config.Teams.Away.Name), AWAY, h.bannerBack)
+	endWalls(scene, id, wx, D, h)
 	banner(scene, "BannerHome", Vector3.new(50, 9, 0.4), CFrame.new(10, 40, -D + 0.3), Enum.NormalId.Back, h.bannerText, h.bannerColor, h.bannerBack)
 	banner(scene, "BannerAway", Vector3.new(50, 9, 0.4), CFrame.new(10, 40, D - 0.3), Enum.NormalId.Front, h.bannerText, h.bannerColor, h.bannerBack)
 
