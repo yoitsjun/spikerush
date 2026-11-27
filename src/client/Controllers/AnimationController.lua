@@ -252,6 +252,30 @@ local POSE_DEFS = {
 		RightElbow = { 60, 0, 0 },
 	},
 	-- a front kick (Gunwoo's entrance kicks his own teammate down: EntranceController's decree)
+	-- Laith's entrance (EntranceController's "sunsea"): flying in tucked, one arm reaching ahead
+	-- (the owner's reference), and the fist bump with Kaien
+	SunFall = {
+		Waist = { 26, 0, 0 },
+		Neck = { -14, 0, 0 },
+		LeftHip = { 84, 0, -8 },
+		RightHip = { 62, 0, 8 },
+		LeftKnee = { -110, 0, 0 },
+		RightKnee = { -96, 0, 0 },
+		RightShoulder = { 150, 0, 14 },
+		RightElbow = { 10, 0, 0 },
+		LeftShoulder = { 30, 0, -40 },
+		LeftElbow = { 70, 0, 0 },
+	},
+	FistBump_R = {
+		Waist = { 4, -14, 0 },
+		Neck = { 4, 10, 0 },
+		RightShoulder = { 84, 0, 6 },
+		RightElbow = { 14, 0, 0 },
+		LeftShoulder = { 6, 0, -12 },
+		LeftElbow = { 30, 0, 0 },
+		RightHip = { 10, 0, 4 },
+		LeftHip = { -6, 0, -4 },
+	},
 	Kick_Front = {
 		Waist = { 16, 0, 0 },
 		Neck = { -8, 0, 0 },
@@ -1200,6 +1224,8 @@ local POSE_DEFS = {
 
 local DURATION = {
 	Kick_Front = 0.6,
+	SunFall = 1.7,
+	FistBump_R = 1.3,
 	Gather = 0.14,
 	Knockback = 0.5,
 	Bump = 0.32,

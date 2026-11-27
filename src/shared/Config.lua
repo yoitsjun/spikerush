@@ -3882,7 +3882,7 @@ Config.Story = {
 				-- "kaien and laith are a dual s+ team with no middle blocker all wingspikers. they get along really well",
 				-- "mariners are like a wild card team, free spirited"). AnyRoles: three wing spikers; whoever's next
 				-- takes the empty spot (Lobbies.pickFor), so Laith plays the middle's place
-				{ Key = "7-10", Name = "Sun and Sea", Kind = "Match", Lock = true, AnyRoles = true, Gold = true, Entrance = "kaien", MateTier = "A", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { kaien = { Level = 0.9 }, laith = { Level = 0.9 } }, FoeTiers = { rei = "A+" }, Score = { 5, 10, 13 }, Versus = "Busan Mariners", Kit = "Mariners", As = "riku", Mates = { "taesan", "shion" }, Foes = { "kaien", "laith", "rei" }, Bots = "S", Points = 15, Court = "Arena", First = { VP = 380, Gold = 8000, Lucky = 1 }, Three = { VP = 230, Gold = 6000 } },
+				{ Key = "7-10", Name = "Sun and Sea", Kind = "Match", Lock = true, AnyRoles = true, Gold = true, Entrance = "laith", MateTier = "A", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { kaien = { Level = 0.9 }, laith = { Level = 0.9 } }, FoeTiers = { rei = "A+" }, Score = { 5, 10, 13 }, Versus = "Busan Mariners", Kit = "Mariners", As = "riku", Mates = { "taesan", "shion" }, Foes = { "kaien", "laith", "rei" }, Bots = "S", Points = 15, Court = "Arena", First = { VP = 380, Gold = 8000, Lucky = 1 }, Three = { VP = 230, Gold = 6000 } },
 				{ Key = "7-11", Name = "Last Match", Kind = "Match", Lock = true, Gold = true, Entrance = "dohwan", MateTier = "A", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { dohwan = { Level = 1 }, seora = { Level = 0.9 } }, FoeTiers = { yuna = "A+" }, Score = { 5, 10, 13 }, Versus = "Ulsan Crowns", Kit = "Crowns", As = "riku", Mates = { "taesan", "shion" }, Foes = { "seora", "yuna", "dohwan" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 420, Gold = 9000, Lucky = 2 }, Three = { VP = 260, Gold = 6500 } },
 				{ Key = "7-12", Name = "The Black Card", Kind = "Story", First = { VP = 300, Gold = 7000, Lucky = 1 } },
 			},
@@ -3939,6 +3939,10 @@ Config.Story = {
 		-- exact same as yejun switch it up")
 		dohwan = { Title = "The Emperor", Quote = "On my court, everyone plays the game I decide. Even you.", Color = Color3.fromRGB(240, 190, 60), Icon = "AbilityTyrant", Pose = "Arms", Time = 10.4, Style = "decree" }, -- (longer: the walk-in and the kick)
 		kaien = { Title = "Tidebreaker", Quote = "Is this the best day ever? I think it's the best day ever!", Color = Color3.fromRGB(40, 150, 230), Icon = "AbilityTidebreaker", Pose = "Point", Time = 7.2, Style = "wave" },
+		-- (Style "sunsea": Laith and Kaien's together, the Mariners' (the owner, 2026-11-26): he flies at the
+		-- camera and falls out of the sky as Kaien rides the wave in; they land together and bump fists;
+		-- both name cards. With: his partner's id)
+		laith = { Title = "The Sun Spiker", Quote = "Fast is a speed.", Color = Color3.fromRGB(255, 150, 40), Icon = "AbilityCorona", Pose = "Fist", Time = 10.4, Style = "sunsea", With = "kaien" },
 	},
 	-- A stage's FoeHold = { [character id] = { Level = 0.6, NoActive = true } } holds one of the
 	-- other team back (the owner, 2026-11-14, on YeJun's first story match: "this should be a weaker

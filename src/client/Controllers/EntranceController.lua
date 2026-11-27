@@ -885,10 +885,14 @@ local function decreeKick(r, entityId, color)
 end
 
 -- The cut-in: bars, him big on the right with afterimages, his name and title.
-local function cutIn(r, layer, def, rival, model, school)
+-- (opt.left: the figure on the left, for a pair's first card; opt.bandY: the name band's height)
+local function cutIn(r, layer, def, rival, model, school, opt)
+	opt = opt or {}
 	local vs = viewport()
 	local holder = make("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = layer.ZIndex + 5 }, layer)
 	r.cutGroup = holder
+	r.cutGroups = r.cutGroups or {}
+	table.insert(r.cutGroups, holder)
 	-- letterbox bars
 	local barH = math.floor(vs.Y * 0.1)
 	local top = make("Frame", { Size = UDim2.new(1, 0, 0, barH), Position = UDim2.fromOffset(0, -barH), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = holder.ZIndex + 6 }, holder)
@@ -914,7 +918,7 @@ local function cutIn(r, layer, def, rival, model, school)
 		local hum = rig.model:FindFirstChildOfClass("Humanoid")
 		local standY = (hum and hum.HipHeight or 2) + rig.root.Size.Y / 2
 		local poseKey = "Intro_" .. (def.Pose or "Arms")
-		AC.poseModel(rig, AC.poseJoints(poseKey) or AC.poseJoints("Intro_Ready"), CFrame.new(0, standY, 0) * CFrame.Angles(0, math.rad(-16), 0))
+		AC.poseModel(rig, AC.poseJoints(poseKey) or AC.poseJoints("Intro_Ready"), CFrame.new(0, standY, 0) * CFrame.Angles(0, math.rad(opt.left and 16 or -16), 0))
 		rig.model.Parent = vp
 		-- (a grin he flashes, Hwan's: his cast's Grin, a classic face on a clear plate over his own)
 		local grin = def.Grin and rig.model:FindFirstChild("Head")
@@ -937,9 +941,9 @@ local function cutIn(r, layer, def, rival, model, school)
 			ghost.Parent = holder
 			table.insert(frames, { vp = ghost, lag = i * 0.05, alpha = 0.45 + i * 0.15 })
 		end
-		local restX = vs.X - w + px(30)
+		local restX = opt.left and -px(30) or (vs.X - w + px(30))
 		for _, f in ipairs(frames) do
-			f.vp.Position = UDim2.fromOffset(vs.X + px(80), barH * 0.5)
+			f.vp.Position = UDim2.fromOffset(opt.left and (-w - px(80)) or (vs.X + px(80)), barH * 0.5)
 			task.delay(f.lag, function()
 				if alive(r) then
 					tween(f.vp, 0.38, { Position = UDim2.fromOffset(restX, barH * 0.5) })
@@ -956,11 +960,12 @@ local function cutIn(r, layer, def, rival, model, school)
 	-- with his role raised beside it and his tier and school under it in his colour
 	local color = def.Color or YELLOW
 	local bandH = px(150)
-	local band = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(-1, 0, 0.72, 0), Size = UDim2.new(1, 0, 0, bandH), BackgroundColor3 = Color3.fromRGB(12, 10, 16), BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = holder.ZIndex + 7 }, holder)
+	local bandY = opt.bandY or 0.72
+	local band = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(-1, 0, bandY, 0), Size = UDim2.new(1, 0, 0, bandH), BackgroundColor3 = Color3.fromRGB(12, 10, 16), BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = holder.ZIndex + 7 }, holder)
 	make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.75, 0.15), NumberSequenceKeypoint.new(1, 0.6) }) }, band)
 	local streak = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0.18, 0, 0, px(2)), Size = UDim2.new(0.62, 0, 0, px(6)), Rotation = -2, BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = band.ZIndex + 1 }, band)
 	make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) }) }, streak)
-	tween(band, 0.28, { Position = UDim2.new(0, 0, 0.72, 0) })
+	tween(band, 0.28, { Position = UDim2.new(0, 0, bandY, 0) })
 	local nameBox = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.56, 0, 0.5, 0), Size = UDim2.fromOffset(px(700), px(150)), BackgroundTransparency = 1, ZIndex = band.ZIndex + 2 }, band)
 	local text = string.upper(rival.name or "YeJun")
 	-- the glow: the same word behind, in his colour, with a wide soft outline
@@ -1014,6 +1019,257 @@ local function cutIn(r, layer, def, rival, model, school)
 	task.delay(0.12, function()
 		sound("ScoreThunder", 0.5)
 	end)
+end
+
+-- Style "sunsea": Laith and Kaien together, the Busan Mariners (the owner, 2026-11-26: "give laith an
+-- intro" with his reference, a dash through the sky and a landing crouched on the court; then "maybe we
+-- can do laith and kaien coming in simultaneously, then meeting with a fistbump with the namecards").
+-- Up in the sky, Laith flies at the camera wrapped in sunfire and shoots past it; a flash; then the wide
+-- shot: he falls out of the sky like the sun as the Tsunami carries Kaien in from behind their end line,
+-- and they land together (his sun blast, the wave breaking). They walk to each other and bump fists in a
+-- burst of gold and blue, and both name cards come in, Kaien's left and Laith's right.
+local SUNSEA = { Fly = 0.45, Pass = 2.15, Fall = 2.45, Land = 3.95, Meet = 4.6, Bump = 6.0, CutIn = 6.75, Out = 9.65, Done = 10.0 }
+local SEA = Color3.fromRGB(40, 150, 230)
+
+local function sunTrail(r, root, color)
+	local fire = Assets.Images.Fire -- (the plain flame; Fx.Fire is a 4x4 flipbook)
+	local flames = emitter(root, {
+		Texture = fire,
+		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 200)), ColorSequenceKeypoint.new(0.4, color), ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 40, 10)) }),
+		LightEmission = 1,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 3.2), NumberSequenceKeypoint.new(1, 0.4) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.35, 0.6),
+		Rate = 140,
+		Speed = NumberRange.new(1, 3),
+		SpreadAngle = Vector2.new(30, 30),
+		RotSpeed = NumberRange.new(-120, 120),
+		Rotation = NumberRange.new(0, 360),
+	})
+	flames.Enabled = true
+	local light = make("PointLight", { Color = color, Brightness = 4, Range = 18 }, root)
+	table.insert(r.parts, flames)
+	table.insert(r.parts, light)
+	return flames, light
+end
+
+-- a held character moved along a curve (a quadratic: from a through c to b) over `dur`, facing `face`
+local function glide(r, h, a, c, b, dur, faceFn)
+	local t0 = os.clock()
+	dur = dur * r.slow
+	while alive(r) do
+		local k = math.min(1, (os.clock() - t0) / dur)
+		local p = a:Lerp(c, k):Lerp(c:Lerp(b, k), k)
+		h.cf = CFrame.new(p) * faceFn(k, p)
+		if k >= 1 then
+			return true
+		end
+		RunService.Heartbeat:Wait()
+	end
+	return false
+end
+
+local function sunSea(r, def, stage, laith, kaien, root, flashLayer)
+	local lRoot, lModel = rootOf(laith.id)
+	local kRoot, kModel = rootOf(kaien and kaien.id)
+	if not lRoot then
+		return false
+	end
+	local gold = def.Color or Color3.fromRGB(255, 150, 40)
+	local lHome = lRoot.CFrame
+	local L = lHome.Position
+	local toNet = Vector3.new(0, 0, L.Z >= 0 and -1 or 1)
+	local back = -toNet
+	local K = kRoot and kRoot.Position or (L + Vector3.new(6, 0, 0))
+	local kHome = kRoot and kRoot.CFrame
+	-- both off their spots before anything shows: Laith high in the sky, Kaien off the court behind his end
+	local skyA = L + back * 46 + Vector3.new(-10, 74, 0)
+	local skyB = L + back * 4 + Vector3.new(2, 64, 0)
+	local lh = hold(r, lRoot, CFrame.lookAt(skyA, skyB))
+	local kStart = Vector3.new(K.X, K.Y + 7, (Config.Court.SideDepth + Config.Court.FreeZoneEnd * 0.8) * back.Z)
+	local kh = kRoot and hold(r, kRoot, CFrame.lookAt(kStart, kStart + toNet)) or nil
+	r.conn = RunService.Heartbeat:Connect(function()
+		for _, h in ipairs(r.holds or {}) do
+			if h.root.Parent then
+				h.root.CFrame = h.cf
+				h.root.AssemblyLinearVelocity = h.vel
+			end
+		end
+	end)
+	-- the camera: up in the sky with him, then wide on their side of the court, then the two of them
+	local mid = (L + K) / 2
+	local skyCam = L + back * 2 + Vector3.new(6, 65.5, 0)
+	r.shot = "sky"
+	mods.CameraController.override = function(now)
+		if r.shot == "sky" then
+			local lp = lRoot.Parent and lRoot.Position or skyB
+			return skyCam, lp, 44, true
+		elseif r.shot == "wide" then
+			local e = math.clamp((now - r.t0 - SUNSEA.Fall * r.slow) / ((SUNSEA.Meet - SUNSEA.Fall) * r.slow), 0, 1)
+			return Vector3.new(mid.X - 44 + e * 8, mid.Y + 10 - e * 4, mid.Z + back.Z * 4), mid + Vector3.new(0, 9 - e * 7, 0), 52, true
+		end
+		-- the two-shot: side on, close, the meeting point between them
+		local m = r.meetAt or mid
+		local e = math.clamp((now - r.t0 - SUNSEA.Meet * r.slow) / ((SUNSEA.Bump - SUNSEA.Meet) * r.slow), 0, 1)
+		return Vector3.new(m.X - 17 + e * 4, m.Y + 2.4, m.Z + back.Z * 3), m + Vector3.new(0, 1, 0), 38, true
+	end
+	-- sun above, sea below: a gold glow down from the top of the screen, a blue one up from the bottom
+	local sunGlow = make("Frame", { Size = UDim2.fromScale(1, 0.55), BackgroundColor3 = gold, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, root)
+	make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, sunGlow)
+	local seaGlow = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.45), BackgroundColor3 = SEA, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, root)
+	make("UIGradient", { Rotation = -90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, seaGlow)
+	tween(sunGlow, 1.4 * r.slow, { BackgroundTransparency = 0.45 }, Enum.EasingStyle.Quad)
+	tween(seaGlow, 1.4 * r.slow, { BackgroundTransparency = 0.55 }, Enum.EasingStyle.Quad)
+	sound("TsunamiRush", 0.35)
+	local flames = sunTrail(r, lRoot, gold)
+
+	task.spawn(function()
+		-- 1. the flight: at the camera, tucked, one arm out, and past it
+		if not at(r, SUNSEA.Fly) then
+			return
+		end
+		mods.AnimationController.playAction(laith.id, "SunFall")
+		sound("SpeedWhoosh", 0.6)
+		local flyDir = (skyB - skyA).Unit
+		local past = skyCam + flyDir * 14 + Vector3.new(0, -1.5, 0)
+		if not glide(r, lh, skyA, (skyA + skyB) / 2 + Vector3.new(0, 3, 0), past, SUNSEA.Pass - SUNSEA.Fly, function()
+			return CFrame.lookAt(Vector3.zero, flyDir) * CFrame.Angles(math.rad(-30), 0, 0)
+		end) then
+			return
+		end
+		sound("CoronaFlare", 0.9)
+		-- 2. the flash
+		local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 250, 230), BorderSizePixel = 0, ZIndex = flashLayer.ZIndex + 2 }, flashLayer)
+		tween(flash, 0.45 * r.slow, { BackgroundTransparency = 1, BackgroundColor3 = gold }, Enum.EasingStyle.Quad)
+		later(0.5 * r.slow, flash)
+		tween(sunGlow, 0.4 * r.slow, { BackgroundTransparency = 0.8 })
+		tween(seaGlow, 0.4 * r.slow, { BackgroundTransparency = 0.8 })
+		if not at(r, SUNSEA.Fall) then
+			return
+		end
+		-- 3. the fall and the wave, together
+		r.shot = "wide"
+		local fallFrom = L + back * 26 + Vector3.new(0, 52, 0)
+		local fallVia = L + back * 10 + Vector3.new(0, 30, 0)
+		lh.cf = CFrame.new(fallFrom)
+		mods.AnimationController.playAction(laith.id, "SunFall")
+		pcall(mods.VFXController.diveStart, laith.id, fallFrom, fallVia, L)
+		local ground = L.Y - 2.9
+		if kRoot then
+			local kGround = K.Y - 2.9
+			mods.VFXController.previewEffect(Vector3.new(K.X, kGround + 0.2, K.Z), "Tsunami", SEA, toNet.Z, 1)
+		end
+		local spin = 0
+		local landed = {}
+		task.spawn(function()
+			if kh then
+				glide(r, kh, kStart, Vector3.new(K.X, K.Y + 9, (kStart.Z + K.Z) / 2), K, SUNSEA.Land - SUNSEA.Fall, function()
+					return CFrame.lookAt(Vector3.zero, toNet)
+				end)
+			end
+			landed.k = true
+		end)
+		glide(r, lh, fallFrom, fallVia, L, SUNSEA.Land - SUNSEA.Fall, function(k)
+			-- tumbling a turn and a half, righting himself at the last
+			spin = (1 - k) * 540
+			return CFrame.lookAt(Vector3.zero, toNet) * CFrame.Angles(math.rad(spin), 0, 0)
+		end)
+		if not alive(r) then
+			return
+		end
+		flames.Enabled = false
+		-- 4. the landing: his sun bursting on the floor, the wave breaking under Kaien
+		lh.cf = CFrame.lookAt(L, L + toNet)
+		mods.AnimationController.setStance(laith.id, "Crouch", 0.8)
+		pcall(mods.VFXController.sunBlast, Vector3.new(L.X, ground, L.Z), 1)
+		goldRing(r, Vector3.new(L.X, ground + 0.12, L.Z), gold, 30, 0.8)
+		sound("SunBlast", 0.9)
+		sound("FloorHitHeavy", 1)
+		mods.CameraController.shake(1.4)
+		if kRoot then
+			kh.cf = CFrame.lookAt(K, K + toNet)
+			pcall(mods.VFXController.tide.crash, Vector3.new(K.X, K.Y - 2.9, K.Z), 1.2)
+			sound("TsunamiCrash", 0.8)
+		end
+		local f2 = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = gold:Lerp(WHITE, 0.5), BorderSizePixel = 0, BackgroundTransparency = 0.3, ZIndex = flashLayer.ZIndex + 2 }, flashLayer)
+		tween(f2, 0.5 * r.slow, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
+		later(0.55 * r.slow, f2)
+		dustAndSparks(L, r.parts, r, gold)
+		if not at(r, SUNSEA.Meet) then
+			return
+		end
+		-- 5. to each other: a few easy steps to the middle, facing
+		if kRoot then
+			local across = Vector3.new(K.X - L.X, 0, K.Z - L.Z)
+			local dir = across.Magnitude > 0.1 and across.Unit or Vector3.new(1, 0, 0)
+			local m = (L + K) / 2
+			r.meetAt = m
+			r.shot = "pair"
+			local lTo, kTo = m - dir * 1.35, m + dir * 1.35
+			task.spawn(function()
+				glide(r, kh, K, (K + kTo) / 2, kTo, 1.1, function()
+					return CFrame.lookAt(Vector3.zero, -dir)
+				end)
+			end)
+			glide(r, lh, L, (L + lTo) / 2, lTo, 1.1, function()
+				return CFrame.lookAt(Vector3.zero, dir)
+			end)
+			if not at(r, SUNSEA.Bump - 0.12) then
+				return
+			end
+			-- 6. the fist bump
+			mods.AnimationController.playAction(laith.id, "FistBump_R")
+			mods.AnimationController.playAction(kaien.id, "FistBump_R")
+			if not at(r, SUNSEA.Bump) then
+				return
+			end
+			local hit = m + Vector3.new(0, 1.2, 0)
+			goldRing(r, hit, gold, 12, 0.5)
+			task.delay(0.06 * r.slow, function()
+				if alive(r) then
+					goldRing(r, hit, SEA, 16, 0.6)
+				end
+			end)
+			sound("ScorePow", 0.8)
+			sound("CoronaFlare", 0.5)
+			mods.CameraController.shake(0.7)
+			local p2 = onScreen(hit) or viewport() / 2
+			local burst = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p2.X, p2.Y), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = gold:Lerp(WHITE, 0.3), ZIndex = flashLayer.ZIndex + 3 }, flashLayer)
+			tween(burst, 0.22 * r.slow, { Size = UDim2.fromOffset(px(520), px(520)) }, Enum.EasingStyle.Back)
+			task.delay(0.22 * r.slow, function()
+				if burst.Parent then
+					tween(burst, 0.6 * r.slow, { ImageTransparency = 1, ImageColor3 = SEA }, Enum.EasingStyle.Quad)
+				end
+			end)
+			later(0.9 * r.slow, burst)
+		elseif not at(r, SUNSEA.Bump) then
+			return
+		end
+		if not at(r, SUNSEA.CutIn) then
+			return
+		end
+		-- 7. the name cards: Kaien's on the left, Laith's on the right
+		local kDef = kaien and Config.Story.Entrances[kaien.charId or "kaien"] or nil
+		if kaien and kDef then
+			cutIn(r, root, kDef, kaien, kModel, stage.Versus, { left = true, bandY = 0.3 })
+		end
+		task.wait(0.35 * r.slow)
+		cutIn(r, root, def, laith, lModel, stage.Versus, { bandY = 0.74 })
+		if not at(r, SUNSEA.Out) then
+			return
+		end
+		for _, g in ipairs(r.cutGroups or {}) do
+			tween(g, SUNSEA.Done - SUNSEA.Out, { GroupTransparency = 1 }, Enum.EasingStyle.Quad)
+		end
+		for _, e in ipairs(r.dust) do
+			e.Enabled = false
+		end
+		if not at(r, SUNSEA.Done) then
+			return
+		end
+		stop()
+	end)
+	return true
 end
 
 -- Plays the entrance of the match that just started, if its stage has one; onDone runs when it
@@ -1074,6 +1330,13 @@ function EntranceController.play(onDone)
 	local decree = def.Style == "decree"
 	local TT = decree and DECREE or T
 	r.TT = TT
+	-- a pair's (Laith and Kaien's): its own beats and camera from here
+	if def.Style == "sunsea" then
+		local mate = def.With and findRival(def.With) or nil
+		if sunSea(r, def, stage, rival, mate, root, flashLayer) then
+			return true
+		end
+	end
 	if decree then
 		decreeSetup(r, rival.id, rootPart)
 	end
