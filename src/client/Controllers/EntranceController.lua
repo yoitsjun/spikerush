@@ -303,6 +303,17 @@ local function stop()
 	if r.ride and r.ride.root.Parent then
 		r.ride.root.CFrame = r.ride.home -- (the wave's rider back on his spot: only ever moved here)
 	end
+	for _, h in ipairs(r.holds or {}) do
+		if h.root.Parent then
+			h.root.CFrame = h.home -- (the decree's walker and his kicked teammate back on their spots)
+			h.root.AssemblyLinearVelocity = Vector3.zero
+		end
+	end
+	for _, id in ipairs(r.pressed or {}) do
+		if mods and mods.AnimationController then
+			mods.AnimationController.clearStance(id)
+		end
+	end
 	for _, p in ipairs(r.parts) do
 		if p.Parent then
 			p:Destroy()
@@ -619,14 +630,17 @@ local function clawStrike(r, layer, rp, at2d, color)
 	task.delay(0.3, sound, "ScoreShockwave", 0.6)
 end
 
--- Style "decree" (Gunwoo, the Emperor: the owner, 2026-11-26, of the default entrance on him: "thats
--- the exact same as yejun switch it up"). Built from his own Emperor's Dictate: the court floods gold
--- from below while four gold chains close in from the corners under a low choir; then his snap, his
--- crown slamming down onto him in a gold flash, rings at his feet, the chains thrown off, and heavy
--- gold lines raining straight down the screen: the Dictate pressing everyone.
-local function chain(layer, from, to, angle, color, z)
+-- Style "decree" (Gunwoo, the Emperor: the owner, 2026-11-26: "thats the exact same as yejun switch it
+-- up", then "i like the chains, but then he puts pressure on the entire court, then walks in slowly
+-- step by step, then kicks down his teammate", "kind of like raul's entrance"). Gold chains close in
+-- from the corners while the court floods gold; his snap brings a gold weight down on the whole court
+-- and everyone else drops into a crouch under it; he walks in from behind his spot, one heavy step at
+-- a time, each a thud and a gold ring; his last step lands beside his own teammate, and he kicks
+-- them flat. Its own clock (DECREE), longer than the others'.
+local DECREE = { Walk = 3.35, Kick = 5.95, Dust = 6.7, CutIn = 7.7, Out = 9.6, Done = 9.95 }
+
+local function chain(layer, from, angle, color, z)
 	local holder = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(px(900), px(34)), Rotation = angle, BackgroundTransparency = 1, ZIndex = z }, layer)
-	local links = {}
 	local n = 22
 	for i = 0, n - 1 do
 		local tall = i % 2 == 1
@@ -639,9 +653,60 @@ local function chain(layer, from, to, angle, color, z)
 		}, holder)
 		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, link)
 		make("UIStroke", { Color = color, Thickness = px(tall and 5 or 6) }, link)
-		table.insert(links, link)
 	end
-	return holder, links
+	return holder
+end
+
+local function goldRing(r, pos, color, size, life)
+	local ring = Instance.new("Part")
+	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
+	ring.Material = Enum.Material.Neon
+	ring.Color = color
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Size = Vector3.new(0.15, 2, 2)
+	ring.CFrame = CFrame.new(pos.X, pos.Y, pos.Z) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Parent = workspace
+	table.insert(r.parts, ring)
+	tween(ring, (life or 0.7) * r.slow, { Size = Vector3.new(0.15, size, size), Transparency = 1 })
+end
+
+-- Hold a character where the entrance puts them (every frame: the server's own position would pull
+-- them back), and put them back when it ends (stop)
+local function hold(r, root, cf)
+	r.holds = r.holds or {}
+	local h = { root = root, cf = cf, vel = Vector3.zero, home = root.CFrame }
+	table.insert(r.holds, h)
+	return h
+end
+
+-- Before anything shows: him back behind his spot, facing the net; his teammate picked out
+local function decreeSetup(r, entityId, rootPart)
+	if not rootPart then
+		return
+	end
+	local home = rootPart.CFrame
+	local toNet = Vector3.new(0, 0, home.Position.Z >= 0 and -1 or 1)
+	local start = home.Position - toNet * 12
+	local mate, mroot, best = nil, nil, nil
+	for _, e in ipairs(State.roster(State.teamOf(entityId)) or {}) do
+		if e.id ~= entityId then
+			local rr = rootOf(e.id)
+			if rr then
+				local d = (rr.Position - home.Position).Magnitude
+				if not best or d < best then
+					best, mate, mroot = d, e, rr
+				end
+			end
+		end
+	end
+	-- his walk ends beside the teammate (on the far side from the net), or on his own spot
+	local finish = home.Position
+	if mroot then
+		local side = Vector3.new(mroot.Position.X - start.X, 0, 0)
+		side = side.Magnitude > 0.1 and side.Unit or Vector3.new(1, 0, 0)
+		finish = Vector3.new(mroot.Position.X, home.Position.Y, mroot.Position.Z) - side * 2.8 - toNet * 0.6
+	end
+	r.walk = { h = hold(r, rootPart, CFrame.lookAt(start, start + toNet)), start = start, finish = finish, toNet = toNet, mate = mate, mroot = mroot }
 end
 
 local function decreeBuild(r, layer, color)
@@ -659,7 +724,7 @@ local function decreeBuild(r, layer, color)
 		local angle = math.deg(math.atan2(dir.Y, dir.X))
 		local start = c - dir * px(520)
 		local stopAt = c + dir * px(120)
-		local holder = chain(layer, start, stopAt, angle, color, layer.ZIndex + 2)
+		local holder = chain(layer, start, angle, color, layer.ZIndex + 2)
 		table.insert(r.chains, { holder = holder, dir = dir })
 		task.delay((i - 1) * 0.18 * r.slow, function()
 			if holder.Parent then
@@ -671,46 +736,20 @@ local function decreeBuild(r, layer, color)
 	sound("ScoreHoly", 0.35)
 end
 
-local function decreeStrike(r, layer, rp, at2d, color)
+-- The snap: the chains thrown off, and the decree pressing down on the whole court
+local function decreeStrike(r, layer, entityId, rp, color)
 	local vs = viewport()
-	local p = at2d or vs / 2
 	if r.decreeGlow then
 		tween(r.decreeGlow, 0.5 * r.slow, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
 		later(0.55 * r.slow, r.decreeGlow)
 	end
-	-- the snap, and a gold flash
 	sound("TyrantSnap", 1)
-	sound("Boom", 0.6)
-	sound("FloorHitHeavy", 0.8)
+	sound("Boom", 0.7)
+	sound("FloorHitHeavy", 0.9)
+	mods.CameraController.shake(1.3)
 	local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color:Lerp(WHITE, 0.7), BorderSizePixel = 0, ZIndex = layer.ZIndex + 2 }, layer)
 	tween(flash, 0.7 * r.slow, { BackgroundTransparency = 1, BackgroundColor3 = color }, Enum.EasingStyle.Quad)
 	later(0.75 * r.slow, flash)
-	-- his crown, dropping from the top of the screen onto him
-	local crown = make("ImageLabel", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.fromOffset(p.X, -px(60)),
-		Size = UDim2.fromOffset(px(420), px(420)),
-		BackgroundTransparency = 1,
-		Image = Assets.id(Assets.Images.AbilityTyrant) or "",
-		ImageColor3 = color:Lerp(WHITE, 0.15),
-		ZIndex = layer.ZIndex + 5,
-	}, layer)
-	local crownGlow = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromScale(1.6, 1.6), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = color, ImageTransparency = 0.35, ZIndex = layer.ZIndex + 4 }, crown)
-	tween(crown, 0.22 * r.slow, { Position = UDim2.fromOffset(p.X, p.Y - px(40)), Size = UDim2.fromOffset(px(300), px(300)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	task.delay(0.22 * r.slow, function()
-		if crown.Parent then
-			mods.CameraController.shake(1.2)
-			tween(crown, 0.25 * r.slow, { Size = UDim2.fromOffset(px(240), px(240)) }, Enum.EasingStyle.Back)
-			tween(crownGlow, 0.9 * r.slow, { Size = UDim2.fromScale(3.2, 3.2), ImageTransparency = 1, Rotation = 30 }, Enum.EasingStyle.Quad)
-		end
-	end)
-	task.delay(1.1 * r.slow, function()
-		if crown.Parent then
-			tween(crown, 0.5 * r.slow, { ImageTransparency = 1, Position = UDim2.fromOffset(p.X, p.Y - px(140)) }, Enum.EasingStyle.Quad)
-		end
-	end)
-	later(1.7 * r.slow, crown)
-	-- the chains thrown off
 	for _, c in ipairs(r.chains or {}) do
 		local h = c.holder
 		if h.Parent then
@@ -719,29 +758,37 @@ local function decreeStrike(r, layer, rp, at2d, color)
 			later(0.4 * r.slow, h)
 		end
 	end
-	-- three gold rings at his feet
+	-- the weight: a gold slab the size of the court coming down on it, and rings across the floor
 	local ground = rp.Y - 2.9
-	for k = 0, 2 do
-		task.delay(k * 0.14 * r.slow, function()
-			if not alive(r) then
-				return
+	local slab = make("Part", { Name = "Decree", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Color = color, Transparency = 0.55, Size = Vector3.new(44, 0.3, 90), CFrame = CFrame.new(0, ground + 16, 0) }, workspace)
+	table.insert(r.parts, slab)
+	tween(slab, 0.4 * r.slow, { CFrame = CFrame.new(0, ground + 0.4, 0), Transparency = 0.8 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.45 * r.slow, function()
+		if slab.Parent then
+			tween(slab, 0.8 * r.slow, { Transparency = 1 }, Enum.EasingStyle.Quad)
+		end
+	end)
+	for k, z in ipairs({ -14, 0, 14 }) do
+		task.delay((0.4 + k * 0.06) * r.slow, function()
+			if alive(r) then
+				goldRing(r, Vector3.new(0, ground + 0.12, z), color, 34, 0.9)
 			end
-			local ring = Instance.new("Part")
-			ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
-			ring.Material = Enum.Material.Neon
-			ring.Color = k == 1 and color:Lerp(WHITE, 0.5) or color
-			ring.Shape = Enum.PartType.Cylinder
-			ring.Size = Vector3.new(0.15, 2, 2)
-			ring.CFrame = CFrame.new(rp.X, ground + 0.1 + k * 0.05, rp.Z) * CFrame.Angles(0, 0, math.rad(90))
-			ring.Parent = workspace
-			table.insert(r.parts, ring)
-			tween(ring, (0.7 + k * 0.25) * r.slow, { Size = Vector3.new(0.15, 26 + k * 16, 26 + k * 16), Transparency = 1 })
 		end)
 	end
-	-- the decree pressing down: heavy gold lines raining straight down the screen
+	-- everyone else on court pressed down where they stand, for the rest of it
+	r.pressed = {}
+	for _, team in ipairs(Config.TeamOrder) do
+		for _, e in ipairs(State.roster(team) or {}) do
+			if e.id ~= entityId then
+				mods.AnimationController.setStance(e.id, "Crouch", 12)
+				table.insert(r.pressed, e.id)
+			end
+		end
+	end
+	-- heavy gold lines raining straight down the screen
 	task.spawn(function()
 		local t0 = os.clock()
-		while alive(r) and os.clock() - t0 < 1.3 * r.slow do
+		while alive(r) and os.clock() - t0 < 0.9 * r.slow do
 			for _ = 1, 3 do
 				local x = math.random() * vs.X
 				local len = px(math.random(120, 260))
@@ -752,7 +799,84 @@ local function decreeStrike(r, layer, rp, at2d, color)
 			task.wait(0.03)
 		end
 	end)
-	aura(r, rp, color)
+end
+
+-- The walk: four slow steps from behind his spot to his teammate, each landing heavy
+local function decreeWalk(r, color)
+	local w = r.walk
+	if not w then
+		return
+	end
+	local steps = 4
+	local from = w.start
+	local dir = w.finish - w.start
+	local face = CFrame.lookAt(Vector3.zero, Vector3.new(dir.X, 0, dir.Z).Unit)
+	for i = 1, steps do
+		if not alive(r) then
+			return
+		end
+		local a, b = from + dir * ((i - 1) / steps), from + dir * (i / steps)
+		local t0 = os.clock()
+		local dur = 0.34 * r.slow
+		w.h.vel = (b - a) / dur
+		while alive(r) do
+			local k = math.min(1, (os.clock() - t0) / dur)
+			w.h.cf = CFrame.new(a:Lerp(b, k)) * face
+			if k >= 1 then
+				break
+			end
+			RunService.Heartbeat:Wait()
+		end
+		w.h.vel = Vector3.zero
+		sound("FloorHitHeavy", 0.4 + i * 0.12)
+		mods.CameraController.shake(0.3 + i * 0.12)
+		goldRing(r, Vector3.new(b.X, b.Y - 2.8, b.Z), color, 8 + i * 3, 0.55)
+		task.wait(0.27 * r.slow)
+	end
+end
+
+-- The kick: he turns on his teammate and kicks them flat
+local function decreeKick(r, entityId, color)
+	local w = r.walk
+	if not w or not w.mroot or not w.mroot.Parent then
+		return
+	end
+	local me = w.h.cf.Position
+	local toMate = Vector3.new(w.mroot.Position.X - me.X, 0, w.mroot.Position.Z - me.Z)
+	if toMate.Magnitude < 0.1 then
+		return
+	end
+	local dir = toMate.Unit
+	w.h.cf = CFrame.new(me) * CFrame.lookAt(Vector3.zero, dir)
+	mods.AnimationController.playAction(entityId, "Kick_Front")
+	task.wait(0.14 * r.slow)
+	if not alive(r) then
+		return
+	end
+	sound("Boom", 0.9)
+	sound("ScoreImpact", 0.8)
+	mods.CameraController.shake(1.5)
+	local mh = hold(r, w.mroot, w.mroot.CFrame)
+	local p0 = w.mroot.Position
+	local ground = p0.Y - 2.9
+	goldRing(r, Vector3.new(p0.X, ground + 0.12, p0.Z), color, 14, 0.5)
+	local t0 = os.clock()
+	local dur = 0.5 * r.slow
+	task.spawn(function()
+		while alive(r) do
+			local k = math.min(1, (os.clock() - t0) / dur)
+			local e = 1 - (1 - k) * (1 - k)
+			-- flung back along the kick, a short arc, falling flat on their back
+			local p = p0 + dir * 9 * e + Vector3.new(0, math.sin(k * math.pi) * 2 - 2.2 * e, 0)
+			mh.cf = CFrame.new(p) * CFrame.lookAt(Vector3.zero, -dir) * CFrame.Angles(math.rad(80 * e), 0, 0)
+			if k >= 1 then
+				sound("FloorHitHeavy", 1)
+				goldRing(r, Vector3.new(p.X, ground + 0.12, p.Z), color:Lerp(WHITE, 0.4), 10, 0.5)
+				break
+			end
+			RunService.Heartbeat:Wait()
+		end
+	end)
 end
 
 -- The cut-in: bars, him big on the right with afterimages, his name and title.
@@ -927,7 +1051,7 @@ function EntranceController.play(onDone)
 			return pos + Vector3.new(0, e * 3, 0), look + Vector3.new(0, e * 4, 0), fov, true
 		end
 		local rp = rootPart and rootPart.Parent and rootPart.Position or spot
-		local push = math.clamp((now - r.t0 - T.Strike * r.slow) / ((T.Done - T.Strike) * r.slow), 0, 1)
+		local push = math.clamp((now - r.t0 - T.Strike * r.slow) / (((r.TT or T).Done - T.Strike) * r.slow), 0, 1)
 		local pos, look, fov = courtShot(rp, 1 - (1 - push) * (1 - push))
 		return pos, look, fov, true
 	end
@@ -943,6 +1067,11 @@ function EntranceController.play(onDone)
 	local sun = def.Style == "sun"
 	local claw = def.Style == "claw"
 	local decree = def.Style == "decree"
+	local TT = decree and DECREE or T
+	r.TT = TT
+	if decree then
+		decreeSetup(r, rival.id, rootPart)
+	end
 	sound(wave and "TsunamiRush" or "ScoreRumble", 0.5)
 	-- (sun: the light gathering high over the stands, warm, before it strikes; claw: his colour, a
 	-- double growl under it and flames up the screen's edges)
@@ -962,6 +1091,12 @@ function EntranceController.play(onDone)
 	end
 
 	r.conn = RunService.Heartbeat:Connect(function()
+		for _, h in ipairs(r.holds or {}) do
+			if h.root.Parent then
+				h.root.CFrame = h.cf
+				h.root.AssemblyLinearVelocity = h.vel
+			end
+		end
 		if r.follow then
 			pcall(r.follow)
 		end
@@ -1021,23 +1156,34 @@ function EntranceController.play(onDone)
 				sunStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
 			end
 		elseif decree then
-			decreeStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)), def.Color or GOLD)
+			decreeStrike(r, flashLayer, rival.id, rp, def.Color or GOLD)
 		elseif not wave then
 			local p2 = onScreen(rp) or viewport() / 2
 			strike(r, flashLayer, r.rng, p2, onScreen(rp - Vector3.new(0, 2.8, 0)))
 		end
-		if not at(r, T.Dust) then
+		if decree then
+			if not at(r, DECREE.Walk) then
+				return
+			end
+			decreeWalk(r, def.Color or GOLD)
+			if not at(r, DECREE.Kick) then
+				return
+			end
+			decreeKick(r, rival.id, def.Color or GOLD)
+			rp = r.walk and r.walk.h.cf.Position or rp
+		end
+		if not at(r, TT.Dust) then
 			return
 		end
 		local sparks = (not wave) and dustAndSparks(rp, r.parts, r, (claw or decree) and def.Color or nil) or nil
 		local line = quote(r, flashLayer, def.Quote or "", rootPart, def.Color)
 		sound("ScoreSparkle", 0.4)
-		if not at(r, T.CutIn) then
+		if not at(r, TT.CutIn) then
 			return
 		end
 		tween(line, 0.2, { GroupTransparency = 1 })
 		cutIn(r, root, def, rival, model, stage.Versus)
-		if not at(r, T.Out) then
+		if not at(r, TT.Out) then
 			return
 		end
 		for _, e in ipairs(r.dust) do
@@ -1049,7 +1195,7 @@ function EntranceController.play(onDone)
 		if r.cutGroup then
 			tween(r.cutGroup, T.Done - T.Out, { GroupTransparency = 1 }, Enum.EasingStyle.Quad)
 		end
-		if not at(r, T.Done) then
+		if not at(r, TT.Done) then
 			return
 		end
 		stop()

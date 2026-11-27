@@ -251,6 +251,20 @@ local POSE_DEFS = {
 		RightShoulder = { 60, -10, 20 },
 		RightElbow = { 60, 0, 0 },
 	},
+	-- a front kick (Gunwoo's entrance kicks his own teammate down: EntranceController's decree)
+	Kick_Front = {
+		Waist = { 16, 0, 0 },
+		Neck = { -8, 0, 0 },
+		RightHip = { 100, 0, 4 },
+		RightKnee = { -6, 0, 0 },
+		RightAnkle = { -20, 0, 0 },
+		LeftHip = { -8, 0, -3 },
+		LeftKnee = { -22, 0, 0 },
+		LeftShoulder = { 50, 0, -40 },
+		RightShoulder = { -25, 0, 35 },
+		LeftElbow = { 30, 0, 0 },
+		RightElbow = { 20, 0, 0 },
+	},
 	Knockback = {
 		drop = 0.4,
 		Waist = { 26, 0, 0 },
@@ -1185,6 +1199,7 @@ local POSE_DEFS = {
 }
 
 local DURATION = {
+	Kick_Front = 0.6,
 	Gather = 0.14,
 	Knockback = 0.5,
 	Bump = 0.32,
