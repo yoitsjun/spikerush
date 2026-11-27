@@ -4693,6 +4693,8 @@ local function buildPlayer()
 			if not model then
 				return
 			end
+			-- (joints solved first: a viewport runs no physics, and the number plates weld to the torso)
+			require(Shared.StoryLook).solveJoints(model)
 			if look.k then
 				require(Shared.StoryLook).dressLook(model, look.k, c.Role, look.u)
 			end

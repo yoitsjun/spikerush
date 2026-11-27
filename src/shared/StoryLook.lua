@@ -145,11 +145,45 @@ end
 -- Accessories that didn't attach to the body (an avatar's item with no matching attachment lands
 -- where its asset was made, hundreds of studs off: the owner's "8bxf" had one, and the Style tab's
 -- preview framed it and showed nothing). Gone, so a model is only its body and what's on it.
+-- Every part put where its joints say, out from the root (Motor6Ds and welds, either way round).
+-- Physics does this in the world; a ViewportFrame runs none, and an avatar's head can be built
+-- hundreds of studs from its neck (the owner's "8bxf": the preview framed it and showed nothing).
+function StoryLook.solveJoints(model)
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local joints = {}
+	for _, j in ipairs(model:GetDescendants()) do
+		if (j:IsA("Motor6D") or j:IsA("Weld")) and j.Part0 and j.Part1 then
+			table.insert(joints, j)
+		end
+	end
+	local placed = { [root] = true }
+	local moved = true
+	while moved do
+		moved = false
+		for _, j in ipairs(joints) do
+			local a, b = j.Part0, j.Part1
+			if placed[a] and not placed[b] then
+				b.CFrame = a.CFrame * j.C0 * j.C1:Inverse()
+				placed[b] = true
+				moved = true
+			elseif placed[b] and not placed[a] then
+				a.CFrame = b.CFrame * j.C1 * j.C0:Inverse()
+				placed[a] = true
+				moved = true
+			end
+		end
+	end
+end
+
 function StoryLook.dropStrays(model)
 	local root = model and model:FindFirstChild("HumanoidRootPart")
 	if not root then
 		return
 	end
+	StoryLook.solveJoints(model)
 	for _, acc in ipairs(model:GetChildren()) do
 		if acc:IsA("Accessory") then
 			local handle = acc:FindFirstChild("Handle")
