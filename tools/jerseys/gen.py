@@ -335,31 +335,78 @@ def style_name(t):
 
 
 def style_bolt(t):
-    """The Storm's own: black, a jagged lightning band slashing across the chest and back in
-    yellow, yellow sleeves' edges."""
+    """The Storm's own (the owner, 2026-11-26: "go back to the original vanta jersey, just enhance
+    that one"): black under flat curling storm clouds and slanting rain, a jagged lightning band
+    across the chest and back, yellow into orange with a hard black edge, a white-hot highlight
+    and a wide glow; glowing lightning forks off it (TEAM_MOTIF's storm)."""
     body, acc = t["body"], t["accent"]
+    hot = t.get("hot", (255, 150, 30))
     tor = Strip(384)
-    tor.paste(vgrad(tor.w, tor.h, lerp(body, (255, 255, 255), 0.06), lerp(body, (0, 0, 0), 0.3)))
+    tor.paste(vgrad(tor.w, tor.h, lerp(body, (40, 46, 70), 0.5), lerp(body, (0, 0, 0), 0.35)))
+    # storm clouds: flat curled shapes in charcoal over the shoulders (a print's clouds, not a photo's)
+    cl = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(cl)
+    cloud = (44, 48, 66, 255)
+    edge = (70, 76, 102, 255)
+    for cx, cy, sc in ((10, 12, 1.1), (60, 6, 1.3), (118, 14, 1.0), (176, 8, 1.2), (232, 12, 1.1), (288, 6, 1.3), (344, 14, 1.0), (394, 10, 1.1)):
+        for dx, dy, r in ((-14, 4, 9), (-2, -2, 12), (12, 3, 9), (24, 6, 6)):
+            x, y, rr = cx + dx * sc, cy + dy * sc, r * sc
+            cd.ellipse([(x - rr) * S, (y - rr) * S, (x + rr) * S, (y + rr) * S], fill=cloud)
+        for dx, dy, r in ((-14, 4, 9), (-2, -2, 12), (12, 3, 9)):
+            x, y, rr = cx + dx * sc, cy + dy * sc, r * sc
+            cd.arc([(x - rr) * S, (y - rr) * S, (x + rr) * S, (y + rr) * S], 200, 340, fill=edge, width=int(1.2 * S))
+            cd.arc([(x - rr * 0.5) * S, (y - rr * 0.5) * S, (x + rr * 0.5) * S, (y + rr * 0.5) * S], 180, 330, fill=edge, width=int(0.9 * S))
+    tor.paste(cl)
+    # slanting rain, faint
+    rain = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rain)
+    import random
+    rnd = random.Random(5)
+    for _ in range(140):
+        x, y = rnd.uniform(0, 384), rnd.uniform(20, 128)
+        ln = rnd.uniform(5, 11)
+        rd.line([(x * S, y * S), ((x - ln * 0.3) * S, (y + ln) * S)], fill=(150, 165, 210, 60), width=int(0.6 * S))
+    tor.paste(rain)
     bolt = [(0, 30), (70, 22), (96, 40), (150, 24), (176, 48), (230, 30), (262, 46), (320, 28), (350, 44), (384, 34)]
-    lower = [(x, y + 12) for x, y in reversed(bolt)]
-    # the band glows: a wide soft halo of its colour under it
+    lower = [(x, y + 13) for x, y in reversed(bolt)]
+    poly = [(x * S, y * S) for x, y in bolt + lower]
+    # the glow: wide and bright under the band
     halo = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).polygon([(x * S, y * S) for x, y in bolt + lower], fill=rgba(acc, 200))
-    tor.paste(halo.filter(ImageFilter.GaussianBlur(5 * S)))
-    tor.poly(bolt + lower, rgba(acc))
-    tor.poly([(x, y + 13) for x, y in bolt] + [(x, y + 16) for x, y in reversed(bolt)], rgba(lerp(acc, (0, 0, 0), 0.4)))
+    ImageDraw.Draw(halo).polygon(poly, fill=rgba(acc, 230))
+    tor.paste(halo.filter(ImageFilter.GaussianBlur(7 * S)))
+    tor.paste(halo.filter(ImageFilter.GaussianBlur(2.5 * S)))
+    # the band: yellow into orange, a black edge, a white-hot line along its top
+    fill = vgrad(tor.w, tor.h, acc, hot)
+    fm = Image.new("L", (tor.w, tor.h), 0)
+    ImageDraw.Draw(fm).polygon(poly, fill=255)
+    tor.im.paste(fill, (0, 0), fm)
+    tor.d = ImageDraw.Draw(tor.im)
+    tor.line(bolt, (10, 10, 14, 255), 1.4)
+    tor.line([(x, y + 13) for x, y in bolt], (10, 10, 14, 255), 1.4)
+    tor.line([(x, y + 2.2) for x, y in bolt], (255, 252, 230, 255), 1.1)
+    tor.poly([(x, y + 13.7) for x, y in bolt] + [(x, y + 17) for x, y in reversed(bolt)], rgba(lerp(hot, (0, 0, 0), 0.45)))
     tor.line([(64 + 44, -2), (64 + 64, 18), (64 + 84, -2)], rgba(acc), 4)
+    tor.line([(64 + 44, 1.5), (64 + 64, 21.5), (64 + 84, 1.5)], (10, 10, 14, 255), 1.0)
     tor.line([(256 + 46, -2), (256 + 64, 8), (256 + 82, -2)], rgba(acc), 4)
     arm = Strip(256)
-    arm.paste(vgrad(arm.w, arm.h, body, lerp(body, (0, 0, 0), 0.15)))
-    arm.poly([(0, 6), (60, 2), (80, 12), (140, 4), (170, 14), (256, 6), (256, 14), (170, 22), (140, 12), (80, 20), (60, 10), (0, 14)], rgba(acc))
+    arm.paste(vgrad(arm.w, arm.h, lerp(body, (40, 46, 70), 0.4), lerp(body, (0, 0, 0), 0.15)))
+    sb = [(0, 6), (60, 2), (80, 12), (140, 4), (170, 14), (256, 6), (256, 14), (170, 22), (140, 12), (80, 20), (60, 10), (0, 14)]
+    ah = Image.new("RGBA", (arm.w, arm.h), (0, 0, 0, 0))
+    ImageDraw.Draw(ah).polygon([(x * S, y * S) for x, y in sb], fill=rgba(acc, 220))
+    arm.paste(ah.filter(ImageFilter.GaussianBlur(3 * S)))
+    arm.poly(sb, rgba(acc))
     arm.rect(0, SLEEVE - 4, 256, SLEEVE, rgba(acc))
+    arm.rect(0, SLEEVE - 5, 256, SLEEVE - 4, (10, 10, 14, 255))
     sleeve_mask(arm, SLEEVE)
     leg = Strip(256)
     leg.paste(vgrad(leg.w, leg.h, body, lerp(body, (0, 0, 0), 0.2)))
-    leg.poly([(222, 0), (236, 0), (228, 24), (240, 24), (220, SHORTS), (226, 32), (214, 32)], rgba(acc))
-    return tor, arm, leg, {"num": t.get("num", (245, 245, 245)), "numStroke": acc, "upper": body, "numY": 76}
-
+    lb = [(222, 0), (238, 0), (229, 24), (242, 24), (218, SHORTS), (226, 30), (212, 30)]
+    lh = Image.new("RGBA", (leg.w, leg.h), (0, 0, 0, 0))
+    ImageDraw.Draw(lh).polygon([(x * S, y * S) for x, y in lb], fill=rgba(acc, 220))
+    leg.paste(lh.filter(ImageFilter.GaussianBlur(2.5 * S)))
+    leg.poly(lb, rgba(acc))
+    leg.rect(0, SHORTS - 4, 256, SHORTS - 2.5, rgba(acc))
+    return tor, arm, leg, {"num": (255, 255, 255), "numStroke": acc, "upper": body, "numY": 80, "numPx": 70}
 
 def style_split(t):
     """Reference 7 (the white-and-blue #9): one upper quarter of the front in the light colour,
@@ -537,7 +584,147 @@ def style_mariners(t):
     return tor, arm, leg, {"num": wave, "numStroke": acc, "upper": body, "numY": 40, "numPx": 26, "numX": 64 + 98, "mark": None}
 
 
-STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop, "mariners": style_mariners}
+ART = os.path.join(HERE, "art")
+
+
+def tone_map(im, stops):
+    """Recolour a photo by brightness through colour stops [(luma, (r, g, b)), ...]."""
+    g = np.asarray(im.convert("L")).astype(np.float32)
+    xs = np.array([s[0] for s in stops], np.float32)
+    out = np.zeros(g.shape + (4,), np.uint8)
+    for c in range(3):
+        out[..., c] = np.interp(g, xs, np.array([s[1][c] for s in stops], np.float32)).astype(np.uint8)
+    out[..., 3] = 255
+    return Image.fromarray(out, "RGBA")
+
+
+def photo_panel(path, height, stops, flip=False):
+    im = Image.open(path).convert("RGB")
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    h = int(height * S)
+    im = im.resize((int(im.width * h / im.height), h), Image.LANCZOS)
+    return tone_map(im, stops)
+
+
+STORM_TONES = [(0, (8, 8, 14)), (60, (22, 26, 44)), (120, (52, 60, 96)), (175, (150, 130, 70)), (205, (255, 210, 50)), (240, (255, 248, 200)), (255, (255, 255, 255))]
+
+
+def style_storm_photo(t):
+    """The Incheon Storm (the owner, 2026-11-26: "leave the cool designs to the big teams", the art
+    has to fit the team and its colours): a real lightning storm (NOAA's photograph, public domain)
+    toned black, storm blue and electric yellow, its bolts striking down the front and the back."""
+    body, acc = t["body"], t["accent"]
+    tor = Strip(384)
+    tor.paste(vgrad(tor.w, tor.h, body, body))
+    # the front: the big bolt on the chest, the photo mirrored out to the right side
+    a = photo_panel(os.path.join(ART, "lightning_noaa.jpg"), 128, STORM_TONES)
+    am = a.transpose(Image.FLIP_LEFT_RIGHT)
+    bolt_x = 0.22 * a.width  # (the big bolt's place in the photo)
+    x0 = int(128 * S - bolt_x)
+    front = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    front.alpha_composite(a, (x0, 0))
+    front.alpha_composite(am, (x0 - am.width, 0))
+    # the back: the same storm mirrored, its big bolt off to the side of the number
+    b = photo_panel(os.path.join(ART, "lightning_noaa.jpg"), 128, STORM_TONES, flip=True)
+    bm = b.transpose(Image.FLIP_LEFT_RIGHT)
+    bolt_b = 0.78 * b.width - 34 * S
+    x1 = int(320 * S - bolt_b)
+    back = Image.new("RGBA", (tor.w + 64 * S, tor.h), (0, 0, 0, 0))
+    back.alpha_composite(b, (x1, 0))
+    back.alpha_composite(bm, (x1 + b.width, 0))
+    back.alpha_composite(bm, (x1 - bm.width, 0))
+    # front from the right side's middle to the left side's middle; the back the rest (and its wrap)
+    m = Image.new("L", (tor.w, tor.h), 0)
+    ImageDraw.Draw(m).rectangle([0, 0, 224 * S, tor.h], fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(4 * S))
+    tor.im.alpha_composite(back.crop((0, 0, tor.w, tor.h)))
+    wrap = back.crop((tor.w, 0, tor.w + 64 * S, tor.h))
+    mw = Image.new("L", (64 * S, tor.h), 0)
+    ImageDraw.Draw(mw).rectangle([0, 0, 32 * S, tor.h], fill=255)
+    mw = mw.filter(ImageFilter.GaussianBlur(4 * S))
+    tor.im.paste(Image.composite(front, tor.im, m), (0, 0))
+    tor.im.paste(Image.composite(wrap, tor.im.crop((0, 0, 64 * S, tor.h)), mw), (0, 0))
+    tor.d = ImageDraw.Draw(tor.im)
+    tor.line([(64 + 44, -2), (64 + 64, 16), (64 + 84, -2)], rgba(acc), 4)
+    tor.line([(256 + 46, -2), (256 + 64, 8), (256 + 82, -2)], rgba(acc), 4)
+    arm = Strip(256)
+    arm.paste(vgrad(arm.w, arm.h, (22, 26, 44), body))
+    arm.rect(0, SLEEVE - 4, 256, SLEEVE, rgba(acc))
+    arm.rect(0, SLEEVE - 6.5, 256, SLEEVE - 5.5, rgba(acc))
+    sleeve_mask(arm, SLEEVE)
+    leg = Strip(256)
+    leg.paste(vgrad(leg.w, leg.h, body, lerp(body, (0, 0, 0), 0.2)))
+    leg.poly([(222, 0), (236, 0), (228, 24), (240, 24), (220, SHORTS), (226, 32), (214, 32)], rgba(acc))
+    return tor, arm, leg, {"num": (255, 255, 255), "numStroke": (10, 10, 16), "upper": body, "numY": 80, "numPx": 70}
+
+
+def ink_art(path, box, height, color, paper=222, span=130, flip=False, body=0.32, detail=3.2, fade_bottom=0.18):
+    """An engraving as `color` lines: its strokes (local contrast) strong, its dark masses faint,
+    so the feathers and reeds read instead of a flat silhouette; faded out at the bottom.
+    Audubon's plates and the like. box in the file's pixels, `height` strip units tall."""
+    im = Image.open(path).convert("RGB").crop(box)
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    h = int(height * S)
+    im = im.resize((int(im.width * h / im.height), h), Image.LANCZOS)
+    gi = im.convert("L")
+    g = np.asarray(gi).astype(np.float32)
+    blur = np.asarray(gi.filter(ImageFilter.GaussianBlur(3 * S))).astype(np.float32)
+    dark = np.clip((paper - g) / span, 0, 1)
+    lines = np.clip((blur - g) / 40.0, 0, 1)  # (strokes darker than their surroundings)
+    a = np.clip(body * dark + detail * lines * dark ** 0.3, 0, 1)
+    if fade_bottom:
+        n = int(a.shape[0] * fade_bottom)
+        a[-n:, :] *= np.linspace(1, 0, n)[:, None] ** 1.2
+    out = Image.new("RGBA", im.size, color + (255,))
+    out.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
+    return out
+
+def art_piece(name, height, tint, flip=False, boost=1.0):
+    """A prepared white-on-clear print (tools/jerseys/art), `height` strip units tall, tinted."""
+    art = Image.open(os.path.join(ART, name)).convert("RGBA")
+    if flip:
+        art = art.transpose(Image.FLIP_LEFT_RIGHT)
+    h = int(height * S)
+    art = art.resize((int(art.width * h / art.height), h), Image.LANCZOS)
+    out = Image.new("RGBA", art.size, tint + (255,))
+    a = np.clip(np.asarray(art.split()[3]).astype(np.float32) * boost, 0, 255)
+    n = max(1, int(a.shape[1] * 0.12))  # (soft sides: no straight edge where the print stops)
+    ramp = np.linspace(0, 1, n) ** 1.4
+    a[:, :n] *= ramp[None, :]
+    a[:, -n:] *= ramp[::-1][None, :]
+    out.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return out
+
+
+def style_heron(t):
+    """The Mokpo Herons (the owner, 2026-11-26: "leave the cool designs to the big teams", "shy away
+    from the real life images"): Ohara Koson's egrets descending in snow (a woodblock, c. 1925,
+    Rijksmuseum, CC0) in cream on deep harbour teal, a red trim for Dongha."""
+    top, bottom, ink, trim = t["top"], t["bottom"], t["ink"], t["trim"]
+    tor = Strip(384)
+    tor.paste(vgrad(tor.w, tor.h, top, bottom, t.get("mid"), t.get("bias", 1.0)))
+    # big: the great egret diving across the lower body, the flock above it running off the top
+    front = art_piece("koson_herons.png", 196, ink, boost=1.5)
+    tor.im.alpha_composite(front, (int((64 + 60) * S - front.width / 2), int(tor.h - front.height + 10 * S)))
+    back = art_piece("koson_herons.png", 190, ink, flip=True, boost=1.5)
+    tor.im.alpha_composite(back, (int((256 + 62) * S - back.width / 2), int(tor.h - back.height + 10 * S)))
+    tor.d = ImageDraw.Draw(tor.im)
+    for sx in (32, 224):
+        tor.rect(sx - 1.5, 30, sx + 1.5, 128, rgba(trim))
+    tor.line([(64 + 42, -2), (64 + 64, 22), (64 + 86, -2)], rgba(trim), 5)
+    tor.line([(256 + 46, -2), (256 + 64, 8), (256 + 82, -2)], rgba(trim), 4)
+    arm = Strip(256)
+    arm.paste(vgrad(arm.w, arm.h, top, lerp(top, bottom, 0.3)))
+    arm.rect(0, SLEEVE - 5, 256, SLEEVE, rgba(trim))
+    sleeve_mask(arm, SLEEVE)
+    leg = Strip(256)
+    leg.paste(vgrad(leg.w, leg.h, t.get("shorts", bottom), lerp(t.get("shorts", bottom), (0, 0, 0), 0.2)))
+    leg.rect(222, 0, 230, SHORTS, rgba(trim))
+    return tor, arm, leg, {"num": t.get("num", ink), "numStroke": t.get("numStroke", trim), "upper": top, "numX": 64 + 94, "numY": 66, "numPx": 56}
+
+STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop, "mariners": style_mariners, "stormphoto": style_storm_photo, "heron": style_heron}
 
 # ---------------------------------------------------------------------------------------------
 # the teams (colours match Config.Story.Kits where the team already had one)
@@ -545,8 +732,8 @@ STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "str
 TEAMS = {
     # Garam Academy, Rui's school: reference 1 (the black-and-orange #12), navy with orange
     "Garam": {"style": "panels", "body": (26, 32, 64), "accent": (255, 124, 28), "trim": (255, 170, 80), "numbers": [4, 7, 2, 11]},
-    # the Mokpo Herons: Dongha's own reference, red fading to sea green
-    "Herons": {"style": "fade", "top": (170, 28, 34), "mid": (214, 92, 40), "bottom": (40, 190, 140), "trim": (30, 140, 110), "trim2": (170, 28, 34), "num": (24, 60, 52), "numStroke": (150, 240, 200), "streak": (120, 230, 190), "bias": 1.0, "numbers": [4, 10, 3, 1, 8]},
+    # the Mokpo Herons: the fade in harbour teal (the owner's pick), red trim for Dongha, ripples
+    "Herons": {"style": "fade", "top": (22, 92, 100), "mid": (14, 62, 74), "bottom": (8, 30, 44), "trim": (200, 48, 44), "trim2": (238, 228, 200), "num": (238, 228, 200), "numStroke": (200, 48, 44), "streak": (120, 200, 200), "bias": 1.0, "shorts": (8, 30, 44), "numbers": [4, 10, 3]},
     # Byeorak High, YeJun's school: reference 5 (the black-and-gold #25), the name across in gold
     "Thunder": {"style": "name", "name": "BYEORAK", "body": (22, 22, 26), "accent": (240, 190, 50), "rib": (150, 150, 150), "numbers": [1, 5, 9, 3]},
     # the Incheon Storm, YeJun's pro team: their own, a lightning band across black
@@ -960,6 +1147,11 @@ def motif_storm(d, c):  # the Storm: sharp lightning forking off the band down t
             if depth < 1 and rnd.random() < 0.3:
                 bolt(x, y, length * 0.4, w * 0.55, depth + 1, rnd.choice((-1.4, 1.4)))
         _ln(d, pts, c, w)
+        _ln(d, pts, (255, 252, 235, 255), w * 0.38)  # (a white-hot core)
+        if depth == 0:  # sparks at the strike's end
+            for k in range(5):
+                a = rnd.uniform(-math.pi, 0)
+                _ln(d, [(x, y), (x + math.cos(a) * rnd.uniform(3, 7), y + math.sin(a) * rnd.uniform(3, 7))], c, 0.9)
 
     for x0 in (20, 104, 168, 214, 296, 360):
         bolt(x0, 44 + rnd.uniform(-4, 4), rnd.uniform(56, 78), 2.4, 0, rnd.uniform(-0.6, 0.6))
@@ -967,11 +1159,12 @@ def motif_storm(d, c):  # the Storm: sharp lightning forking off the band down t
 MOTIFS = {"storm": motif_storm, "waves": motif_waves, "tiger": motif_tiger, "rays": motif_rays, "clouds": motif_clouds, "swirl": motif_swirl,
           "river": motif_river, "feathers": motif_feathers, "bolts": motif_bolts, "gears": motif_gears, "flames": motif_flames, "ripples": motif_ripples}
 TEAM_MOTIF = {  # team -> (motif, its ink, how strong[, glow])
-    "Storm": ("storm", (255, 226, 70), 230, True),
+    "Storm": ("storm", (255, 222, 60), 255, True),
+    "Herons": ("ripples", (180, 230, 225), 120),
     "Haeyang": ("waves", (24, 44, 92), 150), "Baekho": ("tiger", (70, 70, 78), 255), 
     "Cheongun": ("clouds", (36, 70, 190), 80), "Cheonghae": ("swirl", (245, 250, 250), 90), "Garam": ("river", (255, 124, 28), 70),
     "Skyhawks": ("feathers", (255, 255, 255), 110), "Thunder": ("bolts", (240, 190, 50), 170), "Ironworks": ("gears", (170, 70, 40), 150),
-    "Foxes": ("flames", (255, 220, 120), 120), "Herons": ("ripples", (220, 255, 240), 130),
+    "Foxes": ("flames", (255, 220, 120), 120), 
 }
 
 
