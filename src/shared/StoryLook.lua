@@ -243,9 +243,13 @@ function StoryLook.build(id, shirt, shorts, plainBody, kitKey)
 	return model
 end
 
-function StoryLook.buildBare(id, shirt, shorts, plainBody)
+-- (hair: a catalog hair's id in place of the face's own: the Style tab's)
+function StoryLook.buildBare(id, shirt, shorts, plainBody, hair)
 	local ok, model = pcall(function()
 		local d = StoryLook.describe(id, shirt, shorts)
+		if hair then
+			d.HairAccessory = tostring(hair)
+		end
 		if plainBody then
 			for _, k in ipairs({ "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }) do
 				d[k] = 0

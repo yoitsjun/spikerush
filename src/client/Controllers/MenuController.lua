@@ -4467,7 +4467,8 @@ local function buildPlayer()
 	-- Style: the character's own look (the owner, 2026-11-26: "in the characters, now allow customizing
 	-- jerseys, customizing names, or putting in someones avatar id"). Your AI teammates playing it wear
 	-- it; the name shows wherever the character's does (ProfileService.lookFor)
-	local stylePage = make("Frame", { Name = "Style", Position = UDim2.fromOffset(0, 184), Size = UDim2.new(1, 0, 1, -184), BackgroundTransparency = 1, Visible = false }, panel)
+	-- (it scrolls: name, jersey, number, avatar and hair don't all fit)
+	local stylePage = make("ScrollingFrame", { Name = "Style", Position = UDim2.fromOffset(0, 184), Size = UDim2.new(1, 0, 1, -184), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false }, panel)
 	local function styleBox(y, placeholder)
 		local box = make("TextBox", {
 			Position = UDim2.fromOffset(22, y),
@@ -4579,6 +4580,54 @@ local function buildPlayer()
 		avBox.Text = ""
 		lookSend("avatar", "")
 	end)
+	-- the hair (the owner, 2026-11-27: "add hair customization, where you can swap between people, or put
+	-- in a hair id"): everyone in the story who has a hair of their own, then any catalog hair by its id
+	styleHead(478, "Hair")
+	local hairRow = make("ScrollingFrame", { Position = UDim2.fromOffset(22, 506), Size = UDim2.new(1, -44, 0, 118), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new() }, stylePage)
+	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, hairRow)
+	local hairs, seenHair = {}, {}
+	for cid, row in pairs(Config.Story.Cast or {}) do
+		local hid = type(row) == "table" and tonumber(row.Hair) or nil
+		if hid and not seenHair[hid] and row.Name then
+			seenHair[hid] = true
+			table.insert(hairs, { id = hid, name = row.Name })
+		end
+	end
+	table.sort(hairs, function(a, b)
+		return a.name < b.name
+	end)
+	table.insert(hairs, 1, { id = 0, name = "Own" })
+	local hairChips = {}
+	for i, hh in ipairs(hairs) do
+		local b = Gui.cardButton(hairRow, { Name = hh.name, LayoutOrder = i, Size = UDim2.fromOffset(90, 106) })
+		if hh.id > 0 then
+			make("ImageLabel", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(66, 66), Image = "rbxthumb://type=Asset&id=" .. tostring(hh.id) .. "&w=150&h=150" }, b)
+		else
+			Gui.label(b, { Text = "Their own", TextSize = 15, TextWrapped = true, Position = UDim2.fromOffset(6, 24), Size = UDim2.new(1, -12, 0, 40), TextXAlignment = Enum.TextXAlignment.Center })
+		end
+		Gui.label(b, { Text = hh.name, display = true, TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 4, 1, -30), Size = UDim2.new(1, -8, 0, 22), TextXAlignment = Enum.TextXAlignment.Center })
+		local ring = make("UIStroke", { Color = Gui.SIGNAL, Thickness = 3, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		onClick(b, function()
+			lookSend("hair", hh.id > 0 and tostring(hh.id) or "")
+		end)
+		hairChips[hh.id] = ring
+	end
+	local hairBox = styleBox(636, "A catalog hair's ID (or its link)")
+	local hairUse = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -140, 0, 636), Size = UDim2.fromOffset(110, 46) }, "Use", 19)
+	local hairClear = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 636), Size = UDim2.fromOffset(110, 46) }, "Default", 19)
+	make("Frame", { Position = UDim2.fromOffset(0, 690), Size = UDim2.fromOffset(10, 20), BackgroundTransparency = 1 }, stylePage) -- (room under it to scroll to)
+	onClick(hairUse, function()
+		lookSend("hair", hairBox.Text)
+	end)
+	hairBox.FocusLost:Connect(function(enter)
+		if enter then
+			lookSend("hair", hairBox.Text)
+		end
+	end)
+	onClick(hairClear, function()
+		hairBox.Text = ""
+		lookSend("hair", "")
+	end)
 	local styleReset = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 0), Size = UDim2.fromOffset(140, 32) }, "Reset all", 17)
 	onClick(styleReset, function()
 		lookSend("reset", "")
@@ -4609,11 +4658,14 @@ local function buildPlayer()
 			if look.a then
 				local ok, m = pcall(function()
 					local d = Players:GetHumanoidDescriptionFromUserId(look.a)
+					if look.h then
+						d.HairAccessory = tostring(look.h)
+					end
 					return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
 				end)
 				model = ok and m or nil
 			end
-			model = model or require(Shared.StoryLook).buildBare(c.Id)
+			model = model or require(Shared.StoryLook).buildBare(c.Id, nil, nil, nil, look.h)
 			if token ~= pv.token then
 				if model then
 					model:Destroy()
@@ -4726,7 +4778,10 @@ local function buildPlayer()
 		end
 		styleLock.Visible = not mine
 		local look = prof.looks and prof.looks[c.Id] or {}
-		local key = table.concat({ c.Id, tostring(look.a or ""), tostring(look.k or ""), tostring(look.u or "") }, "|")
+		local key = table.concat({ c.Id, tostring(look.a or ""), tostring(look.k or ""), tostring(look.u or ""), tostring(look.h or "") }, "|")
+		for hid, ring in pairs(hairChips) do
+			ring.Transparency = ((look.h or 0) == hid) and 0 or 1
+		end
 		if pv.key ~= key then
 			pv.key = key
 			pvBuild(c, look)
@@ -4773,6 +4828,8 @@ local function buildPlayer()
 		end
 		if styleFor ~= c.Id then
 			avBox.Text = ""
+			hairBox.Text = ""
+			stylePage.CanvasPosition = Vector2.zero
 		end
 		styleFor = c.Id
 		styleNote.Visible = true

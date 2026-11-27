@@ -1215,7 +1215,7 @@ local function addBot(team, index, role, captain, pickId, picker)
 		elseif not e.storyLook then
 			e.lookFace = e.charId
 		end
-		e.lookKit, e.lookNum = look.k, look.u
+		e.lookKit, e.lookNum, e.lookHair = look.k, look.u, look.h
 	end
 	e.role = role
 	TeamService.dealHex(e) -- (the Halloween Match: its side's team cards, the other side's curses)

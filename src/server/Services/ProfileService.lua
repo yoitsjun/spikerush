@@ -1122,10 +1122,12 @@ function ProfileService.cleanLook(l)
 	a = (a and a == a and a > 0 and a < 2 ^ 53) and math.floor(a) or nil
 	local u = tonumber(l.u)
 	u = (u and u == u and u >= 0 and u <= 99) and math.floor(u) or nil
-	if not (n or k or a or u) then
+	local hh = tonumber(l.h)
+	hh = (hh and hh == hh and hh > 0 and hh < 2 ^ 53) and math.floor(hh) or nil
+	if not (n or k or a or u or hh) then
 		return nil
 	end
-	return { n = n, k = k, a = a, u = u }
+	return { n = n, k = k, a = a, u = u, h = hh }
 end
 
 -- The look `plr` gave this character, or nil.
@@ -3138,6 +3140,16 @@ end
 -- Setting a character's look: "name" (filtered for everyone), "kit" (a team's key), "avatar" (a
 -- username or a user id), "reset"; "" takes one off. Yields (the filter, the name lookup).
 local lookBusy = {}
+local hairOk = {} -- catalog id -> whether it's a hair (looked up once)
+local function isHair(id)
+	if hairOk[id] == nil then
+		local ok, info = pcall(function()
+			return MarketplaceService:GetProductInfo(id, Enum.InfoType.Asset)
+		end)
+		hairOk[id] = ok and type(info) == "table" and info.AssetTypeId == Enum.AssetType.HairAccessory.Value or false
+	end
+	return hairOk[id]
+end
 local function setLook(plr, id, field, value)
 	local profile = ProfileService.get(plr)
 	local ch = type(id) == "string" and Roster.get(id)
@@ -3182,6 +3194,21 @@ local function setLook(plr, id, field, value)
 			end
 			cur.n = res
 			notice = ch.Name .. " is now " .. res
+		end
+	elseif field == "hair" then
+		-- (the owner, 2026-11-27: "add hair customization, where you can swap between people, or put in a
+		-- hair id": a cast member's hair or any catalog hair, by its id)
+		if text == "" then
+			cur.h = nil
+			notice = ch.Name .. "'s own hair is back"
+		else
+			local hid = tonumber(string.match(text, "(%d+)"))
+			if not hid or not isHair(hid) then
+				push(plr, "That isn't a hair from the catalog")
+				return
+			end
+			cur.h = hid
+			notice = ch.Name .. " has new hair"
 		end
 	elseif field == "number" then
 		if text == "" then

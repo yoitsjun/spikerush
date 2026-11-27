@@ -45,7 +45,7 @@ PatchNotes.List = {
 			{
 				Heading = "Style your characters",
 				Items = {
-					{ Icon = "IconPlayers", Text = "A new <b>Style</b> tab on every character's page: give them your own <b>name</b>, any team's <b>jersey</b>, your own <b>number</b>, or a Roblox player's <b>avatar</b>. Drag the preview to look all around." },
+					{ Icon = "IconPlayers", Text = "A new <b>Style</b> tab on every character's page: give them your own <b>name</b>, any team's <b>jersey</b>, your own <b>number</b>, a new <b>hair</b> (anyone's from the story, or any from the catalog), or a Roblox player's <b>avatar</b>. Drag the preview to look all around." },
 					{ Icon = "IconPlayers", Text = "Your AI teammates look like that when they play the character, and the character you play wears its jersey in matches too." },
 				},
 			},
