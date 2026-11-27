@@ -637,7 +637,7 @@ end
 -- and everyone else drops into a crouch under it; he walks in from behind his spot, one heavy step at
 -- a time, each a thud and a gold ring; his last step lands beside his own teammate, and he kicks
 -- them flat. Its own clock (DECREE), longer than the others'.
-local DECREE = { Walk = 3.35, Kick = 5.95, Dust = 6.7, CutIn = 7.7, Out = 9.6, Done = 9.95 }
+local DECREE = { Walk = 3.35, Kick = 6.15, Dust = 6.9, CutIn = 7.9, Out = 9.8, Done = 10.15 }
 
 local function chain(layer, from, angle, color, z)
 	local holder = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(px(900), px(34)), Rotation = angle, BackgroundTransparency = 1, ZIndex = z }, layer)
@@ -686,7 +686,10 @@ local function decreeSetup(r, entityId, rootPart)
 	end
 	local home = rootPart.CFrame
 	local toNet = Vector3.new(0, 0, home.Position.Z >= 0 and -1 or 1)
-	local start = home.Position - toNet * 12
+	-- (from off the court: the back of the free zone behind his end line; the owner, 2026-11-26:
+	-- "make gunwoo walk in from behind the court like off of it")
+	local backZ = (Config.Court.SideDepth + Config.Court.FreeZoneEnd * 0.9) * -toNet.Z
+	local start = Vector3.new(home.Position.X, home.Position.Y, backZ)
 	local mate, mroot, best = nil, nil, nil
 	for _, e in ipairs(State.roster(State.teamOf(entityId)) or {}) do
 		if e.id ~= entityId then
@@ -807,9 +810,11 @@ local function decreeWalk(r, color)
 	if not w then
 		return
 	end
-	local steps = 4
 	local from = w.start
 	local dir = w.finish - w.start
+	-- (short, steady steps however far it is: about 2.7 s of walking)
+	local steps = math.clamp(math.ceil(dir.Magnitude / 3.6), 4, 8)
+	local pause = math.max(0.08, (2.7 - steps * 0.28) / steps)
 	local face = CFrame.lookAt(Vector3.zero, Vector3.new(dir.X, 0, dir.Z).Unit)
 	for i = 1, steps do
 		if not alive(r) then
@@ -817,7 +822,7 @@ local function decreeWalk(r, color)
 		end
 		local a, b = from + dir * ((i - 1) / steps), from + dir * (i / steps)
 		local t0 = os.clock()
-		local dur = 0.34 * r.slow
+		local dur = 0.28 * r.slow
 		w.h.vel = (b - a) / dur
 		while alive(r) do
 			local k = math.min(1, (os.clock() - t0) / dur)
@@ -828,10 +833,10 @@ local function decreeWalk(r, color)
 			RunService.Heartbeat:Wait()
 		end
 		w.h.vel = Vector3.zero
-		sound("FloorHitHeavy", 0.4 + i * 0.12)
-		mods.CameraController.shake(0.3 + i * 0.12)
-		goldRing(r, Vector3.new(b.X, b.Y - 2.8, b.Z), color, 8 + i * 3, 0.55)
-		task.wait(0.27 * r.slow)
+		sound("FloorHitHeavy", 0.4 + (i / steps) * 0.5)
+		mods.CameraController.shake(0.3 + (i / steps) * 0.5)
+		goldRing(r, Vector3.new(b.X, b.Y - 2.8, b.Z), color, 8 + i * 2, 0.55)
+		task.wait(pause * r.slow)
 	end
 end
 

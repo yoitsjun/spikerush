@@ -3932,7 +3932,7 @@ Config.Story = {
 		dante = { Title = "Skyhawks Ace", Quote = "Come on, then. Show me something worth remembering.", Color = Color3.fromRGB(150, 70, 255), Icon = "AbilityFeral", Pose = "Point", Time = 7.2, Style = "claw" },
 		-- (Style "decree", chapter 7: Gunwoo, the Emperor, his golden aura's gold; the owner: the default "is the
 		-- exact same as yejun switch it up")
-		dohwan = { Title = "The Emperor", Quote = "On my court, everyone plays the game I decide. Even you.", Color = Color3.fromRGB(240, 190, 60), Icon = "AbilityTyrant", Pose = "Arms", Time = 10.2, Style = "decree" }, -- (longer: the walk-in and the kick)
+		dohwan = { Title = "The Emperor", Quote = "On my court, everyone plays the game I decide. Even you.", Color = Color3.fromRGB(240, 190, 60), Icon = "AbilityTyrant", Pose = "Arms", Time = 10.4, Style = "decree" }, -- (longer: the walk-in and the kick)
 		kaien = { Title = "Tidebreaker", Quote = "Is this the best day ever? I think it's the best day ever!", Color = Color3.fromRGB(40, 150, 230), Icon = "AbilityTidebreaker", Pose = "Point", Time = 7.2, Style = "wave" },
 	},
 	-- A stage's FoeHold = { [character id] = { Level = 0.6, NoActive = true } } holds one of the
