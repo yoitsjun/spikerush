@@ -4521,6 +4521,18 @@ local function buildPlayer()
 	styleHead(124, "Jersey")
 	local kitRow = make("ScrollingFrame", { Position = UDim2.fromOffset(22, 152), Size = UDim2.new(1, -44, 0, 118), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new() }, stylePage)
 	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, kitRow)
+	-- (the mouse wheel over a sideways row scrolls it sideways: Roblox's wheel only scrolls up and
+	-- down, so the jersey and hair rows ignored it; the owner: "i cant use scroll wheel to move past
+	-- jerseys and stuff")
+	local function wheelSideways(row)
+		row.InputChanged:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseWheel then
+				local maxX = math.max(0, row.AbsoluteCanvasSize.X - row.AbsoluteWindowSize.X)
+				row.CanvasPosition = Vector2.new(math.clamp(row.CanvasPosition.X - input.Position.Z * 160, 0, maxX), 0)
+			end
+		end)
+	end
+	wheelSideways(kitRow)
 	local kitKeys = {}
 	for key, kit in pairs(Assets.Jerseys or {}) do
 		if type(kit) == "table" and kit.WS then
@@ -4585,6 +4597,7 @@ local function buildPlayer()
 	styleHead(478, "Hair")
 	local hairRow = make("ScrollingFrame", { Position = UDim2.fromOffset(22, 506), Size = UDim2.new(1, -44, 0, 118), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new() }, stylePage)
 	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, hairRow)
+	wheelSideways(hairRow)
 	local hairs, seenHair = {}, {}
 	for cid, row in pairs(Config.Story.Cast or {}) do
 		local hid = type(row) == "table" and tonumber(row.Hair) or nil
