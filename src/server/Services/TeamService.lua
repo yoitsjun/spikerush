@@ -156,7 +156,7 @@ local function playerEntity(plr, team)
 	local c, tier, build, brk = reg.ProfileService.characterBuild(plr)
 	local e = newEntity("P_" .. tostring(plr.UserId), plr.DisplayName, false, plr, team, tier, c.Ability, build)
 	e.breakLevel = Characters.abilityLevel(c, brk) -- breakthroughs: its ability grows (Breakthrough.ab; an awakened story card's plays below the real thing)
-	e.charId, e.charName, e.prefRole = c.Id, c.Name, c.Role
+	e.charId, e.charName, e.prefRole = c.Id, reg.ProfileService.charName(plr, c), c.Role
 	usedChars[team][c.Id] = true
 	TeamService.dealHex(e)
 	return e
@@ -1202,6 +1202,22 @@ local function addBot(team, index, role, captain, pickId, picker)
 		e.friendId = friend.id
 		e.name = friend.name
 	end
+	-- the look its player gave this character (ProfileService.lookFor): its name, a jersey, an
+	-- account's avatar in place of the friend's or the story's
+	local look = e.skinOwner and e.charId and reg.ProfileService.lookFor(e.skinOwner, e.charId) or nil
+	if look then
+		if look.a then
+			e.avatarId, e.friendId, e.storyLook = look.a, nil, nil
+			e.name = c and c.Name or e.name
+		end
+		if look.n then
+			e.charName = look.n
+			if not e.friendId then
+				e.name = look.n
+			end
+		end
+		e.lookKit = look.k
+	end
 	e.role = role
 	TeamService.dealHex(e) -- (the Halloween Match: its side's team cards, the other side's curses)
 	-- it plays at the lobby's bot level even as a lower-tier character (an S+ lobby with S
@@ -1498,7 +1514,7 @@ function TeamService.swapCharacter(plr)
 	e.ability = Characters.isAbility(c.Ability) and c.Ability or nil
 	e.build = Characters.sanitize(tier, build)
 	e.charStats = Characters.derive(tier, e.build)
-	e.charId, e.charName, e.prefRole = c.Id, c.Name, c.Role
+	e.charId, e.charName, e.prefRole = c.Id, e.player and reg.ProfileService.charName(e.player, c) or c.Name, c.Role
 	-- the role goes with the character: trade spots with the AI playing it (Lobbies.roleTrade)
 	local holder = TeamService.byRole(e.team, c.Role)
 	local trade = Lobbies.roleTrade(e.role, c.Role, holder and (holder.player and "player" or "bot") or nil)

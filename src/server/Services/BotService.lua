@@ -1414,6 +1414,10 @@ function BotService.spawn(e)
 	if e.storyLook and reg.TeamService.story then
 		StoryLook.dress(model, Story.jerseyKit(reg.TeamService.story, e.storyLook), e.storyLook, e.role)
 	end
+	-- the jersey its player picked for this character (TeamService: e.lookKit)
+	if e.lookKit then
+		StoryLook.dress(model, e.lookKit, nil, e.role or "WS")
+	end
 	model.Name = e.id
 	model:SetAttribute("EntityId", e.id)
 	model:SetAttribute("Team", e.team)

@@ -78,6 +78,7 @@ local PatchNotes = require(Shared.PatchNotes)
 local Cards = require(Shared.Cards)
 local Leaderboards = require(Shared.Leaderboards)
 local Halloween = require(Shared.Halloween)
+local Assets = require(Shared.Assets)
 local Rooms = require(Shared.Rooms)
 local Lounge = require(Shared.Lounge)
 local Story = require(Shared.Story)
@@ -238,7 +239,7 @@ local function perkOfSlot(slotKey)
 end
 
 local function newProfile()
-	local p = { v = VERSION, vp = P.StartingVP, gold = P.StartingGold, freeSpins = 0, winStreak = 0, bestStreak = 0, playTime = 0, playToday = { day = 0, secs = 0, claimed = {} }, record = { matches = 0, wins = 0, kills = 0, aces = 0, blocks = 0, mvps = 0, devWins = 0 }, levels = {}, owned = {}, equip = {}, fav = {}, autoSell = {}, receipts = {}, tutorial = { steps = {}, done = false }, teams = {}, settings = {}, perks = {}, perkIds = {}, perkCrops = {}, lucky = 0, codes = {}, daily = { last = 0, streak = 0 }, spent = { robux = 0, gifts = 0 }, mailSeen = {}, liked = false, favorited = false, boosts = {}, cards = {}, pity = Spins.newPity(), favor = {}, bundles = {}, sTickets = 0, retiredPaid = {}, patchSeen = "", patchClaimed = {}, discordCode = "", discordDone = false, fragments = {}, breaks = {}, halloween = Halloween.clean(nil), eventCur = {}, skins = {}, rooms = Rooms.clean(nil), grave = Halloween.cleanGrave(nil), giftedPasses = {}, clanColors = {}, clanColor = "White", ranked = Ranked.clean(nil, Ranked.season(os.time())), almightyMoved = true, lounge = Lounge.clean(nil, Lounge.day(os.time())), story = Story.clean(nil), missions = Missions.clean(nil, Missions.day(os.time())), mastery = {} }
+	local p = { v = VERSION, vp = P.StartingVP, gold = P.StartingGold, freeSpins = 0, winStreak = 0, bestStreak = 0, playTime = 0, playToday = { day = 0, secs = 0, claimed = {} }, record = { matches = 0, wins = 0, kills = 0, aces = 0, blocks = 0, mvps = 0, devWins = 0 }, levels = {}, owned = {}, equip = {}, fav = {}, autoSell = {}, receipts = {}, tutorial = { steps = {}, done = false }, teams = {}, settings = {}, perks = {}, perkIds = {}, perkCrops = {}, lucky = 0, codes = {}, daily = { last = 0, streak = 0 }, spent = { robux = 0, gifts = 0 }, mailSeen = {}, liked = false, favorited = false, boosts = {}, cards = {}, pity = Spins.newPity(), favor = {}, bundles = {}, sTickets = 0, retiredPaid = {}, patchSeen = "", patchClaimed = {}, discordCode = "", discordDone = false, fragments = {}, breaks = {}, halloween = Halloween.clean(nil), eventCur = {}, skins = {}, rooms = Rooms.clean(nil), grave = Halloween.cleanGrave(nil), giftedPasses = {}, clanColors = {}, clanColor = "White", ranked = Ranked.clean(nil, Ranked.season(os.time())), almightyMoved = true, lounge = Lounge.clean(nil, Lounge.day(os.time())), story = Story.clean(nil), missions = Missions.clean(nil, Missions.day(os.time())), mastery = {}, looks = {} }
 	for _, kind in ipairs(Spins.Kinds) do
 		p.owned[kind] = {}
 		for k in pairs(Spins.starters(kind)) do
@@ -363,6 +364,19 @@ local function sanitizeProfile(data)
 		for id, v in pairs(data.fav) do
 			if v == true and Roster.get(id) then
 				out.fav[id] = true
+			end
+		end
+	end
+	-- a character's own look (ProfileService.lookFor): n its name (already through the text filter),
+	-- k a team's jersey (Assets.Jerseys), a a Roblox account whose avatar it wears
+	out.looks = {}
+	if type(data.looks) == "table" then
+		for id, l in pairs(data.looks) do
+			if Roster.get(id) and type(l) == "table" then
+				local look = ProfileService.cleanLook(l)
+				if look then
+					out.looks[id] = look
+				end
 			end
 		end
 	end
@@ -702,6 +716,7 @@ local function save(plr, force)
 		equip = profile.equip,
 		char = profile.char,
 		fav = profile.fav,
+		looks = profile.looks,
 		teams = profile.teams,
 		autoSell = profile.autoSell,
 		settings = profile.settings,
@@ -1083,6 +1098,44 @@ function ProfileService.characterBuild(plr)
 end
 
 -- The skin this player shows on a character (applied and switched on), or nil.
+-- Characters' own looks (the owner, 2026-11-26: "in the characters, now allow customizing jerseys,
+-- customizing names, or putting in someones avatar id"): a name, a team's jersey and a Roblox
+-- account's avatar, each optional. Your AI teammates playing the character wear it (TeamService,
+-- BotService), and the name shows wherever the character's does, your own too.
+local LOOK_NAME_MAX = 20
+
+function ProfileService.kitOk(k)
+	local kit = type(k) == "string" and Assets.Jerseys and Assets.Jerseys[k]
+	return kit ~= nil and kit ~= false and kit.WS ~= nil
+end
+
+-- A saved look made safe, or nil when there's nothing in it.
+function ProfileService.cleanLook(l)
+	if type(l) ~= "table" then
+		return nil
+	end
+	local n = type(l.n) == "string" and l.n ~= "" and string.sub(l.n, 1, LOOK_NAME_MAX * 4) or nil
+	local k = ProfileService.kitOk(l.k) and l.k or nil
+	local a = tonumber(l.a)
+	a = (a and a == a and a > 0 and a < 2 ^ 53) and math.floor(a) or nil
+	if not (n or k or a) then
+		return nil
+	end
+	return { n = n, k = k, a = a }
+end
+
+-- The look `plr` gave this character, or nil.
+function ProfileService.lookFor(plr, charId)
+	local profile = plr and profiles[plr]
+	return profile and profile.looks and charId and profile.looks[charId] or nil
+end
+
+-- The character's name as `plr` has it (their own name for it, else its roster name).
+function ProfileService.charName(plr, c)
+	local look = c and ProfileService.lookFor(plr, c.Id)
+	return (look and look.n) or (c and c.Name) or ""
+end
+
 function ProfileService.skinFor(plr, charId)
 	local profile = profiles[plr]
 	return profile and Halloween.skinOf(profile.skins, charId) or nil
@@ -1102,7 +1155,7 @@ function ProfileService.applyActive(plr)
 		local lvl = Characters.abilityLevel(c, brk) -- (an awakened story card's plays below the real thing)
 		inst:SetAttribute("Break", lvl ~= 0 and lvl or nil)
 		inst:SetAttribute("CharId", c.Id)
-		inst:SetAttribute("CharName", c.Name)
+		inst:SetAttribute("CharName", ProfileService.charName(plr, c))
 		inst:SetAttribute("CharRole", c.Role)
 	end
 	if char then
@@ -1171,6 +1224,13 @@ function ProfileService.snapshot(plr)
 		equip = table.clone(profile.equip),
 		char = ProfileService.character(plr).Id,
 		fav = table.clone(profile.fav or {}),
+		looks = (function()
+			local out = {}
+			for id, l in pairs(profile.looks or {}) do
+				out[id] = table.clone(l)
+			end
+			return out
+		end)(),
 		teams = teamsCopy(profile),
 		autoSell = Spins.cleanAutoSell(profile.autoSell),
 		settings = profile.settings,
@@ -3071,6 +3131,101 @@ local function addSpent(plr, profile, robux, gift, sign)
 	dirty[plr] = true
 end
 
+-- Setting a character's look: "name" (filtered for everyone), "kit" (a team's key), "avatar" (a
+-- username or a user id), "reset"; "" takes one off. Yields (the filter, the name lookup).
+local lookBusy = {}
+local function setLook(plr, id, field, value)
+	local profile = ProfileService.get(plr)
+	local ch = type(id) == "string" and Roster.get(id)
+	if not profile or not ch or not owns(profile, "Char", ch.Id) then
+		return
+	end
+	if lookBusy[plr] and os.clock() - lookBusy[plr] < 1.5 then
+		push(plr, "One moment")
+		return
+	end
+	lookBusy[plr] = os.clock()
+	local cur = table.clone(profile.looks and profile.looks[ch.Id] or {})
+	local text = type(value) == "string" and string.gsub(string.gsub(value, "[%c]", ""), "^%s*(.-)%s*$", "%1") or ""
+	local notice
+	if field == "reset" then
+		cur = {}
+		notice = ch.Name .. " is back to normal"
+	elseif field == "name" then
+		if text == "" then
+			cur.n = nil
+			notice = ch.Name .. "'s name is back"
+		else
+			if utf8.len(text) == nil or utf8.len(text) > LOOK_NAME_MAX then
+				push(plr, "Names are " .. LOOK_NAME_MAX .. " letters at most")
+				return
+			end
+			local ok, res = pcall(function()
+				return TextService:FilterStringAsync(text, plr.UserId, Enum.TextFilterContext.PublicChat):GetNonChatStringForBroadcastAsync()
+			end)
+			if not ok or type(res) ~= "string" then
+				push(plr, "Roblox's text filter couldn't check it. Try again in a moment.")
+				return
+			end
+			if res ~= text then
+				push(plr, "That name didn't pass Roblox's filter")
+				return
+			end
+			cur.n = res
+			notice = ch.Name .. " is now " .. res
+		end
+	elseif field == "kit" then
+		if text == "" then
+			cur.k = nil
+			notice = ch.Name .. " takes the jersey off"
+		elseif ProfileService.kitOk(text) then
+			cur.k = text
+			notice = ch.Name .. " wears the " .. text .. " jersey"
+		else
+			return
+		end
+	elseif field == "avatar" then
+		if text == "" then
+			cur.a = nil
+			notice = ch.Name .. "'s own look is back"
+		else
+			local uid = string.match(text, "^%d+$") and tonumber(text) or nil
+			if not uid then
+				local name = string.match(text, "^@?([%w_]+)$")
+				if not name then
+					push(plr, "That isn't a username or an ID")
+					return
+				end
+				local ok, res = pcall(function()
+					return Players:GetUserIdFromNameAsync(name)
+				end)
+				uid = ok and tonumber(res) or nil
+				if not uid then
+					push(plr, "No Roblox account called " .. name)
+					return
+				end
+			end
+			if not reg.FriendService.description(uid) then
+				push(plr, "That account's avatar wouldn't load")
+				return
+			end
+			cur.a = uid
+			notice = ch.Name .. " wears that avatar now"
+		end
+	else
+		return
+	end
+	profile = ProfileService.get(plr) -- (the waits above: still here?)
+	if not profile then
+		return
+	end
+	profile.looks = profile.looks or {}
+	profile.looks[ch.Id] = ProfileService.cleanLook(cur)
+	dirty[plr] = true
+	ProfileService.applyActive(plr)
+	push(plr, notice)
+end
+
 local function onRequest(plr, kind, a, b, c)
 	local profile = ProfileService.get(plr)
 	if kind == "get" then
@@ -3081,6 +3236,10 @@ local function onRequest(plr, kind, a, b, c)
 		if Funnel.FromClient[a] then
 			Funnel.step(plr, a)
 		end
+		return
+	end
+	if kind == "look" then
+		setLook(plr, a, b, c)
 		return
 	end
 	if kind == "tz" then

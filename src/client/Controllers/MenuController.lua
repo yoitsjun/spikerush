@@ -3716,7 +3716,7 @@ local function characterCard(parent, c)
 	Gui.label(b, { Text = c.Role, display = true, TextSize = 21, TextStrokeTransparency = 0.35, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 58), Size = UDim2.fromOffset(70, 24), TextXAlignment = Enum.TextXAlignment.Right })
 	local plus = Gui.label(b, { Text = "", display = true, weight = Enum.FontWeight.Heavy, TextSize = 20, TextStrokeTransparency = 0.3, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 82), Size = UDim2.fromOffset(70, 22), TextXAlignment = Enum.TextXAlignment.Right })
 	local tag = Gui.label(b, { Text = "", display = true, TextSize = 17, TextStrokeTransparency = 0.35, Position = UDim2.new(0, 10, 1, -78), Size = UDim2.new(1, -20, 0, 20) })
-	Gui.label(b, { Text = c.Name, display = true, weight = Enum.FontWeight.Heavy, TextSize = 30, TextStrokeTransparency = 0.35, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 10, 1, -58), Size = UDim2.new(1, -20, 0, 34) })
+	local nameL = Gui.label(b, { Text = c.Name, display = true, weight = Enum.FontWeight.Heavy, TextSize = 30, TextStrokeTransparency = 0.35, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 10, 1, -58), Size = UDim2.new(1, -20, 0, 34) })
 	-- their ability under the name, in its colour (the owner, 2026-10-28, after the renames: "display
 	-- the abilities below the name. i no longer recognize any of them")
 	local ab = c.Ability and Config.Abilities[c.Ability]
@@ -3738,7 +3738,7 @@ local function characterCard(parent, c)
 	b.MouseLeave:Connect(function()
 		edge.Transparency = b:GetAttribute("Playing") and 0 or 0.55
 	end)
-	return { button = b, vp = vp, edge = edge, tag = tag, plus = plus, star = star, lock = lock, color = color, role = c.Role }
+	return { button = b, vp = vp, edge = edge, tag = tag, plus = plus, star = star, lock = lock, color = color, role = c.Role, nameL = nameL, baseName = c.Name }
 end
 
 local function openPlayer(id)
@@ -4094,6 +4094,8 @@ local function refreshPlayers(prof)
 		end
 		local mine = owns(prof, "Char", id)
 		card.lock.Visible = not mine
+		local look = mine and prof.looks and prof.looks[id] or nil
+		card.nameL.Text = (look and look.n) or card.baseName
 		card.plus.Text, card.plus.TextColor3 = Extra.breakTag(mine and prof or nil, id)
 		local playing = id == current
 		card.button:SetAttribute("Playing", playing)
@@ -4266,7 +4268,7 @@ local function buildPlayer()
 		end
 	end)
 
-	local _, setTab = Gui.tabs(panel, { { key = "Growth", text = "Growth" }, { key = "Break", text = "Breakthrough" }, { key = "Info", text = "Information" }, { key = "Profile", text = "Profile" }, { key = "Mastery", text = "Mastery" } }, { Name = "Tabs", Position = UDim2.fromOffset(16, 120), Size = UDim2.new(1, -32, 0, 52) }, function(key)
+	local _, setTab = Gui.tabs(panel, { { key = "Growth", text = "Growth" }, { key = "Break", text = "Breakthrough" }, { key = "Info", text = "Information" }, { key = "Profile", text = "Profile" }, { key = "Mastery", text = "Mastery" }, { key = "Style", text = "Style" } }, { Name = "Tabs", Position = UDim2.fromOffset(16, 120), Size = UDim2.new(1, -32, 0, 52) }, function(key)
 		click("UISelect")
 		playerTab = key
 		MenuController.refresh()
@@ -4455,6 +4457,160 @@ local function buildPlayer()
 	Extra.bio = { frame = profPage, name = bioName, line = bioLine, text = bioText }
 	-- Mastery: the character's rank and its next rank's challenges (MissionMenu fills it)
 	Extra.masteryPage = make("Frame", { Name = "Mastery", Position = UDim2.fromOffset(0, 184), Size = UDim2.new(1, 0, 1, -184), BackgroundTransparency = 1, Visible = false }, panel)
+
+	-- Style: the character's own look (the owner, 2026-11-26: "in the characters, now allow customizing
+	-- jerseys, customizing names, or putting in someones avatar id"). Your AI teammates playing it wear
+	-- it; the name shows wherever the character's does (ProfileService.lookFor)
+	local stylePage = make("Frame", { Name = "Style", Position = UDim2.fromOffset(0, 184), Size = UDim2.new(1, 0, 1, -184), BackgroundTransparency = 1, Visible = false }, panel)
+	local function styleBox(y, placeholder)
+		local box = make("TextBox", {
+			Position = UDim2.fromOffset(22, y),
+			Size = UDim2.new(1, -22 - 260, 0, 46),
+			BackgroundColor3 = Color3.fromRGB(6, 8, 16),
+			BackgroundTransparency = 0.1,
+			BorderSizePixel = 0,
+			TextColor3 = Gui.CHALK,
+			PlaceholderColor3 = Gui.DIM,
+			PlaceholderText = placeholder,
+			Text = "",
+			FontFace = Gui.body(Enum.FontWeight.Medium),
+			TextSize = 20,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ClearTextOnFocus = false,
+		}, stylePage)
+		make("UICorner", { CornerRadius = UDim.new(0, 6) }, box)
+		make("UIStroke", { Color = Gui.HAIRLINE, Thickness = 1, Transparency = 0.45, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, box)
+		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, box)
+		return box
+	end
+	local function styleHead(y, text)
+		return Gui.label(stylePage, { Text = text, display = true, weight = Enum.FontWeight.Heavy, TextSize = 22, Position = UDim2.fromOffset(22, y), Size = UDim2.new(1, -44, 0, 26) })
+	end
+	local function lookSend(field, value)
+		if selectedChar then
+			click("UISelect")
+			Net.get("Profile"):FireServer("look", selectedChar, field, value)
+		end
+	end
+	local styleNote = Gui.label(stylePage, { Text = "Your AI teammates wear this look when they play this character. The name shows on yours too.", TextSize = 15, TextColor3 = Gui.DIM, TextWrapped = true, Position = UDim2.fromOffset(22, 6), Size = UDim2.new(1, -44, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd })
+	-- the name
+	styleHead(34, "Name")
+	local nameBox = styleBox(64, "Their name")
+	local nameSave, nameSaveL = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -140, 0, 64), Size = UDim2.fromOffset(110, 46) }, "Save", 19)
+	local nameClear = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 64), Size = UDim2.fromOffset(110, 46) }, "Default", 19)
+	onClick(nameSave, function()
+		lookSend("name", nameBox.Text)
+	end)
+	nameBox.FocusLost:Connect(function(enter)
+		if enter then
+			lookSend("name", nameBox.Text)
+		end
+	end)
+	onClick(nameClear, function()
+		nameBox.Text = ""
+		lookSend("name", "")
+	end)
+	-- the jersey: every team's kit, its shirt's front on each chip
+	styleHead(124, "Jersey")
+	local kitRow = make("ScrollingFrame", { Position = UDim2.fromOffset(22, 154), Size = UDim2.new(1, -44, 0, 128), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new() }, stylePage)
+	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, kitRow)
+	local kitKeys = {}
+	for key, kit in pairs(Assets.Jerseys or {}) do
+		if type(kit) == "table" and kit.WS then
+			table.insert(kitKeys, key)
+		end
+	end
+	table.sort(kitKeys)
+	table.insert(kitKeys, 1, "")
+	local kitChips = {}
+	for i, key in ipairs(kitKeys) do
+		local b = Gui.cardButton(kitRow, { Name = key == "" and "None" or key, LayoutOrder = i, Size = UDim2.fromOffset(96, 116) })
+		local img = make("ImageLabel", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(72, 72), ScaleType = Enum.ScaleType.Stretch, Image = "" }, b)
+		if key == "" then
+			Gui.label(b, { Text = "Own clothes", TextSize = 15, TextWrapped = true, Position = UDim2.fromOffset(6, 24), Size = UDim2.new(1, -12, 0, 40), TextXAlignment = Enum.TextXAlignment.Center })
+		end
+		Gui.label(b, { Text = key == "" and "None" or key, display = true, TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 4, 1, -30), Size = UDim2.new(1, -8, 0, 22), TextXAlignment = Enum.TextXAlignment.Center })
+		local ring = make("UIStroke", { Color = Gui.SIGNAL, Thickness = 3, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		onClick(b, function()
+			lookSend("kit", key)
+		end)
+		kitChips[key] = { img = img, ring = ring }
+	end
+	-- the avatar: a Roblox account's whole look
+	styleHead(296, "Avatar")
+	local avBox = styleBox(326, "A Roblox username or user ID")
+	local avUse = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -140, 0, 326), Size = UDim2.fromOffset(110, 46) }, "Use", 19)
+	local avClear = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 326), Size = UDim2.fromOffset(110, 46) }, "Default", 19)
+	local avNow = Gui.label(stylePage, { Text = "", TextSize = 16, TextColor3 = Gui.DIM, Position = UDim2.fromOffset(22, 378), Size = UDim2.new(1, -44, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd })
+	onClick(avUse, function()
+		lookSend("avatar", avBox.Text)
+	end)
+	avBox.FocusLost:Connect(function(enter)
+		if enter then
+			lookSend("avatar", avBox.Text)
+		end
+	end)
+	onClick(avClear, function()
+		avBox.Text = ""
+		lookSend("avatar", "")
+	end)
+	local styleReset = hairButton(stylePage, { Position = UDim2.fromOffset(22, 412), Size = UDim2.fromOffset(200, 46) }, "Reset all", 19)
+	onClick(styleReset, function()
+		lookSend("reset", "")
+	end)
+	local styleLock = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 5, Visible = false }, stylePage)
+	Gui.label(styleLock, { Text = "Recruit this player to style them", display = true, TextSize = 24, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.new(1, -40, 0, 30), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6 })
+	local avNames = {} -- userId -> username (looked up once)
+	local styleFor = nil
+	function Extra.refreshStyle(prof, c, mine)
+		stylePage.Visible = playerTab == "Style"
+		if not stylePage.Visible then
+			return
+		end
+		styleLock.Visible = not mine
+		local look = prof.looks and prof.looks[c.Id] or {}
+		-- (a box the player is typing in keeps its text)
+		if styleFor ~= c.Id or not nameBox:IsFocused() then
+			nameBox.Text = look.n or ""
+		end
+		nameBox.PlaceholderText = c.Name
+		for key, chip in pairs(kitChips) do
+			local on = (look.k or "") == key
+			chip.ring.Transparency = on and 0 or 1
+			local kit = key ~= "" and Assets.Jerseys[key]
+			local set = kit and (kit[c.Role] or kit.WS)
+			if set and chip.img:GetAttribute("For") ~= c.Role then
+				-- the shirt template's front (585 x 559; the front of the torso at 231, 74)
+				chip.img.Image = "rbxassetid://" .. tostring(set.Shirt)
+				chip.img.ImageRectOffset = Vector2.new(231, 74)
+				chip.img.ImageRectSize = Vector2.new(128, 128)
+				chip.img:SetAttribute("For", c.Role)
+			end
+		end
+		if look.a then
+			local uid = look.a
+			avNow.Text = avNames[uid] and ("Wearing @" .. avNames[uid] .. "'s avatar") or "Wearing an account's avatar"
+			if avNames[uid] == nil then
+				avNames[uid] = false
+				task.spawn(function()
+					local ok, name = pcall(function()
+						return Players:GetNameFromUserIdAsync(uid)
+					end)
+					if ok and name then
+						avNames[uid] = name
+						MenuController.refresh()
+					end
+				end)
+			end
+		else
+			avNow.Text = "Wearing their own look"
+		end
+		if styleFor ~= c.Id then
+			avBox.Text = ""
+		end
+		styleFor = c.Id
+		styleNote.Visible = true
+	end
 
 	ui.player = {
 		setBadge = setBadge,
@@ -4925,8 +5081,9 @@ local function refreshPlayer(prof)
 	local color = tierColor(c.Tier)
 	local def = c.Ability and Config.Abilities[c.Ability]
 	d.setBadge(c.Tier, color, mine and maxed)
-	d.name.Text = c.Name
-	d.line.Text = string.format("%s / %d cm%s", c.Role, c.Height, def and string.format(' / <font color="#%s">%s</font>', def.Color:ToHex(), def.Name) or "")
+	local myLook = mine and prof.looks and prof.looks[c.Id] or nil
+	d.name.Text = (myLook and myLook.n) or c.Name
+	d.line.Text = ((myLook and myLook.n) and (c.Name .. " / ") or "") .. string.format("%s / %d cm%s", c.Role, c.Height, def and string.format(' / <font color="#%s">%s</font>', def.Color:ToHex(), def.Name) or "")
 	if not mine then
 		d.playL.Text = "Recruit"
 		d.playIcon.ImageColor3 = Gui.CHALK
@@ -4947,6 +5104,7 @@ local function refreshPlayer(prof)
 	d.info.Visible = playerTab == "Info"
 	Extra.bio.frame.Visible = playerTab == "Profile"
 	Extra.masteryPage.Visible = playerTab == "Mastery"
+	Extra.refreshStyle(prof, c, mine)
 	if mods.MissionMenu and mods.MissionMenu.fillMastery then
 		mods.MissionMenu.fillMastery(Extra.masteryPage, c.Id, mine)
 	end
