@@ -6226,12 +6226,15 @@ local COURT_CHOICES = { Config.Courts.Rotate }
 for _, id in ipairs(Config.Courts.Rotation) do
 	table.insert(COURT_CHOICES, id)
 end
-if Config.Courts.List[Config.Halloween.Court] then
+-- (only when it isn't in the list already: Config.Halloween.Court became Colosseum, and the second
+-- Colosseum made the arrow jump from it straight to the Winter court, past Nationals and Night
+-- Rooftop; the owner, 2026-11-26: "THERE IS NO NIGHT ROOFTOP IN THE PICKER")
+if Config.Courts.List[Config.Halloween.Court] and not table.find(COURT_CHOICES, Config.Halloween.Court) then
 	table.insert(COURT_CHOICES, Config.Halloween.Court)
 end
 -- and the Winter court (Snowfall Lodge) while the Winter event runs (the owner, 2026-11-18: "add the
 -- christmas courts to the custom lobbies"). (No new local: this file is at Lua's limit.)
-if Config.Courts.List[Config.Winter.Match.Court] and require(game:GetService("ReplicatedStorage").Shared.Winter).active() then
+if Config.Courts.List[Config.Winter.Match.Court] and not table.find(COURT_CHOICES, Config.Winter.Match.Court) and require(game:GetService("ReplicatedStorage").Shared.Winter).active() then
 	table.insert(COURT_CHOICES, Config.Winter.Match.Court)
 end
 
@@ -6496,6 +6499,7 @@ local function buildMatch()
 		for k, id in ipairs(COURT_CHOICES) do
 			if id == form.court then
 				i = k
+				break
 			end
 		end
 		form.court = COURT_CHOICES[(i - 1 + d) % #COURT_CHOICES + 1]

@@ -3717,8 +3717,8 @@ Config.Story = {
 			Kit = "Garam", -- (your teammates' jersey: StoryLook.dress)
 			FoeLevel = { 0.5, 0.8 },
 			FoeBlock = { 0.45, 0.75 },
-			Face = "riku",
-			FacePose = "Slump",
+			Face = "daon",
+			FacePose = "Cheer",
 			Stages = {
 				{ Key = "3-1", Name = "Five A.M.", Kind = "Match", MateTier = "C+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Versus = "Garam Seniors", Kit = "Seniors", As = "riku", Mates = { "daichi", "hana" }, Foes = { "kaede", "kaito", "asahi" }, Bots = "C+", Points = 7, Court = "Arena", First = { VP = 120, Gold = 2500 }, Three = { VP = 70, Gold = 2000 } },
 				{ Key = "3-2", Name = "Someone Else's Ball", Kind = "Match", MateTier = "C+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -2, Versus = "Cheongun Academy", Kit = "Cheongun", As = "riku", Mates = { "daichi", "hana" }, Foes = { "ganghyun", "elias", "marco" }, Bots = "B-", Points = 10, Court = "Arena", First = { VP = 130, Gold = 2500 }, Three = { VP = 80, Gold = 2000 } },
@@ -3789,8 +3789,8 @@ Config.Story = {
 			Kit = "Garam", -- (your teammates' jersey: StoryLook.dress)
 			FoeLevel = { 0.7, 0.9 },
 			FoeBlock = { 0.6, 0.85 },
-			Face = "riku",
-			FacePose = "Fist",
+			Face = "dante",
+			FacePose = "Point",
 			Stages = {
 				{ Key = "5-1", Name = "January", Kind = "Story", First = { VP = 140, Gold = 3000 } },
 				{ Key = "5-2", Name = "Bibs", Kind = "Match", MateTier = "B+", MateAbilities = { daichi = "RallyCry", hana = "Featherfall" }, MateWeak = -1, FoeHold = { ines = { Level = 0.5 }, arin = { Level = 0.5 }, kenji = { Level = 0.5 } }, Versus = "Red Bibs", Kit = "BibsRed", As = "riku", Mates = { "daichi", "hana" }, Foes = { "ines", "kenji", "arin" }, Bots = "A-", Points = 10, Court = "Arena", First = { VP = 160, Gold = 3500 }, Three = { VP = 100, Gold = 2500 } },
@@ -3832,8 +3832,8 @@ Config.Story = {
 			CastKits = { riku = "Herons", yejun = "Storm", kaien = "Mariners" }, -- (in this chapter's scenes: Rui's a Heron now, YeJun a Storm player)
 			FoeLevel = { 0.75, 0.95 },
 			FoeBlock = { 0.65, 0.9 },
-			Face = "riku",
-			FacePose = "Slump",
+			Face = "taesan",
+			FacePose = "Hips",
 			Stages = {
 				{ Key = "6-1", Name = "The Herons", Kind = "Story", First = { VP = 200, Gold = 4500 } },
 				{ Key = "6-2", Name = "Debut", Kind = "Match", Lock = true, MateTier = "B", MateAbilities = { taesan = "Ironclad" }, MateWeak = -4, FoeHold = { ryusei = { Level = 0.6 }, kaori = { Level = 0.6 }, mio = { Level = 0.6 } }, Versus = "Jeonju Foxes", Kit = "Foxes", As = "riku", Mates = { "taesan", "shion" }, Foes = { "ryusei", "kaori", "mio" }, Bots = "A-", Points = 12, Court = "Arena", First = { VP = 220, Gold = 5000 }, Three = { VP = 130, Gold = 3500 } },
@@ -3866,8 +3866,8 @@ Config.Story = {
 			CastKits = { riku = "Herons", yejun = "Storm", kaien = "Mariners", daichi = "Herons" },
 			FoeLevel = { 0.8, 0.97 },
 			FoeBlock = { 0.7, 0.95 },
-			Face = "riku",
-			FacePose = "Fist",
+			Face = "dohwan",
+			FacePose = "Cross",
 			Stages = {
 				{ Key = "7-1", Name = "Midseason", Kind = "Story", First = { VP = 260, Gold = 6000 } },
 				{ Key = "7-2", Name = "Wolves", Kind = "Match", MateTier = "A-", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeTiers = { ryota = "A-" }, Versus = "Cheonan Wolves", Kit = "Wolves", As = "riku", Mates = { "taesan", "shion" }, Foes = { "hinata", "seungwoo", "ryota" }, Bots = "A", Points = 15, Court = "Arena", First = { VP = 280, Gold = 6500 }, Three = { VP = 170, Gold = 4500 } },
