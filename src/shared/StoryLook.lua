@@ -94,6 +94,11 @@ end
 function StoryLook.dress(model, kitKey, id, role)
 	local kit = model and kitKey and Assets.Jerseys and Assets.Jerseys[kitKey]
 	local r = Roster.get and id and Roster.get(id)
+	-- (players only: a coach or a scout belongs to a team's kit too, but wears their own clothes;
+	-- Coach Ryu came out in the Skyhawks' #7)
+	if not r and not role then
+		return false
+	end
 	local set = kit and kit[role or (r and r.Role) or "WS"]
 	if not set then
 		return false
