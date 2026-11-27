@@ -2014,6 +2014,12 @@ local function placeRig(rig, pose, pos, yaw)
 	AC.poseModel(rig, AC.poseJoints(pose), CFrame.new(pos + Vector3.new(0, groundOffset(rig), 0)) * CFrame.Angles(0, math.rad(yaw or 0), 0))
 end
 
+-- The posed copy of your avatar the menus stand beside (nil before it's built): the Style tab's preview
+-- hides it while it shows the character instead.
+function SceneController.homeAvatar()
+	return homeRig and homeRig.model or nil
+end
+
 function SceneController.refreshHomeAvatar()
 	if homeRig then
 		homeRig.model:Destroy()

@@ -4034,6 +4034,9 @@ Config.Story = {
 		-- (the owner: "make kaien look like my friend dinobiz"; "theres too many cool calm characters
 		-- already"), copied piece by piece as it was on 2026-11-25 so it doesn't follow their account
 		kaien = { Name = "Kaien", Skin = Color3.fromRGB(248, 248, 248), Hair = 16630147, Kit = "Haeyang", Accessories = { HatAccessory = "5797139950", Shirt = 9487915610, Pants = 5882995868 } },
+		-- Kaien's twin, the sun to his sea (the owner, 2026-11-26: "laith is kaien's twin"; he'd had a
+		-- default's long hair: "yk laith is a dude right"): Kaien's face, golden hair
+		laith = { Name = "Laith", Skin = Color3.fromRGB(248, 248, 248), Hair = 18622213527 },
 		-- Sae, Haeoreum's setter (he: nonchalant, calculated, very smart): the catalog's Sae Itoshi hair (the owner: "there is itoshi sae hair on the
 		-- market just use that")
 		haeri = { Name = "Sae", Skin = Color3.fromRGB(240, 208, 186), Hair = 89964471534523, Kit = "Haeoreum" },

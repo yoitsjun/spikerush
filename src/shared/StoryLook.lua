@@ -117,9 +117,11 @@ function StoryLook.dress(model, kitKey, id, role)
 	end
 	local shirt = Instance.new("Shirt")
 	shirt.ShirtTemplate = "rbxassetid://" .. tostring(set.Shirt)
+	shirt:SetAttribute("LookKit", true)
 	shirt.Parent = model
 	local pants = Instance.new("Pants")
 	pants.PantsTemplate = "rbxassetid://" .. tostring(set.Pants)
+	pants:SetAttribute("LookKit", true)
 	pants.Parent = model
 	-- bare legs under the shorts, in the face's skin (a match bot's legs were its side's colour,
 	-- which read as long trousers)
@@ -159,18 +161,24 @@ function StoryLook.dressLook(model, kitKey, role, num)
 	end
 	local shirt = Instance.new("Shirt")
 	shirt.ShirtTemplate = "rbxassetid://" .. tostring(kit.Blank.Shirt)
+	shirt:SetAttribute("LookKit", true)
 	shirt.Parent = model
 	local pants = Instance.new("Pants")
 	pants.PantsTemplate = "rbxassetid://" .. tostring(kit.Blank.Pants)
+	pants:SetAttribute("LookKit", true)
 	pants.Parent = model
 	StoryLook.numberOn(model, math.floor(num), kit.Blank.Num)
 	return true
 end
 
--- The number on the torso, front and back (R15: the shirt's torso is the upper torso's top ~80%).
+-- The number on the torso, front and back: a thin clear plate per digit just off the torso, a stroke
+-- decal under a fill decal, tinted with the kit's colours. (Decals, not a SurfaceGui's text: that
+-- doesn't draw inside a ViewportFrame, the Style tab's preview; the owner: "putting a number also
+-- doesn't actually show up".) R15 only: the shirt's torso is the upper torso's top ~80%.
 function StoryLook.numberOn(model, num, spec)
-	local torso = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
-	if not torso then
+	local torso = model:FindFirstChild("UpperTorso")
+	local digits = Assets.JerseyDigits
+	if not torso or not torso:IsA("BasePart") or not digits then
 		return
 	end
 	for _, g in ipairs(torso:GetChildren()) do
@@ -180,30 +188,40 @@ function StoryLook.numberOn(model, num, spec)
 	end
 	local fill = Color3.fromRGB(spec.Fill[1], spec.Fill[2], spec.Fill[3])
 	local stroke = Color3.fromRGB(spec.Stroke[1], spec.Stroke[2], spec.Stroke[3])
-	local upper = torso.Name == "UpperTorso" and 0.8 or 1
-	for _, side in ipairs({ { Enum.NormalId.Front, spec.FX, spec.FY, spec.FS }, { Enum.NormalId.Back, 0.5, spec.BY, spec.BS } }) do
-		local g = Instance.new("SurfaceGui")
-		g.Name = "LookNumber"
-		g.Face = side[1]
-		g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		g.PixelsPerStud = 120
-		g.LightInfluence = 1
-		g.Parent = torso
-		local l = Instance.new("TextLabel")
-		l.BackgroundTransparency = 1
-		l.AnchorPoint = Vector2.new(0.5, 0.5)
-		l.Position = UDim2.fromScale(side[2], math.clamp(side[3] / upper, 0.1, 0.92))
-		l.Size = UDim2.fromScale(0.9, math.min(side[4] / upper * 1.15, 0.9))
-		l.Text = tostring(num)
-		l.TextScaled = true
-		l.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-		l.TextColor3 = fill
-		l.Parent = g
-		local st = Instance.new("UIStroke")
-		st.Color = stroke
-		st.Thickness = 3
-		st.LineJoinMode = Enum.LineJoinMode.Miter
-		st.Parent = l
+	local text = tostring(num)
+	local sx, sy, sz = torso.Size.X, torso.Size.Y, torso.Size.Z
+	local upper = 0.8
+	for _, side in ipairs({ { front = true, fx = spec.FX, fy = spec.FY, fs = spec.FS }, { front = false, fx = 0.5, fy = spec.BY, fs = spec.BS } }) do
+		local h = math.min(side.fs / upper, 0.85) * sy * 1.05
+		local w = h * 128 / 192
+		local step = w * 0.86
+		local total = step * (#text - 1) + w
+		local y = sy / 2 - math.clamp(side.fy / upper, 0.15, 0.9) * sy
+		-- (the viewer's left is the torso's +X from the front, its -X from the back; on a part turned
+		-- round, its own +X again)
+		local frame = side.front and (torso.CFrame * CFrame.new((0.5 - side.fx) * sx, y, -sz / 2 - 0.02)) or (torso.CFrame * CFrame.new(0, y, sz / 2 + 0.02) * CFrame.Angles(0, math.pi, 0))
+		for i = 1, #text do
+			local n = tonumber(string.sub(text, i, i))
+			local plate = Instance.new("Part")
+			plate.Name = "LookNumber"
+			plate.Transparency = 1
+			plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.Massless = false, false, false, true
+			plate.Size = Vector3.new(w, h, 0.05)
+			plate.CFrame = frame * CFrame.new(total / 2 - w / 2 - (i - 1) * step, 0, 0)
+			plate.Anchored = torso.Anchored
+			for _, layer in ipairs({ { digits.Stroke[n + 1], stroke, 1 }, { digits.Fill[n + 1], fill, 2 } }) do
+				local d = Instance.new("Decal")
+				d.Face = Enum.NormalId.Front
+				d.Texture = "rbxassetid://" .. tostring(layer[1])
+				d.Color3 = layer[2]
+				d.ZIndex = layer[3]
+				d.Parent = plate
+			end
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1 = torso, plate
+			weld.Parent = plate
+			plate.Parent = torso
+		end
 	end
 end
 

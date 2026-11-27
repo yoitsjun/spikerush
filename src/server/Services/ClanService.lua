@@ -35,6 +35,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local StoryLook = require(Shared.StoryLook)
 local Net = require(Shared.Net)
 local Clans = require(Shared.Clans)
 
@@ -941,7 +942,47 @@ end
 local dressed = {} -- player -> { char, key, original (their own description) }
 local dressing = {} -- player -> true while a description is being applied
 
+-- Your own character's jersey (the owner, 2026-11-26: "if its the character you're controlling, you
+-- can slap on a jersey"): the Style tab's jersey and number, put straight on (they're images, not
+-- catalog clothing a description can carry); your own clothes wait aside and come back after.
+local function undressLook(char, d)
+	for _, x in ipairs(char:GetDescendants()) do
+		if x.Name == "LookNumber" or ((x:IsA("Shirt") or x:IsA("Pants")) and x:GetAttribute("LookKit")) then
+			x:Destroy()
+		end
+	end
+	for _, x in ipairs(d.stash or {}) do
+		x.Parent = char
+	end
+end
+
+local function dressLook(plr, char, key, look)
+	local d = dressed[plr]
+	if d and d.look then
+		undressLook(char, d)
+		d = nil
+	end
+	local stash = {}
+	for _, x in ipairs(char:GetChildren()) do
+		if x:IsA("Shirt") or x:IsA("Pants") or x:IsA("ShirtGraphic") then
+			x.Parent = nil
+			table.insert(stash, x)
+		end
+	end
+	StoryLook.dressLook(char, look.k, plr:GetAttribute("CharRole") or "WS", look.u)
+	dressed[plr] = { char = char, key = key, look = true, stash = stash }
+end
+
 local function dress(plr, hum, char, key, shirt, pants)
+	local was = dressed[plr]
+	if was and was.look then
+		-- (out of your own character's jersey first: the team's goes on over your own clothes)
+		undressLook(char, was)
+		dressed[plr] = nil
+		if not key then
+			return
+		end
+	end
 	dressing[plr] = true
 	task.spawn(function()
 		local d = dressed[plr]
@@ -983,7 +1024,14 @@ local function dressTick()
 			local shirt, pants = plr:GetAttribute("ClanShirt"), plr:GetAttribute("ClanPants")
 			local playing = TS.inMatch and TS.entityForPlayer(plr) ~= nil
 			local key = (playing and (shirt or pants)) and (tostring(shirt) .. "/" .. tostring(pants)) or nil
-			if key ~= (d and d.key) then
+			-- no team jersey: your character's own (the Style tab), when it has one
+			local look = playing and not key and reg.ProfileService.lookFor(plr, plr:GetAttribute("CharId")) or nil
+			if look and look.k and reg.ProfileService.kitOk(look.k) then
+				local lookKey = "look/" .. look.k .. "/" .. tostring(look.u)
+				if lookKey ~= (d and d.key) then
+					dressLook(plr, char, lookKey, look)
+				end
+			elseif key ~= (d and d.key) then
 				dress(plr, hum, char, key, shirt, pants)
 			end
 		end

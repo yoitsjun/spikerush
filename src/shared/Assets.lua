@@ -736,6 +736,14 @@ end
 -- Blank: the kit with no number, and where its numbers go (fractions of the torso's front and back)
 -- and their colours, for a player's own number (the Style tab; StoryLook.dressLook)
 -- StoryLook.dress puts them on.
+-- A player's own jersey number (the Style tab; StoryLook.numberOn): white digits 0-9 in the kits' number
+-- face, a fill and a fatter stroke of each, tinted with the kit's colours (tools/jerseys/digits.py).
+-- Image ids, [n + 1] for the digit n.
+Assets.JerseyDigits = {
+	Fill = { 132747412743142, 124334158392550, 129218618847697, 118626191793078, 129766529209727, 131725392605919, 120092355760507, 127217554098136, 131692405242335, 79614309870221 },
+	Stroke = { 107083425331354, 88658072305571, 70694597368593, 113219045349460, 137468841671514, 127123066329269, 86499440088421, 137155370283830, 108911603041286, 111502272858771 },
+}
+
 Assets.Jerseys = {
 	Baekho = { WS = { Shirt = 94335406449544, Pants = 73466330496659 }, MB = { Shirt = 125268865192976, Pants = 116657225295806 }, SE = { Shirt = 102789395118006, Pants = 132483193440026 }, Blank = { Shirt = 81953788893221, Pants = 97847090677252, Num = { Fill = { 245, 245, 245 }, Stroke = { 11, 11, 13 }, FX = 0.5, FY = 0.594, FS = 0.5, BY = 0.516, BS = 0.625 } } },
 	Crowns = { WS = { Shirt = 96388475199217, Pants = 112358971675052 }, MB = { Shirt = 119963438379088, Pants = 71610497644654 }, SE = { Shirt = 122021694219273, Pants = 115133838030345 }, Blank = { Shirt = 105345849686777, Pants = 131300920969260, Num = { Fill = { 240, 190, 60 }, Stroke = { 24, 10, 12 }, FX = 0.5, FY = 0.672, FS = 0.391, BY = 0.516, BS = 0.516 } } }, -- (Gunwoo's Ulsan Crowns, chapter 7)

@@ -4638,16 +4638,23 @@ local function buildPlayer()
 					d:Destroy()
 				end
 			end
-			-- standing on the origin, facing the camera (an R15 rig faces -Z)
+			-- standing on the origin; the camera in front of it (the side its root faces), the whole
+			-- figure in frame with room round it
 			model:PivotTo(CFrame.identity)
+			local root = model:FindFirstChild("HumanoidRootPart")
+			local look = root and root.CFrame.LookVector or Vector3.new(0, 0, -1)
+			look = Vector3.new(look.X, 0, look.Z).Unit
 			local cf, size = model:GetBoundingBox()
 			pv.center = cf.Position
 			model.Parent = preview
 			pv.model = model
 			pv.yaw = 0
 			pvPose()
-			local h = math.max(size.Y, 4)
-			pvCam.CFrame = CFrame.lookAt(pv.center + Vector3.new(0, h * 0.04, -h * 2.05), pv.center)
+			local h = math.clamp(size.Y, 4, 9)
+			local aspect = preview.AbsoluteSize.Y > 0 and preview.AbsoluteSize.X / preview.AbsoluteSize.Y or 0.8
+			-- (the figure's height over a 30-degree view, with a margin; a narrow frame needs more room)
+			local dist = h * 1.25 / (2 * math.tan(math.rad(15))) / math.min(1, aspect * 1.6)
+			pvCam.CFrame = CFrame.lookAt(pv.center + look * dist + Vector3.new(0, h * 0.05, 0), pv.center)
 		end)
 	end
 	preview.InputBegan:Connect(function(input)
@@ -4667,18 +4674,20 @@ local function buildPlayer()
 			pv.drag = nil
 		end
 	end)
-	-- your own avatar hides behind it while the tab is open
+	-- your own avatar (and the menus' posed copy of it) hides behind it while the tab is open
 	local hiding = false
 	RunService.RenderStepped:Connect(function()
 		local want = preview.Visible and preview:IsDescendantOf(game) and pageRoot.Visible
 		if not want and not hiding then
 			return
 		end
-		local char = player.Character
-		if char then
-			for _, d in ipairs(char:GetDescendants()) do
-				if d:IsA("BasePart") or d:IsA("Decal") then
-					d.LocalTransparencyModifier = want and 1 or 0
+		local home = mods.SceneController and mods.SceneController.homeAvatar and mods.SceneController.homeAvatar()
+		for _, model in ipairs({ player.Character or false, home or false }) do
+			if model then
+				for _, d in ipairs(model:GetDescendants()) do
+					if d:IsA("BasePart") or d:IsA("Decal") then
+						d.LocalTransparencyModifier = want and 1 or 0
+					end
 				end
 			end
 		end
