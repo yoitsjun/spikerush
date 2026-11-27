@@ -1084,54 +1084,70 @@ local function glide(r, h, a, c, b, dur, faceFn)
 	return false
 end
 
--- Laith's flight, as his reference: a sky filling the screen, blue going to sun-gold, and him rushing
--- at the camera tucked, one arm out, in a sun's glow, speed lines streaming past; then past the lens
--- (the owner: "when laith is flying in its all gray": the Arena's indoors)
+-- Laith's leap (the owner, 2026-11-26: "when laith is flying in its all gray" (the Arena's indoors),
+-- then, with a picture of a player's silhouette rising into a huge sun through the clouds: "he jumps
+-- high from the sky into the sun, then he comes back down"): a sky of its own filling the screen, pale
+-- blue going white round a huge sun high in the middle, banks of cloud sinking past as we rise with
+-- him; him a dark silhouette leaping up from below, tucked, one arm reaching for the sun, a white trail
+-- under him, shrinking into the light until the sun blooms over everything. Then the fall (sunSea).
 local function skyFlight(r, root, model, color, dur)
 	local vs = viewport()
 	local sky = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 20 }, root)
-	make("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 84, 190)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(110, 170, 240)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 214, 150)) }) }, sky)
-	-- the sun, high and to the right
-	local sun = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.78, 0.2), Size = UDim2.fromOffset(px(520), px(520)), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = Color3.fromRGB(255, 236, 180), ImageTransparency = 0.1, ZIndex = 21 }, sky)
-	tween(sun, dur * r.slow, { Rotation = 25 })
-	-- clouds rushing past: soft white blobs thrown outward from the middle
+	make("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(236, 240, 246)), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(170, 192, 214)), ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 150, 180)) }) }, sky)
+	-- the sun: a white disc in a wide warm glow, high in the middle
+	local sunAt = Vector2.new(vs.X * 0.56, vs.Y * 0.2)
+	local halo = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(sunAt.X, sunAt.Y), Size = UDim2.fromOffset(px(900), px(900)), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = color:Lerp(WHITE, 0.65), ImageTransparency = 0.25, ZIndex = 21 }, sky)
+	local disc = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(sunAt.X, sunAt.Y), Size = UDim2.fromOffset(px(230), px(230)), BackgroundColor3 = Color3.fromRGB(255, 252, 240), BorderSizePixel = 0, ZIndex = 22 }, sky)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, disc)
+	tween(halo, dur * r.slow, { Size = UDim2.fromOffset(px(1400), px(1400)), Rotation = 20 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	-- clouds: big soft banks along the bottom and the sides, sinking away as we rise
 	local rng = r.rng
-	task.spawn(function()
-		local t0 = os.clock()
-		while alive(r) and sky.Parent and os.clock() - t0 < dur * r.slow do
-			local ang = rng:NextNumber(0, math.pi * 2)
-			local dir = Vector2.new(math.cos(ang), math.sin(ang))
-			local from = vs / 2 + dir * px(60)
-			local to = vs / 2 + dir * (vs.Magnitude * 0.7)
-			local isCloud = rng:NextNumber() < 0.35
-			local f
-			if isCloud then
-				local s = px(rng:NextNumber(60, 140))
-				f = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(s * 1.8, s), BackgroundColor3 = WHITE, BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 22 }, sky)
-				make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
-				tween(f, 0.55 * r.slow, { Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(s * 5, s * 2.8), BackgroundTransparency = 0.7 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			else
-				local len = px(rng:NextNumber(90, 220))
-				f = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(len, px(3)), Rotation = math.deg(ang), BackgroundColor3 = WHITE, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 23 }, sky)
-				tween(f, 0.3 * r.slow, { Position = UDim2.fromOffset(to.X, to.Y), BackgroundTransparency = 0.9 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			end
-			later(0.6 * r.slow, f)
-			task.wait(0.025)
+	local clouds = {}
+	for i = 1, 16 do
+		local left = i % 2 == 0
+		local x = left and rng:NextNumber(-0.1, 0.35) or rng:NextNumber(0.65, 1.1)
+		if i <= 6 then
+			x = rng:NextNumber(-0.05, 1.05) -- (the bank along the bottom)
 		end
-	end)
-	-- him, in a viewport of his own, with his sun's glow behind
-	local glow = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(px(120), px(120)), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = color, ZIndex = 24 }, sky)
+		local y = i <= 6 and rng:NextNumber(0.82, 1.05) or rng:NextNumber(0.35, 1.0)
+		local s = px(rng:NextNumber(220, 460))
+		local c = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(x, 0, y, 0), Size = UDim2.fromOffset(s * 1.6, s), BackgroundColor3 = WHITE, BackgroundTransparency = rng:NextNumber(0.05, 0.3), BorderSizePixel = 0, ZIndex = 23 }, sky)
+		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, c)
+		make("UIGradient", { Rotation = 90, Color = ColorSequence.new(WHITE, Color3.fromRGB(200, 210, 225)) }, c)
+		table.insert(clouds, c)
+		tween(c, dur * r.slow, { Position = UDim2.new(x + (x < 0.5 and -0.08 or 0.08), 0, y + rng:NextNumber(0.5, 0.8), 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	end
+	-- the trail under him
+	local trail = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = WHITE, BackgroundTransparency = 0.1, BorderSizePixel = 0, Size = UDim2.fromOffset(px(10), 0), ZIndex = 24 }, sky)
+	make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, trail)
+	-- him, a silhouette in a viewport of his own
 	local rig = cloneRig(model)
 	if not rig then
 		return sky
 	end
-	local vp = make("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(170, 160, 150), LightColor = Color3.fromRGB(255, 230, 180), LightDirection = Vector3.new(-0.4, -0.6, 0.6), ZIndex = 25 }, sky)
+	for _, d in ipairs(rig.model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Color = Color3.fromRGB(18, 18, 24)
+			d.Material = Enum.Material.SmoothPlastic
+			if d:IsA("MeshPart") then
+				d.TextureID = ""
+			end
+		elseif d:IsA("Decal") or d:IsA("Shirt") or d:IsA("Pants") or d:IsA("ShirtGraphic") or d:IsA("SurfaceAppearance") then
+			d:Destroy()
+		end
+	end
+	local vp = make("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(30, 30, 40), LightColor = Color3.fromRGB(40, 40, 50), ZIndex = 25 }, sky)
 	local cam = make("Camera", { FieldOfView = 50 }, vp)
 	vp.CurrentCamera = cam
-	cam.CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0, 1))
+	cam.CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0.35, 1))
 	local AC = mods.AnimationController
 	AC.poseModel(rig, AC.poseJoints("SunFall") or {}, CFrame.identity)
 	rig.model.Parent = vp
+	-- where the sun is, in the viewport's world: he leaps for it
+	local sunRay = cam:ViewportPointToRay(sunAt.X, sunAt.Y)
+	local goal = sunRay.Origin + sunRay.Direction * 90
+	local start = Vector3.new(0.6, -4.2, 9)
+	local launch = nil
 	local t0 = os.clock()
 	local conn
 	conn = RunService.RenderStepped:Connect(function()
@@ -1140,16 +1156,25 @@ local function skyFlight(r, root, model, color, dur)
 			return
 		end
 		local k = math.clamp((os.clock() - t0) / (dur * r.slow), 0, 1)
-		local e = k * k * k
-		-- from far away and below, rushing up at the lens, past its left shoulder at the end
-		local z = 70 - 68 * e
-		local p = Vector3.new(-1.2 * e + math.sin(k * 6) * 0.3, -3 + 2.2 * e + math.sin(k * 9) * 0.25, z)
-		-- facing the camera (a rig faces -Z; the camera looks +Z from the origin), leaning into the flight
-		rig.model:PivotTo(CFrame.new(p) * CFrame.Angles(math.rad(-25), 0, math.rad(math.sin(k * 5) * 8)))
+		-- fast off the ground, slowing as he nears the sun
+		local e = 1 - (1 - k) ^ 3
+		local p = start:Lerp(goal, e)
+		-- his back to us, leaning up into the leap, turning slowly
+		rig.model:PivotTo(CFrame.new(p) * CFrame.Angles(0, math.rad(180 + 20 * k), 0) * CFrame.Angles(math.rad(35 - 25 * k), 0, math.rad(-8)))
 		local sp = cam:WorldToViewportPoint(p)
-		local size = px(120) + px(1600) * e
-		glow.Position = UDim2.fromOffset(sp.X, sp.Y)
-		glow.Size = UDim2.fromOffset(size, size)
+		launch = launch or Vector2.new(sp.X, vs.Y + px(40))
+		local d = launch - Vector2.new(sp.X, sp.Y)
+		trail.Position = UDim2.fromOffset(sp.X, sp.Y + px(30) * (1 - e))
+		trail.Size = UDim2.fromOffset(px(10) * (1 - 0.7 * e), d.Magnitude)
+		trail.Rotation = math.deg(math.atan2(-d.X, d.Y))
+	end)
+	-- the sun takes him: it blooms over everything at the end
+	task.delay((dur - 0.45) * r.slow, function()
+		if alive(r) and sky.Parent then
+			local bloom = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 250, 235), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 26 }, sky)
+			tween(bloom, 0.4 * r.slow, { BackgroundTransparency = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			tween(disc, 0.4 * r.slow, { Size = UDim2.fromOffset(px(1600), px(1600)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end
 	end)
 	return sky
 end
@@ -1204,7 +1229,7 @@ local function sunSea(r, def, stage, laith, kaien, root, flashLayer)
 	local flames = sunTrail(r, lRoot, gold)
 
 	task.spawn(function()
-		-- 1. the flight: at the camera, tucked, one arm out, and past it (a sky of its own)
+		-- 1. the leap: up into the sun (a sky of its own)
 		local skyLayer = skyFlight(r, root, lModel, gold, SUNSEA.Pass - SUNSEA.Fly)
 		sound("SpeedWhoosh", 0.6)
 		task.delay((SUNSEA.Pass - SUNSEA.Fly - 0.5) * r.slow, sound, "SpeedWhoosh", 0.9)
