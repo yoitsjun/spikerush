@@ -142,6 +142,45 @@ function StoryLook.dress(model, kitKey, id, role)
 	return true
 end
 
+-- Accessories that didn't attach to the body (an avatar's item with no matching attachment lands
+-- where its asset was made, hundreds of studs off: the owner's "8bxf" had one, and the Style tab's
+-- preview framed it and showed nothing). Gone, so a model is only its body and what's on it.
+function StoryLook.dropStrays(model)
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	for _, acc in ipairs(model:GetChildren()) do
+		if acc:IsA("Accessory") then
+			local handle = acc:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") and (handle.Position - root.Position).Magnitude > 9 then
+				acc:Destroy()
+			end
+		end
+	end
+end
+
+-- The body's height and middle (head top to feet, from the root), not the bounding box: an odd
+-- accessory can stretch that far past the figure.
+function StoryLook.bodyBox(model)
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return nil
+	end
+	local top, bottom = -math.huge, math.huge
+	for _, n in ipairs({ "Head", "LeftFoot", "RightFoot", "UpperTorso", "LowerTorso" }) do
+		local p = model:FindFirstChild(n)
+		if p and p:IsA("BasePart") then
+			top = math.max(top, p.Position.Y + p.Size.Y / 2)
+			bottom = math.min(bottom, p.Position.Y - p.Size.Y / 2)
+		end
+	end
+	if top == -math.huge then
+		return Vector3.new(root.Position.X, root.Position.Y, root.Position.Z), 5
+	end
+	return Vector3.new(root.Position.X, (top + bottom) / 2, root.Position.Z), top - bottom
+end
+
 -- A player's own look for a character (the Style tab): the team's jersey, and their own number on it
 -- (the kit with no number, Blank, and the number laid over the torso in the kit's colours). Without a
 -- number, the role's own kit.

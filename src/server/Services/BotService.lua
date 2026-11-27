@@ -1419,6 +1419,7 @@ function BotService.spawn(e)
 			d:Destroy()
 		end
 	end
+	StoryLook.dropStrays(model) -- (an avatar's accessory that didn't attach would float off across the hall)
 	-- a story face in its team's jersey: the other team the stage's, yours your chapter's
 	-- (Story.jerseyKit; StoryLook.dress)
 	if e.storyLook and reg.TeamService.story then

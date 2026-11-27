@@ -4706,16 +4706,19 @@ local function buildPlayer()
 			-- standing on the origin; the camera in front of it (the side its root faces), the whole
 			-- figure in frame with room round it
 			model:PivotTo(CFrame.identity)
+			local SL = require(Shared.StoryLook)
+			SL.dropStrays(model)
 			local root = model:FindFirstChild("HumanoidRootPart")
 			local look = root and root.CFrame.LookVector or Vector3.new(0, 0, -1)
 			look = Vector3.new(look.X, 0, look.Z).Unit
-			local cf, size = model:GetBoundingBox()
-			pv.center = cf.Position
+			-- (framed on the body, not the bounding box: see StoryLook.bodyBox)
+			local mid, bodyH = SL.bodyBox(model)
+			pv.center = mid or Vector3.new(0, 3, 0)
 			model.Parent = preview
 			pv.model = model
 			pv.yaw = 0
 			pvPose()
-			local h = math.clamp(size.Y, 4, 9)
+			local h = math.clamp((bodyH or 5) + 1.2, 4, 9)
 			local aspect = preview.AbsoluteSize.Y > 0 and preview.AbsoluteSize.X / preview.AbsoluteSize.Y or 0.8
 			-- (the figure's height over a 30-degree view, with a margin; a narrow frame needs more room)
 			local dist = h * 1.25 / (2 * math.tan(math.rad(15))) / math.min(1, aspect * 1.6)
