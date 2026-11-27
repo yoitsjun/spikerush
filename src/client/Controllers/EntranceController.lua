@@ -1097,7 +1097,7 @@ local function skyFlight(r, root, model, color, dur)
 	local sky = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 20 }, root)
 	make("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(236, 240, 246)), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(170, 192, 214)), ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 150, 180)) }) }, sky)
 	-- the sun: a white disc in a wide warm glow, high in the middle
-	local sunAt = Vector2.new(vs.X * 0.56, vs.Y * 0.2)
+	local sunAt = Vector2.new(vs.X * 0.6, vs.Y * 0.22)
 	local halo = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(sunAt.X, sunAt.Y), Size = UDim2.fromOffset(px(900), px(900)), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = color:Lerp(WHITE, 0.65), ImageTransparency = 0.25, ZIndex = 21 }, sky)
 	local disc = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(sunAt.X, sunAt.Y), Size = UDim2.fromOffset(px(230), px(230)), BackgroundColor3 = Color3.fromRGB(255, 252, 240), BorderSizePixel = 0, ZIndex = 22 }, sky)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, disc)
@@ -1129,7 +1129,7 @@ local function skyFlight(r, root, model, color, dur)
 	end
 	for _, d in ipairs(rig.model:GetDescendants()) do
 		if d:IsA("BasePart") then
-			d.Color = Color3.fromRGB(18, 18, 24)
+			d.Color = Color3.new(0, 0, 0) -- (black against the sun: the owner, "outlined in black in contrast to the sun")
 			d.Material = Enum.Material.SmoothPlastic
 			if d:IsA("MeshPart") then
 				d.TextureID = ""
@@ -1138,7 +1138,7 @@ local function skyFlight(r, root, model, color, dur)
 			d:Destroy()
 		end
 	end
-	local vp = make("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(30, 30, 40), LightColor = Color3.fromRGB(40, 40, 50), ZIndex = 25 }, sky)
+	local vp = make("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.new(0, 0, 0), LightColor = Color3.new(0, 0, 0), ZIndex = 25 }, sky)
 	local cam = make("Camera", { FieldOfView = 50 }, vp)
 	vp.CurrentCamera = cam
 	cam.CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0.35, 1))
@@ -1148,7 +1148,9 @@ local function skyFlight(r, root, model, color, dur)
 	-- where the sun is, in the viewport's world: he leaps for it
 	local sunRay = cam:ViewportPointToRay(sunAt.X, sunAt.Y)
 	local goal = sunRay.Origin + sunRay.Direction * 90
-	local start = Vector3.new(0.6, -4.2, 9)
+	-- (from the lower left, arcing up across into the sun: the owner, "make laith fly in from the left";
+	-- the camera looks along +Z, so the screen's left is +X)
+	local start = Vector3.new(4.6, -4.4, 11)
 	local launch = nil
 	local t0 = os.clock()
 	local conn
@@ -1160,9 +1162,13 @@ local function skyFlight(r, root, model, color, dur)
 		local k = math.clamp((os.clock() - t0) / (dur * r.slow), 0, 1)
 		-- fast off the ground, slowing as he nears the sun
 		local e = 1 - (1 - k) ^ 3
-		local p = start:Lerp(goal, e)
-		-- his back to us, leaning up into the leap, turning slowly
-		rig.model:PivotTo(CFrame.new(p) * CFrame.Angles(0, math.rad(180 + 20 * k), 0) * CFrame.Angles(math.rad(35 - 25 * k), 0, math.rad(-8)))
+		-- an arc: out to the left first, then up and across into the sun
+		local via = Vector3.new(start.X + 2, (start.Y + goal.Y) * 0.35, (start.Z + goal.Z) * 0.3)
+		local p = start:Lerp(via, e):Lerp(via:Lerp(goal, e), e)
+		local ahead = (via:Lerp(goal, e) - start:Lerp(via, e))
+		ahead = ahead.Magnitude > 0.01 and ahead.Unit or Vector3.new(0, 1, 0)
+		-- head first along the arc, the reaching arm leading
+		rig.model:PivotTo(CFrame.lookAt(p, p + ahead) * CFrame.Angles(math.rad(-70), 0, math.rad(10 * math.sin(k * 4))))
 		local sp = cam:WorldToViewportPoint(p)
 		launch = launch or Vector2.new(sp.X, vs.Y + px(40))
 		local d = launch - Vector2.new(sp.X, sp.Y)
@@ -1253,9 +1259,10 @@ local function sunSea(r, def, stage, laith, kaien, root, flashLayer)
 		end
 		-- 3. the fall and the wave, together
 		r.shot = "wide"
-		-- (under the Arena's roof: it's indoors)
-		local fallFrom = L + back * 22 + Vector3.new(0, 30, 0)
-		local fallVia = L + back * 8 + Vector3.new(0, 18, 0)
+		-- (under the Arena's roof: it's indoors; down from the screen's left, the net's side, as he went
+		-- up across it)
+		local fallFrom = L + toNet * 20 + Vector3.new(0, 28, 0)
+		local fallVia = L + toNet * 7 + Vector3.new(0, 16, 0)
 		lh.cf = CFrame.new(fallFrom)
 		mods.AnimationController.playAction(laith.id, "SunFall")
 		pcall(mods.VFXController.diveStart, laith.id, fallFrom, fallVia, L)
