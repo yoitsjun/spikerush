@@ -1043,7 +1043,9 @@ end
 -- shot: he falls out of the sky like the sun as the Tsunami carries Kaien in from behind their end line,
 -- and they land together (his sun blast, the wave breaking). They walk to each other and bump fists in a
 -- burst of gold and blue, and both name cards come in, Kaien's left and Laith's right.
-local SUNSEA = { Fly = 0.45, Pass = 2.15, Fall = 2.45, Land = 3.95, Meet = 4.6, Bump = 6.0, CutIn = 6.75, Out = 9.65, Done = 10.0 }
+-- (quick: about as long as the others; the owner, "this should be quick and snappy", "right now its the
+-- longest animation by far")
+local SUNSEA = { Fly = 0.3, Pass = 1.15, Fall = 1.25, Land = 2.15, Meet = 2.6, Bump = 3.55, CutIn = 4.05, Out = 6.85, Done = 7.15 }
 local SEA = Color3.fromRGB(40, 150, 230)
 
 local function sunTrail(r, root, color)
@@ -1310,11 +1312,11 @@ local function sunSea(r, def, stage, laith, kaien, root, flashLayer)
 			r.shot = "pair"
 			local lTo, kTo = m - dir * 1.35, m + dir * 1.35
 			task.spawn(function()
-				glide(r, kh, K, (K + kTo) / 2, kTo, 1.1, function()
+				glide(r, kh, K, (K + kTo) / 2, kTo, 0.75, function()
 					return CFrame.lookAt(Vector3.zero, -dir)
 				end)
 			end)
-			glide(r, lh, L, (L + lTo) / 2, lTo, 1.1, function()
+			glide(r, lh, L, (L + lTo) / 2, lTo, 0.75, function()
 				return CFrame.lookAt(Vector3.zero, dir)
 			end)
 			if not at(r, SUNSEA.Bump - 0.12) then

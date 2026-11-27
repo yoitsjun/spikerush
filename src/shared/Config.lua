@@ -3942,7 +3942,7 @@ Config.Story = {
 		-- (Style "sunsea": Laith and Kaien's together, the Mariners' (the owner, 2026-11-26): he flies at the
 		-- camera and falls out of the sky as Kaien rides the wave in; they land together and bump fists;
 		-- both name cards. With: his partner's id)
-		laith = { Title = "The Sun Spiker", Quote = "Fast is a speed.", Color = Color3.fromRGB(255, 150, 40), Icon = "AbilityCorona", Pose = "Fist", Time = 10.4, Style = "sunsea", With = "kaien" },
+		laith = { Title = "The Sun Spiker", Quote = "Fast is a speed.", Color = Color3.fromRGB(255, 150, 40), Icon = "AbilityCorona", Pose = "Fist", Time = 7.5, Style = "sunsea", With = "kaien" },
 	},
 	-- A stage's FoeHold = { [character id] = { Level = 0.6, NoActive = true } } holds one of the
 	-- other team back (the owner, 2026-11-14, on YeJun's first story match: "this should be a weaker
