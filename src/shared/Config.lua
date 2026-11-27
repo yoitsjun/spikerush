@@ -1376,6 +1376,11 @@ Config.Codes = {
 	jaja = { EventCur = { Snow = 100 }, Event = "Winter" },
 	volleyballevolved = { EventCur = { Snow = 100 }, Event = "Winter" },
 	merrychristmas = { EventCur = { Snow = 150 }, Event = "Winter" },
+	-- Update 4, The Emperor (the owner, 2026-11-27: "3 codes not too op"): about a recruit's worth each,
+	-- nothing like the Fresh Start's
+	theemperor = { VP = 200, Gold = 2000 },
+	sunandsea = { Gold = 3000, Lucky = 1 },
+	goquiet = { VP = 150, BoostLuck = 15 * 60 },
 }
 
 -- Daily rewards (the owner: "daily rewards for group members only"): members of the group that

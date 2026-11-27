@@ -3282,8 +3282,14 @@ do
 	local jaja = Economy.code("JAJA", W0.Starts + 60)
 	check(eventCodes == 3 and Economy.code("jaja", W0.Starts - 60) == nil and select(2, Economy.code("jaja", W0.Ends + 60)) == "expired" and jaja and jaja.EventCur.Snow == 100 and jaja.VP == 0 and jaja.Gold == 0 and jaja.Lucky == 0,
 		"the Winter codes pay only Snowflakes, and only while the event runs", tostring(eventCodes))
-	check(g1 and g1.VP == 1500 and n == 1 and Economy.code("fresh start") ~= nil and Economy.code("HolyS+") == nil and Economy.code("adminabuse") == nil and Economy.code("Colosseum") == nil and Economy.code("Story Mode") == nil,
-		"only FRESHSTART is live (the owner, 2026-11-14: \"cut all the other codes. leave 1 code, freshstart\"), in any case, spaces ignored")
+	-- (and Update 4's three, the owner, 2026-11-27: "3 codes not too op": each well under FRESHSTART)
+	local small = true
+	for _, key in ipairs({ "theemperor", "sunandsea", "goquiet" }) do
+		local g = Economy.code(key)
+		small = small and g ~= nil and g.VP <= 300 and g.Gold <= 3000 and g.Lucky <= 1
+	end
+	check(g1 and g1.VP == 1500 and n == 4 and small and Economy.code("The Emperor") ~= nil and Economy.code("fresh start") ~= nil and Economy.code("HolyS+") == nil and Economy.code("adminabuse") == nil and Economy.code("Colosseum") == nil and Economy.code("Story Mode") == nil,
+		"FRESHSTART and Update 4's three small codes are live (the owner: \"leave 1 code, freshstart\", then \"3 codes not too op\"), in any case, spaces ignored")
 end
 
 print("== feints get past blocks and break a low guard ==")

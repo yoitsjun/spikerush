@@ -15,6 +15,52 @@ PatchNotes.Reward = { Gold = 1000 }
 
 PatchNotes.List = {
 	{
+		Id = "2026-11-27",
+		Title = "Update 4: The Emperor",
+		Date = "November 27, 2026",
+		Sections = {
+			{
+				Heading = "Story mode: five new chapters",
+				Items = {
+					{ Text = "Rui's story goes on, from Garam's training arc to the <b>pro league</b>: <b>The Quiet</b>, <b>The Smile</b>, <b>Skyhawks</b>, <b>The Herons</b> and <b>The Emperor</b>. Over 50 new stages." },
+					{ Text = "Nationals, a winter camp with the Seoul Skyhawks, the draft, and a rookie season with the <b>Mokpo Herons</b>. Then the playoffs, and a black card in Rui's locker..." },
+					{ Icon = "AbilityTyrant", Text = "Meet <b>Gunwoo, the Emperor</b>: nineteen and zero, and everyone plays the game he decides. Even you." },
+					{ Text = "The story's rivals hit close to full strength now, and you can bring your own S tiers into most matches. Only the matches that matter to the story lock your team." },
+				},
+			},
+			{
+				Heading = "Entrances and jerseys",
+				Items = {
+					{ Text = "The story's aces get their own <b>entrances</b> before big matches: YeJun's thunder, Kaien's wave, Hwan's sunrise, Valen's claws, Gunwoo's decree, and Laith and Kaien together." },
+					{ Text = "Every team wears its own <b>jersey</b> now, fourteen teams in all, from the Busan Mariners' great wave to the Ulsan Crowns' gold. The scoreboard and the arena show the real team names." },
+				},
+			},
+			{
+				Heading = "New: Kaien, the Tidebreaker",
+				Items = {
+					{ Icon = "AbilityTidebreaker", Text = "<b>Kaien</b>, an <b>S+ tier Wing Spiker</b>. Every clean dig fills his <b>Tide Gauge</b>. At <b>High Tide</b> he soaks the other team and rides a geyser into the air." },
+					{ Icon = "AbilityTidebreaker", Text = "Press <b>Q</b> to arm a <b>Tsunami Spike</b>: a wall of water that knocks the receiver flat." },
+				},
+			},
+			{
+				Heading = "Style your characters",
+				Items = {
+					{ Icon = "IconPlayers", Text = "A new <b>Style</b> tab on every character's page: give them your own <b>name</b>, any team's <b>jersey</b>, your own <b>number</b>, or a Roblox player's <b>avatar</b>. Drag the preview to look all around." },
+					{ Icon = "IconPlayers", Text = "Your AI teammates look like that when they play the character, and the character you play wears its jersey in matches too." },
+				},
+			},
+			{
+				Heading = "Changes and fixes",
+				Items = {
+					{ Text = "Hwan's ability is now called <b>Sunrise</b>." },
+					{ Text = "New players: the intro plays by itself, and the first few Quick Matches are against easier bots." },
+					{ Text = "The court picker no longer skips <b>Night Rooftop</b>." },
+					{ Text = "Character names are checked by Roblox's text filter and our own." },
+				},
+			},
+		},
+	},
+	{
 		Id = "2026-11-21",
 		Title = "Update 3: Winter Rally",
 		Date = "November 21, 2026",
