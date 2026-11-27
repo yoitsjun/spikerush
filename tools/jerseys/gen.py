@@ -724,7 +724,92 @@ def style_heron(t):
     leg.rect(222, 0, 230, SHORTS, rgba(trim))
     return tor, arm, leg, {"num": t.get("num", ink), "numStroke": t.get("numStroke", trim), "upper": top, "numX": 64 + 94, "numY": 66, "numPx": 56}
 
-STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop, "mariners": style_mariners, "stormphoto": style_storm_photo, "heron": style_heron}
+def draw_crown(d, cx, cy, w, gold, dark, jewel):
+    """A royal crown, flat and bold: a band with jewels, five points topped with balls, a dark outline."""
+    h = w * 0.62
+    x0, x1 = cx - w / 2, cx + w / 2
+    band_top, band_bot = cy + h * 0.18, cy + h * 0.5
+    pts = [(x0, band_bot), (x0, cy - h * 0.1), (cx - w * 0.3, band_top - h * 0.05), (cx - w * 0.25, cy - h * 0.38),
+           (cx - w * 0.12, band_top - h * 0.12), (cx, cy - h * 0.5), (cx + w * 0.12, band_top - h * 0.12),
+           (cx + w * 0.25, cy - h * 0.38), (cx + w * 0.3, band_top - h * 0.05), (x1, cy - h * 0.1), (x1, band_bot)]
+    P = [(x * S, y * S) for x, y in pts]
+    d.polygon(P, fill=dark)  # (the outline: the shape drawn a little bigger in dark first)
+    d.line(P + [P[0]], fill=dark, width=int(2.4 * S), joint="curve")
+    inner = [(x, y) for x, y in pts]
+    d.polygon([(x * S, y * S) for x, y in inner], fill=gold)
+    d.rectangle([x0 * S, band_top * S, x1 * S, band_bot * S], fill=gold, outline=dark, width=int(1.0 * S))
+    for k, (bx, by) in enumerate(((x0, cy - h * 0.1), (cx - w * 0.25, cy - h * 0.38), (cx, cy - h * 0.5), (cx + w * 0.25, cy - h * 0.38), (x1, cy - h * 0.1))):
+        r = w * (0.07 if k == 2 else 0.055)
+        d.ellipse([(bx - r) * S, (by - r) * S, (bx + r) * S, (by + r) * S], fill=gold, outline=dark, width=int(0.9 * S))
+    for k in range(3):
+        jx = cx + (k - 1) * w * 0.28
+        jy = (band_top + band_bot) / 2
+        r = w * (0.07 if k == 1 else 0.05)
+        d.polygon([((jx) * S, (jy - r) * S), ((jx + r) * S, jy * S), (jx * S, (jy + r) * S), ((jx - r) * S, jy * S)], fill=jewel, outline=dark)
+
+
+def lattice(d, x0, y0, x1, y1, gold, back):
+    """A palace lattice band (the geometric patterning on palace eaves and windows): a gold band,
+    a chain of interlocking diamonds in it, framed top and bottom."""
+    d.rectangle([x0 * S, y0 * S, x1 * S, y1 * S], fill=back)
+    h = y1 - y0
+    cy = (y0 + y1) / 2
+    step = h * 1.1
+    x = x0
+    while x < x1 + step:
+        d.polygon([(x * S, cy * S), ((x + step / 2) * S, (y0 + h * 0.18) * S), ((x + step) * S, cy * S), ((x + step / 2) * S, (y1 - h * 0.18) * S)], outline=gold, width=max(1, int(0.9 * S)))
+        d.ellipse([((x + step / 2) - h * 0.1) * S, (cy - h * 0.1) * S, ((x + step / 2) + h * 0.1) * S, (cy + h * 0.1) * S], fill=gold)
+        x += step
+    d.line([(x0 * S, y0 * S), (x1 * S, y0 * S)], fill=gold, width=max(1, int(1.0 * S)))
+    d.line([(x0 * S, y1 * S), (x1 * S, y1 * S)], fill=gold, width=max(1, int(1.0 * S)))
+
+
+def style_crown(t):
+    """The Ulsan Crowns, Gunwoo's league leaders (the owner, 2026-11-26: "lets see the jersey that gun
+    woo will have"): a king's crimson with black side panels, gold palace-lattice bands at the collar
+    and cuffs, faint tone-on-tone diamonds in the cloth, a big gold crown on the chest over the number."""
+    body, dark, gold, jewel = t["body"], t["dark"], t["gold"], t.get("jewel", (60, 200, 230))
+    tor = Strip(384)
+    tor.paste(vgrad(tor.w, tor.h, lerp(body, (255, 255, 255), 0.05), lerp(body, (0, 0, 0), 0.35)))
+    # tone-on-tone diamonds
+    pat = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pat)
+    ink = lerp(body, (0, 0, 0), 0.22) + (255,)
+    for row, y in enumerate(range(8, 132, 10)):
+        for x in range(-6 + (row % 2) * 6, 392, 12):
+            pd.polygon([(x * S, (y - 4) * S), ((x + 4) * S, y * S), (x * S, (y + 4) * S), ((x - 4) * S, y * S)], outline=ink, width=int(0.6 * S))
+    tor.paste(pat)
+    # black side panels, edged in gold
+    for c in (32, 224, 32 + 384):
+        tor.poly([(c - 22, 128), (c + 22, 128), (c + 12, 36), (c - 12, 36)], rgba(dark))
+        tor.line([(c - 22, 128), (c - 12, 36)], rgba(gold), 1.1)
+        tor.line([(c + 22, 128), (c + 12, 36)], rgba(gold), 1.1)
+    # the collar: a palace lattice band round the neck, a gold V
+    d = ImageDraw.Draw(tor.im)
+    lattice(d, 0, 0, 384, 9, rgba(gold), rgba(dark))
+    tor.d = ImageDraw.Draw(tor.im)
+    tor.poly([(64 + 46, 0), (64 + 64, 20), (64 + 82, 0)], rgba(dark))
+    tor.line([(64 + 44, 0), (64 + 64, 22), (64 + 84, 0)], rgba(gold), 2.2)
+    # the crown on the chest (front), smaller between the shoulders (back)
+    draw_crown(tor.d, 64 + 64, 40, 34, rgba(gold), rgba((24, 10, 12)), rgba(jewel))
+    arm = Strip(256)
+    arm.paste(vgrad(arm.w, arm.h, body, lerp(body, (0, 0, 0), 0.25)))
+    ad = ImageDraw.Draw(arm.im)
+    lattice(ad, 0, SLEEVE - 9, 256, SLEEVE, rgba(gold), rgba(dark))
+    arm.d = ImageDraw.Draw(arm.im)
+    sleeve_mask(arm, SLEEVE)
+    leg = Strip(256)
+    leg.paste(vgrad(leg.w, leg.h, dark, lerp(dark, (0, 0, 0), 0.2)))
+    leg.rect(214, 0, 226, SHORTS, rgba(body))
+    leg.rect(213, 0, 214.5, SHORTS, rgba(gold))
+    leg.rect(225.5, 0, 227, SHORTS, rgba(gold))
+    ld = ImageDraw.Draw(leg.im)
+    lattice(ld, 0, SHORTS - 7, 256, SHORTS, rgba(gold), rgba(dark))
+    leg.d = ImageDraw.Draw(leg.im)
+    return tor, arm, leg, {"num": gold, "numStroke": (24, 10, 12), "upper": body, "numY": 86, "numPx": 50, "mark": gold, "local": gold}
+
+
+STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop, "mariners": style_mariners, "stormphoto": style_storm_photo, "heron": style_heron, "crown": style_crown}
 
 # ---------------------------------------------------------------------------------------------
 # the teams (colours match Config.Story.Kits where the team already had one)
@@ -755,6 +840,8 @@ TEAMS = {
     # the Busan Mariners, Kaien's pro team: the owner's wave reference (the black #17), a great
     # white wave over black, teal trim
     "Mariners": {"style": "mariners", "body": (16, 18, 26), "wave": (240, 244, 248), "ink": (16, 18, 26), "accent": (30, 170, 190), "numbers": [10, 5, 7]},
+    # the Ulsan Crowns, Gunwoo's league leaders: a king's crimson, black panels, gold lattice and a crown
+    "Crowns": {"style": "crown", "body": (150, 18, 34), "dark": (22, 14, 18), "gold": (240, 190, 60), "jewel": (60, 200, 230), "numbers": [8, 4, 1]},
     # the Jeonju Foxes: the split cut in orange and white
     "Foxes": {"style": "split", "dark": (220, 100, 30), "light": (248, 246, 240), "trim": (160, 60, 20), "numbers": [11, 3, 6, 9]},
 }
@@ -770,7 +857,7 @@ import numpy as np
 HANGUL = r"C:\Windows\Fonts\malgunbd.ttf"
 # each team's name in Korean, small on the chest where the anime kits carry kanji
 LOCAL = {"Garam": "가람", "Herons": "목포", "Thunder": "벼락", "Storm": "인천", "Skyhawks": "서울", "Haeyang": "해양",
-         "Haeoreum": "해오름", "Baekho": "백호", "Cheonghae": "청해", "Ironworks": "대구", "Mariners": "부산", "Cheongun": "청운", "Foxes": "전주"}
+         "Haeoreum": "해오름", "Baekho": "백호", "Cheonghae": "청해", "Ironworks": "대구", "Mariners": "부산", "Crowns": "울산", "Cheongun": "청운", "Foxes": "전주"}
 
 
 def luma(c):
@@ -841,7 +928,7 @@ def stitches(strip, pts, color, every=2.4, length=1.2, wd=0.6):
 # Kit makers: each team's supplier's mark on the chest, a little emblem and a name.
 MAKER = {"Garam": "RALLY", "Cheongun": "RALLY", "Foxes": "RALLY", "Thunder": "VANTA", "Storm": "VANTA",
          "Skyhawks": "KITE", "Haeyang": "KITE", "Mariners": "KITE", "Haeoreum": "HANUL", "Cheonghae": "HANUL",
-         "Baekho": "HANUL", "Ironworks": "FORGE", "Herons": "FORGE"}
+         "Baekho": "HANUL", "Ironworks": "FORGE", "Herons": "FORGE", "Crowns": "VANTA"}
 
 
 def emblem(d, kind, x, cy, r, color):
@@ -876,6 +963,8 @@ def emblem(d, kind, x, cy, r, color):
         pts = [(x + r + math.cos(math.radians(a)) * r, cy + math.sin(math.radians(a)) * r) for a in range(0, 360, 60)]
         d.polygon(pts, fill=color)
         d.ellipse([x + r * 0.55, cy - r * 0.45, x + r * 1.45, cy + r * 0.45], fill=(0, 0, 0, 0))
+    elif kind == "crownlet":  # a little crown
+        d.polygon([(x, cy + r * 0.7), (x, cy - r * 0.6), (x + r * 0.5, cy), (x + r, cy - r), (x + r * 1.5, cy), (x + 2 * r, cy - r * 0.6), (x + 2 * r, cy + r * 0.7)], fill=color)
     elif kind == "flame":
         d.polygon([(x + r, cy - r), (x + r * 1.7, cy + r * 0.2), (x + r * 1.3, cy + r), (x + r * 0.7, cy + r), (x + r * 0.3, cy + r * 0.2), (x + r * 0.8, cy - r * 0.2)], fill=color)
 
@@ -913,6 +1002,7 @@ SPONSOR = {
     "Mariners": ("BADA LOGISTICS", "anchor", "back"),  # (bada: the sea)
     "Ironworks": ("IRONHILL STEEL", "nut", "back"),
     "Foxes": ("FOXFIRE RAMEN", "flame", "front"),
+    "Crowns": ("DYNASTY MOTORS", "crownlet", "back"),
 }
 
 

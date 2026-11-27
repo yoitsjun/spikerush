@@ -2406,9 +2406,264 @@ StoryScript["6-11"] = {
 		{ "riku", "...Yeah. You are too.", pose = "Shy", emote = "note" },
 		{ on = { "riku" } },
 		{ note = "Out of the window, the harbour lights. Rui is smiling, and he hasn't noticed." },
+		-- (Kuro, planted for chapter 8's underground league: the owner, 2026-11-26, "put kuro in chapter 6")
+		{ on = {} },
+		{ note = "Across the harbour, under a dead streetlight, a man in a black hood watches the train go by. A black card turns over and over in his fingers." },
+		{ on = { "kuro" } },
+		{ "kuro", "Mokpo. The one who goes quiet.", pose = "Idle" },
+		{ "kuro", "Let's see what he does when it costs something.", pose = "Cross", emote = "..." },
 		{ on = {} },
 		{ bg = "black" },
 		{ note = "Chapter 6: The Herons. End." },
+	},
+}
+
+-- Chapter 7: The Emperor (the owner, 2026-11-26: "we can introduce gunwoo", "emperor stays chapter 7",
+-- "since its the end of the season, in chapter 8 rui enters the league. make up some reason"). The
+-- second half of Rui's rookie season: the Herons chase the playoffs, Gunwoo's Ulsan Crowns lead the
+-- league, Pyo's last season, Kanta signs; it ends with the club up for sale and Kuro's black card.
+StoryScript["7-1"] = {
+	intro = {
+		{ bg = "gym" },
+		{ note = "Mokpo. The old fish market. Three wins in a row, and the Herons are 8th of 12." },
+		{ on = { "riku", "taesan" } },
+		{ "taesan", "Eighth. Last year they finished twelfth. Of twelve.", pose = "Cross", grin = true },
+		{ "riku", "We finished. You said we.", pose = "Idle" },
+		{ "taesan", "...Whatever. Eighth.", pose = "Shrug", emote = "sweat" },
+		{ on = { "riku", "nam" } },
+		{ "nam", "Top six make the playoffs. The Herons haven't been in seven years.", pose = "Cross" },
+		{ "nam", "Rui. You went quiet twice last week. On purpose?", pose = "Think" },
+		{ "riku", "...On purpose.", pose = "Fist", emote = "spark" },
+		{ on = { "riku", "shion" } },
+		{ "shion", "Good. Then I'll say it now, so nobody plays strange about it later.", pose = "Idle" },
+		{ "shion", "This is my last season. I'm thirty-four. My knees are sixty.", pose = "Shrug" },
+		{ "riku", "Pyo...", pose = "Slump", emote = "gloom" },
+		{ "shion", "Don't. Just get me to the playoffs once. Once, and I'll go quietly.", pose = "Point" },
+	},
+}
+
+StoryScript["7-2"] = {
+	bark = { "hinata", "The Herons are winning? Since when?" },
+	intro = {
+		{ bg = "arena" },
+		{ note = "Away at the Cheonan Wolves. Middle of the table, and they know it." },
+		{ on = { "riku", "taesan" } },
+		{ "taesan", "Their middle jumps on the first tempo every time. Every. Time.", pose = "Think" },
+		{ "riku", "So you'll block him.", pose = "Idle" },
+		{ "taesan", "So I'll block him four times and make him cry.", pose = "Hips", emote = ":3", grin = true },
+	},
+	outro = {
+		{ bg = "arena" },
+		{ note = "Four in a row. The Herons climb to 7th." },
+		{ on = { "riku", "taesan", "shion" } },
+		{ "shion", "Seventh. I'd forgotten what the top half of the table looks like.", pose = "Cheer" },
+		{ "taesan", "Five blocks. He didn't cry. Close, though.", pose = "Cross" },
+		{ on = { "riku", "nam" } },
+		{ "nam", "Next week's Ulsan. The Crowns.", pose = "Slump" },
+		{ "nam", "Unbeaten. Nineteen and zero.", pose = "Idle", emote = "..." },
+	},
+}
+
+StoryScript["7-3"] = {
+	intro = {
+		{ bg = "black" },
+		{ note = "The league's press day in Seoul. Every team's captain at one long table." },
+		{ bg = "arena" },
+		{ on = { "riku", "dohwan" } },
+		{ note = "At the end of the table, a setter who hasn't looked up from his phone once. Gunwoo. The Ulsan Crowns. Nineteen and zero." },
+		{ "dohwan", "Mokpo sent a rookie to press day?", pose = "Idle" },
+		{ "riku", "Our captain's knees don't do stairs.", pose = "Idle" },
+		{ "dohwan", "Pyo. Still Pyo.", pose = "Cross" },
+		{ "dohwan", "He taught me to set, you know. A summer camp, a long time ago. He was the best setter I'd ever seen.", pose = "Think" },
+		{ "riku", "...He was?", pose = "Idle", emote = "?" },
+		{ "dohwan", "Then I watched him stay in Mokpo for twelve years. The best player I'd ever seen, setting for nobody, in a fish market.", pose = "Shrug" },
+		{ "dohwan", "That's what loyalty gets you. A nice gym that smells of mackerel.", pose = "Hips" },
+		{ "riku", "Say that to him.", pose = "Fist", emote = "anger" },
+		{ "dohwan", "I will. Saturday. With the ball.", pose = "Point" },
+		{ on = { "dohwan" } },
+		{ "dohwan", "On my court, everyone plays the game I decide. Even the other team.", pose = "Cross" },
+	},
+}
+
+StoryScript["7-4"] = {
+	bark = { "dohwan", "Kneel." },
+	intro = {
+		{ bg = "black" },
+		{ note = "Ulsan. A sold-out arena in crimson and gold." },
+		{ bg = "arena" },
+		{ on = { "riku", "shion" } },
+		{ "riku", "He said you taught him.", pose = "Idle" },
+		{ "shion", "I taught him to set. He taught himself the rest.", pose = "Slump" },
+		{ "shion", "Watch his hand before the set, not the ball. If you watch the ball, he's already won.", pose = "Point" },
+		{ on = { "riku", "taesan" } },
+		{ "taesan", "Unbeaten. Good. Somebody has to be first.", pose = "Fist", grin = true },
+	},
+	outro = {
+		{ bg = "arena" },
+		{ note = "Straight sets. Every time the Herons got close, Gunwoo snapped his fingers, and the court went gold, and their legs went heavy." },
+		{ on = { "riku", "dohwan" } },
+		{ "dohwan", "That's the Emperor's Dictate. You play my game, at my speed, until I'm bored.", pose = "Cross" },
+		{ "dohwan", "You went quiet in the second set. Interesting. Don't do it again on my court.", pose = "Point" },
+		{ on = { "riku", "shion" } },
+		{ note = "Pyo sits on the bench long after the arena empties, taping a finger that doesn't need tape." },
+		{ "shion", "He made every one of my sets look slow. They were slow.", pose = "Slump", emote = "gloom" },
+	},
+}
+
+StoryScript["7-5"] = {
+	intro = {
+		{ bg = "dusk" },
+		{ note = "The sea wall. Pyo hasn't been to practice in three days." },
+		{ on = { "riku", "shion" } },
+		{ "riku", "Coach Nam says you might stop early.", pose = "Idle" },
+		{ "shion", "Twelve years in Mokpo. I had offers, you know. Seoul twice. Incheon once.", pose = "Think" },
+		{ "shion", "I stayed because the team would have folded without a setter. And it nearly folded anyway.", pose = "Slump" },
+		{ "shion", "He's right. Loyalty got me a gym that smells of mackerel.", pose = "Shrug", emote = "..." },
+		{ on = { "riku", "taesan" } },
+		{ "taesan", "Wrong.", pose = "Cross" },
+		{ "taesan", "Loyalty got you me. Nine months of volleyball, and I can read a setter's hand because you made me watch yours.", pose = "Point" },
+		{ "taesan", "And it got you him. He went quiet against the Crowns. Off your set.", pose = "Idle" },
+		{ on = { "riku", "shion" } },
+		{ "riku", "You said once. Get you to the playoffs once.", pose = "Fist" },
+		{ "riku", "We're not done.", pose = "Idle" },
+		{ "shion", "...Fine. Fine. Practice is at six. Bring tape for my knees.", pose = "Shy", emote = "sweat" },
+	},
+}
+
+StoryScript["7-6"] = {
+	bark = { "shoyo", "The quiet kid again. Good." },
+	intro = {
+		{ bg = "arena" },
+		{ note = "Daegu. The Ironworks, sixth in the table. Win, and the Herons take their place." },
+		{ on = { "riku", "shoyo" } },
+		{ "shoyo", "You look different. Angry's gone.", pose = "Think" },
+		{ "riku", "I spent a month with Shu at the beach. And the snow.", pose = "Shrug" },
+		{ "shoyo", "Ha. Then let's see if it stuck.", pose = "Point" },
+	},
+	outro = {
+		{ bg = "arena" },
+		{ note = "Five sets. In the fifth, Rui goes quiet three times and comes out of it smiling. The Herons go sixth." },
+		{ on = { "riku", "shoyo" } },
+		{ "shoyo", "You're the first one who ever beat me at my own trick. The quiet's better than the anger. Keep it.", pose = "Idle" },
+		{ "riku", "You told me how. The ones who can't stop.", pose = "Shy", emote = "note" },
+		{ on = { "riku", "nam" } },
+		{ "nam", "Sixth. And the front office is signing someone. A middle. From the camps.", pose = "Think" },
+		{ "taesan", "We have a middle.", pose = "Cross", emote = "anger" },
+	},
+}
+
+StoryScript["7-7"] = {
+	intro = {
+		{ bg = "gym" },
+		{ note = "Monday morning. Someone is already in the gym, very loud, at seven a.m." },
+		{ on = { "riku", "daichi" } },
+		{ "daichi", "RUI!!", pose = "Cheer", emote = "spark" },
+		{ "riku", "Kanta?!", pose = "Idle", emote = "!" },
+		{ "daichi", "The middles camp sold me! To the HERONS! Coach Ryu says I'm only late on SOME things now!", pose = "Fist", emote = "spark" },
+		{ "riku", "You're here. You're actually here.", pose = "Shy", emote = "blush" },
+		{ on = { "daichi", "taesan" } },
+		{ "taesan", "So you're the loud one. From the tapes. You blocked like a door that someone left open.", pose = "Cross", grin = true },
+		{ "daichi", "I TOUCHED the thunder spike. Have YOU touched the thunder spike?", pose = "Point", emote = "anger" },
+		{ "taesan", "I blocked Beom twice.", pose = "Hips" },
+		{ "daichi", "...Who's Beom?", pose = "Idle", emote = "?" },
+		{ on = { "riku", "nam" } },
+		{ "nam", "One middle starts. Two want it. Saturday, against the Foxes, Kanta starts. Then we'll see.", pose = "Point" },
+		{ note = "That night, Rui's phone buzzes. Noeul: \"Kanta told me. Draft. Next year. Save me a spot.\"" },
+	},
+}
+
+StoryScript["7-8"] = {
+	bark = { "ryusei", "The Herons again. They're not an easy night any more." },
+	intro = {
+		{ bg = "arena" },
+		{ note = "Home. Mokpo's fish market is full for the first time anyone can remember." },
+		{ on = { "riku", "daichi" } },
+		{ "daichi", "My first pro match. Rui. RUI. My hands are shaking.", pose = "Shy", emote = "sweat" },
+		{ "riku", "Go last. Watch the shoulder.", pose = "Idle" },
+		{ "daichi", "...You remembered.", pose = "Idle", emote = "spark" },
+		{ on = { "taesan" } },
+		{ "taesan", "On the bench. Fine. I'll watch him and learn how not to block.", pose = "Cross", emote = "anger" },
+	},
+	outro = {
+		{ bg = "arena" },
+		{ note = "Kanta gets four blocks and shouts after every single one. The Herons win, and the fish market shakes." },
+		{ on = { "daichi", "taesan" } },
+		{ "taesan", "...You go last. On the quick. I go first.", pose = "Think" },
+		{ "daichi", "So?", pose = "Idle", emote = "?" },
+		{ "taesan", "So nobody knows which one of us is coming. Coach. Both of us. Rotate.", pose = "Point", grin = true },
+		{ on = { "riku", "nam" } },
+		{ "nam", "...Fine. Both. Rotate.", pose = "Shrug" },
+		{ "riku", "That's the first time he's ever asked for help.", pose = "Cheer", emote = "note" },
+	},
+}
+
+StoryScript["7-9"] = {
+	intro = {
+		{ bg = "gym" },
+		{ note = "The last week of the season. The Herons finish sixth. The playoffs, for the first time in seven years." },
+		{ on = { "riku", "shion" } },
+		{ "shion", "Once. You got me there once.", pose = "Idle", emote = "spark" },
+		{ "riku", "Not done.", pose = "Fist" },
+		{ note = "In the quarterfinal they knock out fifth-placed Cheonan in four sets. The fish market sings until two in the morning." },
+		{ on = { "riku", "nam" } },
+		{ "nam", "The semifinal. Ulsan. The Crowns.", pose = "Think" },
+		{ "taesan", "Good. Unfinished.", pose = "Cross", grin = true },
+		{ on = { "riku", "shion" } },
+		{ "shion", "Then it's my last match either way. Against him.", pose = "Think" },
+		{ "shion", "Rui. Watch his hand. All night.", pose = "Point" },
+	},
+}
+
+StoryScript["7-10"] = {
+	bark = { "dohwan", "Pyo. One last time." },
+	intro = {
+		{ bg = "black" },
+		{ note = "The semifinal. Ulsan, sold out, in crimson and gold. Pyo's last match." },
+		{ bg = "arena" },
+		{ on = { "shion", "dohwan" } },
+		{ "dohwan", "You could have been anywhere. You chose here.", pose = "Cross" },
+		{ "shion", "I chose here. Look who I got.", pose = "Idle" },
+		{ on = { "riku", "daichi", "taesan" } },
+		{ "daichi", "Rotate! We rotate! Nobody knows who's coming!", pose = "Fist", emote = "spark" },
+		{ "taesan", "Shut up and go last.", pose = "Cross", grin = true },
+		{ "riku", "(Watch his hand.)", pose = "Think", think = true },
+	},
+	outro = {
+		{ bg = "arena" },
+		{ note = "Five sets. The fifth goes to 16-14. In the last rally, Gunwoo snaps his fingers twice, and he has never had to do that before." },
+		{ note = "The Crowns win. Gunwoo doesn't celebrate." },
+		{ on = { "dohwan", "shion" } },
+		{ "dohwan", "You set better tonight than I've ever seen you set.", pose = "Idle" },
+		{ "shion", "I set for them. It's different.", pose = "Shy" },
+		{ on = { "dohwan", "riku" } },
+		{ "dohwan", "You watched my hand. All night. Nobody's done that in three years.", pose = "Think" },
+		{ "dohwan", "Next season I'll show you what a real tyrant is.", pose = "Point" },
+		{ "riku", "Next season I'll go quiet on your court.", pose = "Fist" },
+	},
+}
+
+StoryScript["7-11"] = {
+	intro = {
+		{ bg = "gym" },
+		{ note = "Mokpo. The last practice of the season. Pyo hands Rui a ball with every Herons season written on it in marker." },
+		{ on = { "riku", "shion" } },
+		{ "shion", "Twelve seasons. One playoffs. The best one's the last one.", pose = "Idle", emote = "note" },
+		{ "shion", "Keep the fish market loud for me.", pose = "Point" },
+		{ "riku", "...I will.", pose = "Shy", emote = "blush" },
+		{ on = { "riku", "nam" } },
+		{ note = "Coach Nam comes in with a letter and doesn't take his coat off." },
+		{ "nam", "The fish market pulled its money. The owner's selling the club.", pose = "Slump", emote = "gloom" },
+		{ "nam", "If nobody buys us by the start of next season, the Herons are dissolved. Everyone goes in the draft pool.", pose = "Slump" },
+		{ "daichi", "...I just GOT here.", pose = "Slump", emote = "gloom" },
+		{ "taesan", "How much?", pose = "Cross" },
+		{ "nam", "More than this gym is worth. Five hundred million won. Go home. Rest.", pose = "Idle" },
+		{ on = { "riku" } },
+		{ note = "Rui's locker. Something has been pushed through the slot: a black card, heavy, with a red mask printed on it." },
+		{ note = "On the back, in silver: \"Midnight League. Busan. The winner takes the pot. Ask for Kuro.\"" },
+		{ "riku", "(...The pot.)", pose = "Think", think = true },
+		{ on = {} },
+		{ bg = "black" },
+		{ note = "Chapter 7: The Emperor. End." },
 	},
 }
 

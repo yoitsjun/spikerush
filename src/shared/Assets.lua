@@ -735,6 +735,7 @@ end
 -- (all invented). StoryLook.dress puts them on.
 Assets.Jerseys = {
 	Baekho = { WS = { Shirt = 94335406449544, Pants = 73466330496659 }, MB = { Shirt = 125268865192976, Pants = 116657225295806 }, SE = { Shirt = 102789395118006, Pants = 132483193440026 } },
+	Crowns = { WS = { Shirt = 96388475199217, Pants = 112358971675052 }, MB = { Shirt = 119963438379088, Pants = 71610497644654 }, SE = { Shirt = 122021694219273, Pants = 115133838030345 } }, -- (Gunwoo's Ulsan Crowns, chapter 7)
 	Cheonghae = { WS = { Shirt = 116220801250478, Pants = 86822407980214 }, MB = { Shirt = 129534082407871, Pants = 122469114754701 }, SE = { Shirt = 94242485965311, Pants = 133790604726059 } },
 	Cheongun = { WS = { Shirt = 103238916242353, Pants = 101298184468887 }, MB = { Shirt = 114300362965272, Pants = 121297857848230 }, SE = { Shirt = 73074006433925, Pants = 92014871826865 } },
 	Foxes = { WS = { Shirt = 83029675834245, Pants = 83462161835877 }, MB = { Shirt = 119499748910442, Pants = 107772837210610 }, SE = { Shirt = 81607480792753, Pants = 94195414936087 } },

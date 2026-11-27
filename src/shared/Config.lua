@@ -3848,6 +3848,40 @@ Config.Story = {
 				{ Key = "6-11", Name = "Harbour Lights", Kind = "Story", First = { VP = 260, Gold = 6000, Lucky = 1 } },
 			},
 		},
+		-- Chapter 7 (2026-11-26; the owner: "we can introduce gunwoo", "emperor stays chapter 7", "since its
+		-- the end of the season, in chapter 8 rui enters the league. make up some reason"): the second half
+		-- of the rookie season. Gunwoo (dohwan, the S+ Tyrant setter) and his Ulsan Crowns lead the league,
+		-- one S beside him (Yeseul) and an A+ middle; Pyo's last season; Kanta signs (7-7) and starts 7-8.
+		-- It ends with the club for sale and Kuro's black card (chapter 8: the Midnight League). Locked:
+		-- 7-8 (Kanta's first) and 7-10 (Pyo's last match).
+		{
+			Key = "c7",
+			Number = 7,
+			Season = "s1",
+			Name = "The Emperor",
+			Blurb = "The second half of the season. The Herons are winning, for once, and chasing the playoffs for Pyo's last year. Then there's Gunwoo: the Ulsan Crowns' setter, nineteen and zero, who makes everyone play the game he decides. Even the other team.",
+			Color = Color3.fromRGB(200, 150, 40),
+			School = "Mokpo Herons",
+			Kit = "Herons",
+			CastKits = { riku = "Herons", yejun = "Storm", kaien = "Mariners", daichi = "Herons" },
+			FoeLevel = { 0.8, 0.97 },
+			FoeBlock = { 0.7, 0.95 },
+			Face = "riku",
+			FacePose = "Fist",
+			Stages = {
+				{ Key = "7-1", Name = "Midseason", Kind = "Story", First = { VP = 260, Gold = 6000 } },
+				{ Key = "7-2", Name = "Wolves", Kind = "Match", MateTier = "A-", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeTiers = { ryota = "A-" }, Versus = "Cheonan Wolves", Kit = "Wolves", As = "riku", Mates = { "taesan", "shion" }, Foes = { "hinata", "seungwoo", "ryota" }, Bots = "A", Points = 15, Court = "Arena", First = { VP = 280, Gold = 6500 }, Three = { VP = 170, Gold = 4500 } },
+				{ Key = "7-3", Name = "Press Day", Kind = "Story", First = { VP = 260, Gold = 6000 } },
+				{ Key = "7-4", Name = "The Emperor", Kind = "Match", Gold = true, Entrance = "dohwan", MateTier = "A-", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { dohwan = { Level = 0.95 }, seora = { Level = 0.85 } }, FoeTiers = { yuna = "A+" }, Score = { 4, 8, 11 }, Versus = "Ulsan Crowns", Kit = "Crowns", As = "riku", Mates = { "taesan", "shion" }, Foes = { "seora", "yuna", "dohwan" }, Bots = "S", Points = 15, Court = "Arena", First = { VP = 340, Gold = 7500, Lucky = 1 }, Three = { VP = 200, Gold = 5500 } },
+				{ Key = "7-5", Name = "Old Setter", Kind = "Story", First = { VP = 260, Gold = 6000 } },
+				{ Key = "7-6", Name = "Sixth", Kind = "Match", MateTier = "A-", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { shoyo = { Level = 0.9 } }, FoeTiers = { hotaru = "A+" }, Versus = "Daegu Ironworks", Kit = "Ironworks", As = "riku", Mates = { "taesan", "shion" }, Foes = { "shoyo", "hotaru", "emiko" }, Bots = "A+", Points = 15, Court = "Arena", First = { VP = 300, Gold = 7000 }, Three = { VP = 180, Gold = 5000 } },
+				{ Key = "7-7", Name = "The Signing", Kind = "Story", First = { VP = 280, Gold = 6500 } },
+				{ Key = "7-8", Name = "Rotate", Kind = "Match", Lock = true, MateTier = "A-", MateAbilities = { daichi = "RallyCry" }, MateWeak = -1, FoeHold = { ryusei = { Level = 0.85 }, kaori = { Level = 0.85 }, mio = { Level = 0.85 } }, Versus = "Jeonju Foxes", Kit = "Foxes", As = "riku", Mates = { "daichi", "shion" }, Foes = { "ryusei", "kaori", "mio" }, Bots = "A", Points = 15, Court = "Arena", First = { VP = 320, Gold = 7000 }, Three = { VP = 190, Gold = 5000 } },
+				{ Key = "7-9", Name = "Playoffs", Kind = "Story", First = { VP = 280, Gold = 6500 } },
+				{ Key = "7-10", Name = "Last Match", Kind = "Match", Lock = true, Gold = true, Entrance = "dohwan", MateTier = "A", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { dohwan = { Level = 1 }, seora = { Level = 0.9 } }, FoeTiers = { yuna = "A+" }, Score = { 5, 10, 13 }, Versus = "Ulsan Crowns", Kit = "Crowns", As = "riku", Mates = { "taesan", "shion" }, Foes = { "seora", "yuna", "dohwan" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 420, Gold = 9000, Lucky = 2 }, Three = { VP = 260, Gold = 6500 } },
+				{ Key = "7-11", Name = "The Black Card", Kind = "Story", First = { VP = 300, Gold = 7000, Lucky = 1 } },
+			},
+		},
 		-- the Winter event's side story (the owner, 2026-11-16: "a christmas theme mini-story? maybe
 		-- about jaja coming in from volleyball evolution"): Side, so it stands apart from the main
 		-- story (its first stage is always open, the rest open one by one, Story.next skips it);
@@ -3896,6 +3930,8 @@ Config.Story = {
 		-- (Style "claw": Valen, the Skyhawks' ace, chapter 5's pros; the owner, 2026-11-26, entrances
 		-- for chapter 5's S+: him here, YeJun's own at the all-stars)
 		dante = { Title = "Skyhawks Ace", Quote = "Come on, then. Show me something worth remembering.", Color = Color3.fromRGB(150, 70, 255), Icon = "AbilityFeral", Pose = "Point", Time = 7.2, Style = "claw" },
+		-- (chapter 7: Gunwoo, the Emperor, in his golden aura's gold)
+		dohwan = { Title = "The Emperor", Quote = "On my court, everyone plays the game I decide. Even you.", Color = Color3.fromRGB(240, 190, 60), Icon = "AbilityTyrant", Pose = "Arms", Time = 7.2 },
 		kaien = { Title = "Tidebreaker", Quote = "Is this the best day ever? I think it's the best day ever!", Color = Color3.fromRGB(40, 150, 230), Icon = "AbilityTidebreaker", Pose = "Point", Time = 7.2, Style = "wave" },
 	},
 	-- A stage's FoeHold = { [character id] = { Level = 0.6, NoActive = true } } holds one of the
@@ -4019,6 +4055,10 @@ Config.Story = {
 		joon = { Name = "Beom", Skin = Color3.fromRGB(214, 170, 136), Kit = "Skyhawks", Scale = 1.04 }, -- the Skyhawks' middle
 		shion = { Name = "Pyo", Skin = Color3.fromRGB(206, 160, 128), Hair = 122559201360323, Kit = "Herons" }, -- the Herons' setter, thirty-four
 		nam = { Name = "Coach Nam", Skin = Color3.fromRGB(220, 176, 144), Bald = true, Kit = "Herons" }, -- the Herons' tired coach
+		-- chapter 7's emperor and chapter 8's shadow (Kuro: the owner's reference, dark skin and wild
+		-- spiky black hair; "intimidating ... evil ... a shady volleyball league")
+		dohwan = { Name = "Gunwoo", Skin = Color3.fromRGB(232, 196, 170), Hair = 105426922026188, Kit = "Crowns" }, -- the Ulsan Crowns' setter: black, half slicked back
+		kuro = { Name = "Kuro", Skin = Color3.fromRGB(96, 62, 44), Hair = 14649836917, Shirt = Color3.fromRGB(20, 20, 24), Shorts = Color3.fromRGB(14, 14, 18) }, -- in black
 		shoyo = { Name = "Riki", Skin = Color3.fromRGB(200, 150, 112), Hair = 13344413900, Kit = "Ironworks" }, -- the Ironworks' captain, thirty-one
 		byeol = { Name = "Byeol", Skin = Color3.fromRGB(240, 206, 180), Kit = "Skyhawks" },
 		-- (Director Han, the Seoul Skyhawks' scout from 3-14's card; the owner: "give director han a
@@ -4060,6 +4100,8 @@ Config.Story = {
 		Storm = { Color3.fromRGB(250, 212, 40), Color3.fromRGB(20, 20, 26) }, -- the Incheon Storm (YeJun's): yellow and black
 		Mariners = { Color3.fromRGB(30, 170, 190), Color3.fromRGB(16, 36, 70) }, -- the Busan Mariners (Kaien's)
 		Ironworks = { Color3.fromRGB(150, 62, 40), Color3.fromRGB(32, 32, 32) }, -- the Daegu Ironworks (Riki's)
+		Crowns = { Color3.fromRGB(150, 18, 34), Color3.fromRGB(22, 14, 18) }, -- the Ulsan Crowns: a king's crimson, black (chapter 7)
+		Wolves = { Color3.fromRGB(90, 96, 110), Color3.fromRGB(30, 32, 40) }, -- the Cheonan Wolves: grey
 		Haeyang = { Color3.fromRGB(24, 44, 92), Color3.fromRGB(240, 244, 250) }, -- Kaien's Haeyang Marine High (chapter 4): deep-sea navy and white
 		Eunha = { Color3.fromRGB(120, 90, 200), Color3.fromRGB(30, 26, 60) }, -- (chapter 4's round one: eunha, the galaxy)
 		Cheolbyeok = { Color3.fromRGB(110, 118, 130), Color3.fromRGB(36, 38, 46) }, -- Gaku's (cheolbyeok: an iron wall)

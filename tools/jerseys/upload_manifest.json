@@ -472,5 +472,41 @@
   "file": "assets/icon/AbilityTidebreaker.png",
   "type": "Decal",
   "name": "AbilityTidebreaker Great Wave"
+ },
+ {
+  "old": "Crowns_WS",
+  "file": "tools/jerseys/out/Crowns_WS.png",
+  "type": "Decal",
+  "name": "Jersey Crowns WS"
+ },
+ {
+  "old": "Crowns_WS_pants",
+  "file": "tools/jerseys/out/Crowns_WS_pants.png",
+  "type": "Decal",
+  "name": "Shorts Crowns WS"
+ },
+ {
+  "old": "Crowns_MB",
+  "file": "tools/jerseys/out/Crowns_MB.png",
+  "type": "Decal",
+  "name": "Jersey Crowns MB"
+ },
+ {
+  "old": "Crowns_MB_pants",
+  "file": "tools/jerseys/out/Crowns_MB_pants.png",
+  "type": "Decal",
+  "name": "Shorts Crowns MB"
+ },
+ {
+  "old": "Crowns_SE",
+  "file": "tools/jerseys/out/Crowns_SE.png",
+  "type": "Decal",
+  "name": "Jersey Crowns SE"
+ },
+ {
+  "old": "Crowns_SE_pants",
+  "file": "tools/jerseys/out/Crowns_SE_pants.png",
+  "type": "Decal",
+  "name": "Shorts Crowns SE"
  }
 ]
