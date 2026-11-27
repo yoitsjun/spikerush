@@ -1356,6 +1356,10 @@ function BotService.spawn(e)
 	if not desc and e.storyLook then
 		desc = StoryLook.describe(e.storyLook, teamCfg.Color, teamCfg.Dark) -- a story character's own look
 	end
+	-- a character its player styled (no avatar picked): the character's own face (StoryLook)
+	if not desc and e.lookFace then
+		desc = StoryLook.describe(e.lookFace, teamCfg.Color, teamCfg.Dark)
+	end
 	local avatarId = e.avatarId or e.friendId
 	if not desc and avatarId then
 		desc = reg.FriendService.description(avatarId)
@@ -1416,7 +1420,7 @@ function BotService.spawn(e)
 	end
 	-- the jersey its player picked for this character (TeamService: e.lookKit)
 	if e.lookKit then
-		StoryLook.dress(model, e.lookKit, nil, e.role or "WS")
+		StoryLook.dressLook(model, e.lookKit, e.role or "WS", e.lookNum)
 	end
 	model.Name = e.id
 	model:SetAttribute("EntityId", e.id)

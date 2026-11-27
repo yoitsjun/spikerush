@@ -604,5 +604,173 @@
   "file": "tools/jerseys/out/Skyhawks_Coach_pants.png",
   "type": "Decal",
   "name": "Shorts Skyhawks Coach"
+ },
+ {
+  "old": "Baekho_Blank",
+  "file": "tools/jerseys/out/Baekho_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Baekho Blank"
+ },
+ {
+  "old": "Baekho_Blank_pants",
+  "file": "tools/jerseys/out/Baekho_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Baekho Blank"
+ },
+ {
+  "old": "Cheonghae_Blank",
+  "file": "tools/jerseys/out/Cheonghae_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Cheonghae Blank"
+ },
+ {
+  "old": "Cheonghae_Blank_pants",
+  "file": "tools/jerseys/out/Cheonghae_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheonghae Blank"
+ },
+ {
+  "old": "Cheongun_Blank",
+  "file": "tools/jerseys/out/Cheongun_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Cheongun Blank"
+ },
+ {
+  "old": "Cheongun_Blank_pants",
+  "file": "tools/jerseys/out/Cheongun_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Cheongun Blank"
+ },
+ {
+  "old": "Crowns_Blank",
+  "file": "tools/jerseys/out/Crowns_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Crowns Blank"
+ },
+ {
+  "old": "Crowns_Blank_pants",
+  "file": "tools/jerseys/out/Crowns_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Crowns Blank"
+ },
+ {
+  "old": "Foxes_Blank",
+  "file": "tools/jerseys/out/Foxes_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Foxes Blank"
+ },
+ {
+  "old": "Foxes_Blank_pants",
+  "file": "tools/jerseys/out/Foxes_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Foxes Blank"
+ },
+ {
+  "old": "Garam_Blank",
+  "file": "tools/jerseys/out/Garam_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Garam Blank"
+ },
+ {
+  "old": "Garam_Blank_pants",
+  "file": "tools/jerseys/out/Garam_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Garam Blank"
+ },
+ {
+  "old": "Haeoreum_Blank",
+  "file": "tools/jerseys/out/Haeoreum_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Haeoreum Blank"
+ },
+ {
+  "old": "Haeoreum_Blank_pants",
+  "file": "tools/jerseys/out/Haeoreum_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeoreum Blank"
+ },
+ {
+  "old": "Haeyang_Blank",
+  "file": "tools/jerseys/out/Haeyang_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Haeyang Blank"
+ },
+ {
+  "old": "Haeyang_Blank_pants",
+  "file": "tools/jerseys/out/Haeyang_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Haeyang Blank"
+ },
+ {
+  "old": "Herons_Blank",
+  "file": "tools/jerseys/out/Herons_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Herons Blank"
+ },
+ {
+  "old": "Herons_Blank_pants",
+  "file": "tools/jerseys/out/Herons_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Herons Blank"
+ },
+ {
+  "old": "Ironworks_Blank",
+  "file": "tools/jerseys/out/Ironworks_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Ironworks Blank"
+ },
+ {
+  "old": "Ironworks_Blank_pants",
+  "file": "tools/jerseys/out/Ironworks_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Ironworks Blank"
+ },
+ {
+  "old": "Mariners_Blank",
+  "file": "tools/jerseys/out/Mariners_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Mariners Blank"
+ },
+ {
+  "old": "Mariners_Blank_pants",
+  "file": "tools/jerseys/out/Mariners_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Mariners Blank"
+ },
+ {
+  "old": "Skyhawks_Blank",
+  "file": "tools/jerseys/out/Skyhawks_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Skyhawks Blank"
+ },
+ {
+  "old": "Skyhawks_Blank_pants",
+  "file": "tools/jerseys/out/Skyhawks_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Skyhawks Blank"
+ },
+ {
+  "old": "Storm_Blank",
+  "file": "tools/jerseys/out/Storm_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Storm Blank"
+ },
+ {
+  "old": "Storm_Blank_pants",
+  "file": "tools/jerseys/out/Storm_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Storm Blank"
+ },
+ {
+  "old": "Thunder_Blank",
+  "file": "tools/jerseys/out/Thunder_Blank.png",
+  "type": "Decal",
+  "name": "Jersey Thunder Blank"
+ },
+ {
+  "old": "Thunder_Blank_pants",
+  "file": "tools/jerseys/out/Thunder_Blank_pants.png",
+  "type": "Decal",
+  "name": "Shorts Thunder Blank"
  }
 ]

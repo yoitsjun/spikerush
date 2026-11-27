@@ -115,6 +115,12 @@ local function profile()
 	return State.profile or { vp = 0, gold = 0, owned = {}, equip = {}, levels = {}, autoSell = {} }
 end
 
+-- A character's name as you have it (the Style tab: your own name for it), else its roster name.
+function Extra.myName(prof, c)
+	local look = c and prof and prof.looks and prof.looks[c.Id]
+	return (look and look.n) or (c and c.Name) or ""
+end
+
 local function sendProfile(...)
 	click()
 	Net.get("Profile"):FireServer(...)
@@ -1230,7 +1236,7 @@ end
 local function refreshHome(prof)
 	local hm = ui.home
 	local c = Roster.get(prof.char or player:GetAttribute("CharId")) or Roster.get(Roster.Starters[1])
-	hm.sub.Text = string.format('Playing <font color="#%s"><b>%s</b></font>, %s %s', tierColor(c.Tier):ToHex(), c.Name, c.Tier, string.lower(roleName(c.Role)))
+	hm.sub.Text = string.format('Playing <font color="#%s"><b>%s</b></font>, %s %s', tierColor(c.Tier):ToHex(), Extra.myName(prof, c), c.Tier, string.lower(roleName(c.Role)))
 	local have, total = ownedCount(prof, "Char")
 	if prof.saving == false then
 		-- (in Studio that's the experience's "Enable Studio Access to API Services" being off)
@@ -4002,7 +4008,7 @@ local function refreshTeams(prof)
 				rb.who.Text = "YOU"
 				rb.who.TextColor3 = Gui.SIGNAL
 			else
-				rb.who.Text = pick and pick.Name or "Random"
+				rb.who.Text = pick and Extra.myName(prof, pick) or "Random"
 				rb.who.TextColor3 = pick and Gui.CHALK or Gui.DIM
 			end
 		end
@@ -4025,7 +4031,7 @@ local function refreshTeams(prof)
 		pl.cNote.Text = "Pick one of your players and they take this spot whenever bots fill your " .. teamMode .. " team."
 		return
 	end
-	pl.cName.Text = c.Name
+	pl.cName.Text = Extra.myName(prof, c)
 	pl.cRole.Visible = true
 	pl.cRole.Text = c.Role
 	pl.cRole.Position = UDim2.fromOffset(math.min(pl.cName.TextBounds.X + 8, 330), 4)
@@ -4117,7 +4123,7 @@ local function refreshPlayers(prof)
 	local def = c.Ability and Config.Abilities[c.Ability]
 	local _, maxed = upgradeState(c, prof.levels and prof.levels[c.Id] or nil)
 	pl.setNowBadge(c.Tier, tierColor(c.Tier), maxed)
-	pl.nowName.Text = c.Name
+	pl.nowName.Text = Extra.myName(prof, c)
 	local nowTag = Extra.breakTag(prof, c.Id)
 	pl.nowLine.Text = string.format("%s%s / %d cm%s", c.Role, nowTag ~= "" and (' <font color="#FFD21F"><b>' .. nowTag .. "</b></font>") or "", c.Height, def and string.format(' / <font color="#%s">%s</font>', def.Color:ToHex(), def.Name) or "")
 end
@@ -4492,7 +4498,7 @@ local function buildPlayer()
 			Net.get("Profile"):FireServer("look", selectedChar, field, value)
 		end
 	end
-	local styleNote = Gui.label(stylePage, { Text = "Your AI teammates wear this look when they play this character. The name shows on yours too.", TextSize = 15, TextColor3 = Gui.DIM, TextWrapped = true, Position = UDim2.fromOffset(22, 6), Size = UDim2.new(1, -44, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd })
+	local styleNote = Gui.label(stylePage, { Text = "Your AI teammates look like this when they play this character.", TextSize = 15, TextColor3 = Gui.DIM, TextWrapped = true, Position = UDim2.fromOffset(22, 6), Size = UDim2.new(1, -44 - 150, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd })
 	-- the name
 	styleHead(34, "Name")
 	local nameBox = styleBox(64, "Their name")
@@ -4512,7 +4518,7 @@ local function buildPlayer()
 	end)
 	-- the jersey: every team's kit, its shirt's front on each chip
 	styleHead(124, "Jersey")
-	local kitRow = make("ScrollingFrame", { Position = UDim2.fromOffset(22, 154), Size = UDim2.new(1, -44, 0, 128), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new() }, stylePage)
+	local kitRow = make("ScrollingFrame", { Position = UDim2.fromOffset(22, 152), Size = UDim2.new(1, -44, 0, 118), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = Gui.DIM, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new() }, stylePage)
 	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, kitRow)
 	local kitKeys = {}
 	for key, kit in pairs(Assets.Jerseys or {}) do
@@ -4524,8 +4530,8 @@ local function buildPlayer()
 	table.insert(kitKeys, 1, "")
 	local kitChips = {}
 	for i, key in ipairs(kitKeys) do
-		local b = Gui.cardButton(kitRow, { Name = key == "" and "None" or key, LayoutOrder = i, Size = UDim2.fromOffset(96, 116) })
-		local img = make("ImageLabel", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(72, 72), ScaleType = Enum.ScaleType.Stretch, Image = "" }, b)
+		local b = Gui.cardButton(kitRow, { Name = key == "" and "None" or key, LayoutOrder = i, Size = UDim2.fromOffset(90, 106) })
+		local img = make("ImageLabel", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(66, 66), ScaleType = Enum.ScaleType.Stretch, Image = "" }, b)
 		if key == "" then
 			Gui.label(b, { Text = "Own clothes", TextSize = 15, TextWrapped = true, Position = UDim2.fromOffset(6, 24), Size = UDim2.new(1, -12, 0, 40), TextXAlignment = Enum.TextXAlignment.Center })
 		end
@@ -4536,12 +4542,31 @@ local function buildPlayer()
 		end)
 		kitChips[key] = { img = img, ring = ring }
 	end
+	-- the number on the jersey (the owner: "on the jerseys let you choose the number on it")
+	styleHead(280, "Number")
+	local numBox = styleBox(308, "0-99")
+	numBox.Size = UDim2.fromOffset(110, 46)
+	local numSave = hairButton(stylePage, { Position = UDim2.fromOffset(142, 308), Size = UDim2.fromOffset(90, 46) }, "Save", 19)
+	local numClear = hairButton(stylePage, { Position = UDim2.fromOffset(240, 308), Size = UDim2.fromOffset(100, 46) }, "Default", 19)
+	local numNote = Gui.label(stylePage, { Text = "", TextSize = 15, TextColor3 = Gui.DIM, TextWrapped = true, Position = UDim2.fromOffset(352, 308), Size = UDim2.new(1, -352 - 22, 0, 46) })
+	onClick(numSave, function()
+		lookSend("number", numBox.Text)
+	end)
+	numBox.FocusLost:Connect(function(enter)
+		if enter then
+			lookSend("number", numBox.Text)
+		end
+	end)
+	onClick(numClear, function()
+		numBox.Text = ""
+		lookSend("number", "")
+	end)
 	-- the avatar: a Roblox account's whole look
-	styleHead(296, "Avatar")
-	local avBox = styleBox(326, "A Roblox username or user ID")
-	local avUse = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -140, 0, 326), Size = UDim2.fromOffset(110, 46) }, "Use", 19)
-	local avClear = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 326), Size = UDim2.fromOffset(110, 46) }, "Default", 19)
-	local avNow = Gui.label(stylePage, { Text = "", TextSize = 16, TextColor3 = Gui.DIM, Position = UDim2.fromOffset(22, 378), Size = UDim2.new(1, -44, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd })
+	styleHead(366, "Avatar")
+	local avBox = styleBox(394, "A Roblox username or user ID")
+	local avUse = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -140, 0, 394), Size = UDim2.fromOffset(110, 46) }, "Use", 19)
+	local avClear = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 394), Size = UDim2.fromOffset(110, 46) }, "Default", 19)
+	local avNow = Gui.label(stylePage, { Text = "", TextSize = 16, TextColor3 = Gui.DIM, Position = UDim2.fromOffset(22, 444), Size = UDim2.new(1, -44, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd })
 	onClick(avUse, function()
 		lookSend("avatar", avBox.Text)
 	end)
@@ -4554,21 +4579,131 @@ local function buildPlayer()
 		avBox.Text = ""
 		lookSend("avatar", "")
 	end)
-	local styleReset = hairButton(stylePage, { Position = UDim2.fromOffset(22, 412), Size = UDim2.fromOffset(200, 46) }, "Reset all", 19)
+	local styleReset = hairButton(stylePage, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 0), Size = UDim2.fromOffset(140, 32) }, "Reset all", 17)
 	onClick(styleReset, function()
 		lookSend("reset", "")
 	end)
 	local styleLock = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 5, Visible = false }, stylePage)
 	Gui.label(styleLock, { Text = "Recruit this player to style them", display = true, TextSize = 24, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.new(1, -40, 0, 30), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6 })
+	-- the preview (the owner: "instead of this, show a preview of the character", "make them look
+	-- straight ahead", "maybe you can rotate the character to look all around"): the character as your AI
+	-- teammates will look, on the page's left in place of your own avatar; drag it to turn it
+	local pageRoot = panel.Parent
+	local preview = make("ViewportFrame", { Name = "StylePreview", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, M, 1, -M), Size = UDim2.new(0.5, -M * 3, 1, -110 - M), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 150, 165), LightColor = Color3.fromRGB(255, 246, 232), LightDirection = Vector3.new(-0.4, -0.8, -0.6), Visible = false, Active = true }, pageRoot)
+	local pvCam = make("Camera", { FieldOfView = 30 }, preview)
+	preview.CurrentCamera = pvCam
+	local pvHint = Gui.label(preview, { Text = "Drag to turn", TextSize = 16, TextColor3 = Gui.DIM, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.fromOffset(200, 20), TextXAlignment = Enum.TextXAlignment.Center })
+	local pvLoading = Gui.label(preview, { Text = "Dressing...", display = true, TextSize = 22, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(240, 30), TextXAlignment = Enum.TextXAlignment.Center, Visible = false })
+	local pv = { key = nil, token = 0, model = nil, yaw = 0, drag = nil, center = Vector3.zero }
+	local function pvPose()
+		if pv.model then
+			pv.model:PivotTo(CFrame.Angles(0, pv.yaw, 0))
+		end
+	end
+	local function pvBuild(c, look)
+		pv.token = pv.token + 1
+		local token = pv.token
+		pvLoading.Visible = true
+		task.spawn(function()
+			local model
+			if look.a then
+				local ok, m = pcall(function()
+					local d = Players:GetHumanoidDescriptionFromUserId(look.a)
+					return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
+				end)
+				model = ok and m or nil
+			end
+			model = model or require(Shared.StoryLook).buildBare(c.Id)
+			if token ~= pv.token then
+				if model then
+					model:Destroy()
+				end
+				return
+			end
+			pvLoading.Visible = false
+			if pv.model then
+				pv.model:Destroy()
+				pv.model = nil
+			end
+			if not model then
+				return
+			end
+			if look.k then
+				require(Shared.StoryLook).dressLook(model, look.k, c.Role, look.u)
+			end
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+				elseif d:IsA("LuaSourceContainer") then
+					d:Destroy()
+				end
+			end
+			-- standing on the origin, facing the camera (an R15 rig faces -Z)
+			model:PivotTo(CFrame.identity)
+			local cf, size = model:GetBoundingBox()
+			pv.center = cf.Position
+			model.Parent = preview
+			pv.model = model
+			pv.yaw = 0
+			pvPose()
+			local h = math.max(size.Y, 4)
+			pvCam.CFrame = CFrame.lookAt(pv.center + Vector3.new(0, h * 0.04, -h * 2.05), pv.center)
+		end)
+	end
+	preview.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			pv.drag = { x = input.Position.X, yaw = pv.yaw, input = input }
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		local d = pv.drag
+		if d and (input.UserInputType == Enum.UserInputType.MouseMovement or input == d.input) then
+			pv.yaw = d.yaw + (input.Position.X - d.x) * 0.012
+			pvPose()
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if pv.drag and (input.UserInputType == Enum.UserInputType.MouseButton1 or input == pv.drag.input) then
+			pv.drag = nil
+		end
+	end)
+	-- your own avatar hides behind it while the tab is open
+	local hiding = false
+	RunService.RenderStepped:Connect(function()
+		local want = preview.Visible and preview:IsDescendantOf(game) and pageRoot.Visible
+		if not want and not hiding then
+			return
+		end
+		local char = player.Character
+		if char then
+			for _, d in ipairs(char:GetDescendants()) do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					d.LocalTransparencyModifier = want and 1 or 0
+				end
+			end
+		end
+		hiding = want
+	end)
+
 	local avNames = {} -- userId -> username (looked up once)
 	local styleFor = nil
 	function Extra.refreshStyle(prof, c, mine)
 		stylePage.Visible = playerTab == "Style"
+		preview.Visible = stylePage.Visible
 		if not stylePage.Visible then
 			return
 		end
 		styleLock.Visible = not mine
 		local look = prof.looks and prof.looks[c.Id] or {}
+		local key = table.concat({ c.Id, tostring(look.a or ""), tostring(look.k or ""), tostring(look.u or "") }, "|")
+		if pv.key ~= key then
+			pv.key = key
+			pvBuild(c, look)
+		end
+		if styleFor ~= c.Id or not numBox:IsFocused() then
+			numBox.Text = look.u and tostring(look.u) or ""
+		end
+		numNote.Text = look.k and "Your number on the jersey, front and back" or "Pick a jersey first: the number goes on it"
 		-- (a box the player is typing in keeps its text)
 		if styleFor ~= c.Id or not nameBox:IsFocused() then
 			nameBox.Text = look.n or ""

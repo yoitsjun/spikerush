@@ -140,6 +140,73 @@ function StoryLook.dress(model, kitKey, id, role)
 	return true
 end
 
+-- A player's own look for a character (the Style tab): the team's jersey, and their own number on it
+-- (the kit with no number, Blank, and the number laid over the torso in the kit's colours). Without a
+-- number, the role's own kit.
+function StoryLook.dressLook(model, kitKey, role, num)
+	local kit = model and kitKey and Assets.Jerseys and Assets.Jerseys[kitKey]
+	if not kit then
+		return false
+	end
+	num = tonumber(num)
+	if not (num and kit.Blank and kit.Blank.Num) then
+		return StoryLook.dress(model, kitKey, nil, role or "WS")
+	end
+	for _, c in ipairs(model:GetChildren()) do
+		if c:IsA("Shirt") or c:IsA("Pants") or c:IsA("ShirtGraphic") then
+			c:Destroy()
+		end
+	end
+	local shirt = Instance.new("Shirt")
+	shirt.ShirtTemplate = "rbxassetid://" .. tostring(kit.Blank.Shirt)
+	shirt.Parent = model
+	local pants = Instance.new("Pants")
+	pants.PantsTemplate = "rbxassetid://" .. tostring(kit.Blank.Pants)
+	pants.Parent = model
+	StoryLook.numberOn(model, math.floor(num), kit.Blank.Num)
+	return true
+end
+
+-- The number on the torso, front and back (R15: the shirt's torso is the upper torso's top ~80%).
+function StoryLook.numberOn(model, num, spec)
+	local torso = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
+	if not torso then
+		return
+	end
+	for _, g in ipairs(torso:GetChildren()) do
+		if g.Name == "LookNumber" then
+			g:Destroy()
+		end
+	end
+	local fill = Color3.fromRGB(spec.Fill[1], spec.Fill[2], spec.Fill[3])
+	local stroke = Color3.fromRGB(spec.Stroke[1], spec.Stroke[2], spec.Stroke[3])
+	local upper = torso.Name == "UpperTorso" and 0.8 or 1
+	for _, side in ipairs({ { Enum.NormalId.Front, spec.FX, spec.FY, spec.FS }, { Enum.NormalId.Back, 0.5, spec.BY, spec.BS } }) do
+		local g = Instance.new("SurfaceGui")
+		g.Name = "LookNumber"
+		g.Face = side[1]
+		g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		g.PixelsPerStud = 120
+		g.LightInfluence = 1
+		g.Parent = torso
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		l.Position = UDim2.fromScale(side[2], math.clamp(side[3] / upper, 0.1, 0.92))
+		l.Size = UDim2.fromScale(0.9, math.min(side[4] / upper * 1.15, 0.9))
+		l.Text = tostring(num)
+		l.TextScaled = true
+		l.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+		l.TextColor3 = fill
+		l.Parent = g
+		local st = Instance.new("UIStroke")
+		st.Color = stroke
+		st.Thickness = 3
+		st.LineJoinMode = Enum.LineJoinMode.Miter
+		st.Parent = l
+	end
+end
+
 -- The kits faces wear in the scenes being played, over their cast rows' (a chapter's CastKits:
 -- Rui a Heron in chapter 6). StoryMenu sets it before a stage's scenes.
 StoryLook.castKits = {}

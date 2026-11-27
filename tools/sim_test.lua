@@ -4626,6 +4626,27 @@ do
 		"Home's rooms: the Clubhouse is everyone's, the Haunted Forest is won on the Halloween banner and swapped in; one you don't own falls back")
 end
 
+print("== character names (NameGuard) ==")
+do
+	local NG = require("NameGuard")
+	local slur = string.char(110, 105, 103, 103, 101, 114)
+	local bad = { slur, "N i G G 3 R", "n1gg4", "xX" .. string.char(102, 117, 99, 107) .. "Xx", "s.h.i.t", "niiiigggaaa" }
+	local good = { "Gunwoo", "Rui", "Night Hawk", "grape", "Peacock", "analyst", "Torpedo", "Spicy", "Raccoon", "Essex", "Nightingale", "Dickinson" }
+	local missed, wrong = {}, {}
+	for i, w in ipairs(bad) do
+		if NG.ok(w) then
+			table.insert(missed, i)
+		end
+	end
+	for _, w in ipairs(good) do
+		if not NG.ok(w) then
+			table.insert(wrong, w)
+		end
+	end
+	check(#missed == 0, "blocked words are caught through spacing, look-alike digits and repeated letters", #missed == 0 and (#bad .. " caught") or ("missed #" .. table.concat(missed, ", #")))
+	check(#wrong == 0, "ordinary names that hold one inside them pass", #wrong == 0 and (#good .. " pass") or table.concat(wrong, ", "))
+end
+
 print("== saving ==")
 do
 	-- every field the loader reads back (sanitizeProfile's out.<field> = ...) is in the save

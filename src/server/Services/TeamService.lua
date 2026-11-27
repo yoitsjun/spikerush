@@ -1206,17 +1206,16 @@ local function addBot(team, index, role, captain, pickId, picker)
 	-- account's avatar in place of the friend's or the story's
 	local look = e.skinOwner and e.charId and reg.ProfileService.lookFor(e.skinOwner, e.charId) or nil
 	if look then
+		-- (the character itself, not a friend in its place: an account's avatar, else its own face)
+		e.friendId = nil
+		e.charName = look.n or e.charName
+		e.name = look.n or (c and c.Name) or e.name
 		if look.a then
-			e.avatarId, e.friendId, e.storyLook = look.a, nil, nil
-			e.name = c and c.Name or e.name
+			e.avatarId, e.storyLook = look.a, nil
+		elseif not e.storyLook then
+			e.lookFace = e.charId
 		end
-		if look.n then
-			e.charName = look.n
-			if not e.friendId then
-				e.name = look.n
-			end
-		end
-		e.lookKit = look.k
+		e.lookKit, e.lookNum = look.k, look.u
 	end
 	e.role = role
 	TeamService.dealHex(e) -- (the Halloween Match: its side's team cards, the other side's curses)

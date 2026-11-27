@@ -79,6 +79,7 @@ local Cards = require(Shared.Cards)
 local Leaderboards = require(Shared.Leaderboards)
 local Halloween = require(Shared.Halloween)
 local Assets = require(Shared.Assets)
+local NameGuard = require(Shared.NameGuard)
 local Rooms = require(Shared.Rooms)
 local Lounge = require(Shared.Lounge)
 local Story = require(Shared.Story)
@@ -1114,14 +1115,17 @@ function ProfileService.cleanLook(l)
 	if type(l) ~= "table" then
 		return nil
 	end
-	local n = type(l.n) == "string" and l.n ~= "" and string.sub(l.n, 1, LOOK_NAME_MAX * 4) or nil
+	-- (a name our own check blocks is dropped, saved ones too: Studio has no text filter)
+	local n = type(l.n) == "string" and l.n ~= "" and NameGuard.ok(l.n) and string.sub(l.n, 1, LOOK_NAME_MAX * 4) or nil
 	local k = ProfileService.kitOk(l.k) and l.k or nil
 	local a = tonumber(l.a)
 	a = (a and a == a and a > 0 and a < 2 ^ 53) and math.floor(a) or nil
-	if not (n or k or a) then
+	local u = tonumber(l.u)
+	u = (u and u == u and u >= 0 and u <= 99) and math.floor(u) or nil
+	if not (n or k or a or u) then
 		return nil
 	end
-	return { n = n, k = k, a = a }
+	return { n = n, k = k, a = a, u = u }
 end
 
 -- The look `plr` gave this character, or nil.
@@ -3160,6 +3164,11 @@ local function setLook(plr, id, field, value)
 				push(plr, "Names are " .. LOOK_NAME_MAX .. " letters at most")
 				return
 			end
+			-- our own check first: Roblox's filter doesn't run in Studio, and one let a slur through there
+			if not NameGuard.ok(text) then
+				push(plr, "That name isn't allowed")
+				return
+			end
 			local ok, res = pcall(function()
 				return TextService:FilterStringAsync(text, plr.UserId, Enum.TextFilterContext.PublicChat):GetNonChatStringForBroadcastAsync()
 			end)
@@ -3167,12 +3176,23 @@ local function setLook(plr, id, field, value)
 				push(plr, "Roblox's text filter couldn't check it. Try again in a moment.")
 				return
 			end
-			if res ~= text then
+			if res ~= text or not NameGuard.ok(res) then
 				push(plr, "That name didn't pass Roblox's filter")
 				return
 			end
 			cur.n = res
 			notice = ch.Name .. " is now " .. res
+		end
+	elseif field == "number" then
+		if text == "" then
+			cur.u = nil
+			notice = ch.Name .. " goes back to their kit's number"
+		elseif string.match(text, "^%d%d?$") then
+			cur.u = tonumber(text)
+			notice = ch.Name .. " wears #" .. tostring(cur.u)
+		else
+			push(plr, "Numbers are 0 to 99")
+			return
 		end
 	elseif field == "kit" then
 		if text == "" then
