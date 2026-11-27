@@ -212,19 +212,28 @@ def style_cloud(t):
                 td.arc([(x + dx - r) * S, (y - r) * S, (x + dx + r) * S, (y + r) * S], 180, 360, fill=ink, width=int(0.9 * S))
             td.line([(x - 9) * S, y * S, (x + 9) * S, y * S], fill=ink, width=int(0.9 * S))
     tor.paste(tone)
-    # the rising sun: rays fanning from the hem behind the number, a red sun ringed in gold
+    # dawn at the hem: a warm gold glow rising, a gold sun (an outline, never a red disc, and no
+    # rays: a red sun with rays on white is the Rising Sun flag, an insult in Korea; the owner
+    # caught it, 2026-11-26), half behind cloud scrolls
+    glow = vgrad(tor.w, tor.h, body, lerp(gold, (255, 170, 90), 0.4), lerp(body, gold, 0.18), 2.2)
+    gm = Image.new("L", (tor.w, tor.h), 0)
+    ImageDraw.Draw(gm).rectangle([0, int(64 * S), tor.w, tor.h], fill=255)
+    gm = gm.filter(ImageFilter.GaussianBlur(14 * S))
+    tor.im.paste(Image.composite(glow, tor.im, gm), (0, 0))
+    tor.d = ImageDraw.Draw(tor.im)
     sun = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sun)
     for cx in (64 + 64, 256 + 64):
-        for k in range(14):
-            a0 = math.radians(180 + k * (180 / 14))
-            a1 = math.radians(180 + (k + 0.5) * (180 / 14))
-            R = 110
-            pts = [(cx, 132), (cx + math.cos(a0) * R, 132 + math.sin(a0) * R), (cx + math.cos(a1) * R, 132 + math.sin(a1) * R)]
-            sd.polygon([(x * S, y * S) for x, y in pts], fill=rgba(lerp(body, band, 0.22)))
-        sd.ellipse([(cx - 22) * S, (132 - 22) * S, (cx + 22) * S, (132 + 22) * S], fill=rgba(band))
-        sd.arc([(cx - 25) * S, (132 - 25) * S, (cx + 25) * S, (132 + 25) * S], 180, 360, fill=rgba(gold), width=int(1.6 * S))
-        sd.arc([(cx - 29) * S, (132 - 29) * S, (cx + 29) * S, (132 + 29) * S], 190, 350, fill=rgba(gold, 160), width=int(0.8 * S))
+        sd.ellipse([(cx - 20) * S, (120 - 20) * S, (cx + 20) * S, (120 + 20) * S], fill=rgba(lerp(gold, (255, 240, 200), 0.55)))
+        sd.ellipse([(cx - 20) * S, (120 - 20) * S, (cx + 20) * S, (120 + 20) * S], outline=rgba(gold), width=int(1.6 * S))
+        # cloud scrolls drifting over its lower half
+        for ox, oy, sc in ((-26, 118, 1.0), (16, 124, 1.15), (-4, 128, 0.9)):
+            x0, y0 = cx + ox, oy
+            for dx, r in ((-9, 6), (0, 8), (9, 6)):
+                sd.pieslice([(x0 + dx * sc - r * sc) * S, (y0 - r * sc) * S, (x0 + dx * sc + r * sc) * S, (y0 + r * sc) * S], 180, 360, fill=rgba(body))
+                sd.arc([(x0 + dx * sc - r * sc) * S, (y0 - r * sc) * S, (x0 + dx * sc + r * sc) * S, (y0 + r * sc) * S], 180, 360, fill=rgba(gold), width=int(1.3 * S))
+            sd.rectangle([(x0 - 18 * sc) * S, y0 * S, (x0 + 18 * sc) * S, (y0 + 8) * S], fill=rgba(body))
+            sd.line([(x0 - 18 * sc) * S, y0 * S, (x0 + 18 * sc) * S, y0 * S], fill=rgba(gold), width=int(1.3 * S))
     tor.paste(sun)
     # piping down the sides: red, a gold thread in it
     for sx in (32, 224):
