@@ -194,12 +194,22 @@ function StoryLook.numberOn(model, num, spec)
 	for _, side in ipairs({ { front = true, fx = spec.FX, fy = spec.FY, fs = spec.FS }, { front = false, fx = 0.5, fy = spec.BY, fs = spec.BS } }) do
 		local h = math.min(side.fs / upper, 0.85) * sy * 1.05
 		local w = h * 128 / 192
-		local step = w * 0.86
+		-- (packed like a printed number: a digit's glyph fills only ~60% of its image's width, so the
+		-- next one steps in by that, not the whole image; the owner: "looks off and seperated", the 6 of
+		-- a 67 had landed past the torso's edge, behind the arm)
+		local step = w * 0.6
+		local glyphs = step * (#text - 1) + w * 0.66
+		-- (a wide number shrinks to fit the torso)
+		local fit = math.min(1, (sx * 0.74) / glyphs)
+		h, w, step = h * fit, w * fit, step * fit
+		glyphs = glyphs * fit
 		local total = step * (#text - 1) + w
 		local y = sy / 2 - math.clamp(side.fy / upper, 0.15, 0.9) * sy
+		-- (centred where the kit puts its number, kept inside the torso)
+		local cx = math.clamp((0.5 - side.fx) * sx, -(sx / 2 - glyphs / 2), sx / 2 - glyphs / 2)
 		-- (the viewer's left is the torso's +X from the front, its -X from the back; on a part turned
 		-- round, its own +X again)
-		local frame = side.front and (torso.CFrame * CFrame.new((0.5 - side.fx) * sx, y, -sz / 2 - 0.02)) or (torso.CFrame * CFrame.new(0, y, sz / 2 + 0.02) * CFrame.Angles(0, math.pi, 0))
+		local frame = side.front and (torso.CFrame * CFrame.new(cx, y, -sz / 2 - 0.02)) or (torso.CFrame * CFrame.new(0, y, sz / 2 + 0.02) * CFrame.Angles(0, math.pi, 0))
 		for i = 1, #text do
 			local n = tonumber(string.sub(text, i, i))
 			local plate = Instance.new("Part")
