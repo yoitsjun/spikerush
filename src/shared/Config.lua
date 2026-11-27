@@ -2026,7 +2026,7 @@ Config.Abilities = {
 		},
 	},
 	RisingSun = {
-		Name = "Rising Sun",
+		Name = "Sunrise",
 		Tier = "S",
 		Role = "WS",
 		Blurb = "Every 3 points the other team scores raises your Sunrise level. At level 4 (12 points) you outclass anyone.",
@@ -2630,7 +2630,7 @@ Config.Tournament = {
 --               replaces the old), Stat, Team (every teammate), Curse (the other team) and Rule.
 --               Target: who it hits (Self, Team, Foes; Ability, Stat and Rule are Self). Effects:
 --               Add (stat points), Height (cm), Mul (every stat x), PerPoint (stat points per point
---               the other team has this set, like Rising Sun), SpikeMul and ServeMul (spike and jump
+--               the other team has this set, like Sunrise), SpikeMul and ServeMul (spike and jump
 --               serve km/h x), SpikeReach (the spike zone x), Block (the block box's extra reach,
 --               HitLogic.blockBox), Stuff (added to the stuff check), DrainTake (the drain your
 --               receives cost your team x), DrainDeal (the drain your attacks cost them x), Pool (the
@@ -3892,7 +3892,7 @@ Config.Story = {
 		yejun = { Title = "Thunder Spiker", Quote = "Can you touch someone who lives in the sky?", Color = Color3.fromRGB(255, 236, 46), Icon = "AbilityThunder", Pose = "Arms", Time = 7.2 },
 		-- (Style "wave": EntranceController sweeps the court with the Tsunami and he rides in on it)
 		-- (Style "sun": the sunlight strikes down on him; Grin: his grin on the cut-in, as his Cast's)
-		daon = { Title = "Rising Sun", Quote = "Morning! Is it morning? It's morning somewhere!", Color = Color3.fromRGB(255, 196, 60), Icon = "AbilityRisingSun", Pose = "Shades", Time = 7.2, Style = "sun", Grin = 20722053 },
+		daon = { Title = "Sunrise", Quote = "Morning! Is it morning? It's morning somewhere!", Color = Color3.fromRGB(255, 196, 60), Icon = "AbilityRisingSun", Pose = "Shades", Time = 7.2, Style = "sun", Grin = 20722053 },
 		-- (Style "claw": Valen, the Skyhawks' ace, chapter 5's pros; the owner, 2026-11-26, entrances
 		-- for chapter 5's S+: him here, YeJun's own at the all-stars)
 		dante = { Title = "Skyhawks Ace", Quote = "Come on, then. Show me something worth remembering.", Color = Color3.fromRGB(150, 70, 255), Icon = "AbilityFeral", Pose = "Point", Time = 7.2, Style = "claw" },
@@ -3979,7 +3979,7 @@ Config.Story = {
 		-- bosses and work up to s+", "since its the beach put in hwan and dasol", "go dasol, then add
 		-- hwan", "put sae in tournament so that it doesn't go super easy after beach"): Haeoreum
 		-- High. Dasol (Sunshine; quiet, brightens up when Hwan's around) guests with Seho at the
-		-- beach while Hwan (Rising Sun; bright as the sun, playing through an injury, so he turns it
+		-- beach while Hwan (Sunrise; bright as the sun, playing through an injury, so he turns it
 		-- up) heals; the three of them, with Sae setting, are the semifinal (3-12). Held back (FoeHold),
 		-- Hwan the most: he's hurt. None
 		-- above about 80% of maxed ("should we nerf them, maybe 70-80% max stats or less"): a fresh

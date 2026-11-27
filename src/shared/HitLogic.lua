@@ -831,13 +831,13 @@ function HitLogic.chainStep(chain)
 	return clamp(math.floor(tonumber(chain) or 0) + 1, 1, #CHAIN.PowerMul)
 end
 
--- Rising Sun: the Sunrise level from the points the other team has this set (0..MaxLevel).
+-- Sunrise: the Sunrise level from the points the other team has this set (0..MaxLevel).
 function HitLogic.sunLevel(enemyPoints)
 	return math.min(SUN.MaxLevel, math.floor(math.max(0, enemyPoints or 0) / SUN.Every))
 end
 
 -- The stats a touch is computed with. Adrenaline adds Attack and Jump while the team's stamina
--- is low; Rising Sun adds its level's points; Counter Edge adds its meter's share of PerFull;
+-- is low; Sunrise adds its level's points; Counter Edge adds its meter's share of PerFull;
 -- Feral Leap played by the AI (extra.auto) loses Attack; Rally Cry (extra.teamBoost) multiplies
 -- every stat of the team; Corona multiplies his own, up while it's on and down by his uses while
 -- it's off (extra.coronaOn, extra.coronaStacks). extra: { enemyPoints, counter, auto, teamBoost,
@@ -1956,7 +1956,7 @@ end
 --        ability (the character's own: its breakthroughs, breakLevel, grow it), abilities (the set
 --        of every ability it plays, a Halloween card's at +0, its own included; nil: just
 --        `ability`), groundY, stamina = { value, max } (own team), forceQuality?, ironWall?,
---        enemyPoints (Rising Sun), teamBoost (Rally Cry), counter (Counter Edge meter 0..100),
+--        enemyPoints (Sunrise), teamBoost (Rally Cry), counter (Counter Edge meter 0..100),
 --        turnabout (Turnabout armed), firstStrike (Feral Leap's first full charge not used yet),
 --        auto (played by the AI), chain (Chain Reaction: the team's explosions this rally),
 --        coronaOn and coronaStacks (Corona: on, and how many times it's been used), bloodlust

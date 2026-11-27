@@ -739,7 +739,7 @@ Assets.Jerseys = {
 	Cheongun = { WS = { Shirt = 103238916242353, Pants = 101298184468887 }, MB = { Shirt = 114300362965272, Pants = 121297857848230 }, SE = { Shirt = 73074006433925, Pants = 92014871826865 } },
 	Foxes = { WS = { Shirt = 83029675834245, Pants = 83462161835877 }, MB = { Shirt = 119499748910442, Pants = 107772837210610 }, SE = { Shirt = 81607480792753, Pants = 94195414936087 } },
 	Garam = { WS = { Shirt = 78327415437061, Pants = 119907725571246 }, MB = { Shirt = 87816479948913, Pants = 92864762455788 }, SE = { Shirt = 121275884928889, Pants = 99614929250553 } },
-	Haeoreum = { WS = { Shirt = 88990781727693, Pants = 105965051088201 }, MB = { Shirt = 91943396663459, Pants = 122324098742982 }, SE = { Shirt = 120970807548983, Pants = 116706683777818 } }, -- (dawn behind clouds; never rays: the Rising Sun flag)
+	Haeoreum = { WS = { Shirt = 88990781727693, Pants = 105965051088201 }, MB = { Shirt = 91943396663459, Pants = 122324098742982 }, SE = { Shirt = 120970807548983, Pants = 116706683777818 } }, -- (dawn behind clouds; never rays: the Sunrise flag)
 	Haeyang = { WS = { Shirt = 115269508365806, Pants = 128563339666432 }, MB = { Shirt = 76195021523348, Pants = 77884174662875 }, SE = { Shirt = 78875733223978, Pants = 92250818461353 } },
 	Herons = { WS = { Shirt = 126010420154307, Pants = 71426798406529 }, MB = { Shirt = 111167629098832, Pants = 127702765282094 }, SE = { Shirt = 129949203980566, Pants = 89487862452912 } }, -- (harbour teal, the owner's pick)
 	Ironworks = { WS = { Shirt = 99464404471301, Pants = 128512714939884 }, MB = { Shirt = 108787269225170, Pants = 105555251594406 }, SE = { Shirt = 108932987611104, Pants = 102570106383476 } },

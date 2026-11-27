@@ -19,7 +19,7 @@ local Bios = {
 	dohwan = "The Tyrant. With a snap of his fingers a golden aura takes the court: he steals the other team's strength for his own, and his flat, lightning-fast sets hit like a decree no block can stuff.",
 	taesan = "A wall of steel. Three shields make him an Iron Wall at the net; break them all and he awakens into a monster attacker, hanging in the air to forge his heaviest spikes.",
 	-- S
-	daon = "The Rising Sun. The further his team falls behind, the stronger he grows: every three points against him he levels up, until nobody on the court can match him.",
+	daon = "Sunrise. The further his team falls behind, the stronger he grows: every three points against him he levels up, until nobody on the court can match him.",
 	ines = "The Counter Edge. Every dig charges her meter, and hard spikes barely scratch her. When it's full, her next spike releases everything she's absorbed.",
 	seora = "Skyward. Her jump starts low and keeps climbing: every spike lifts her hitting point and her power higher, and her Talon Drop feint drives straight down over the net.",
 	shoyo = "Pure adrenaline. When his team is running on empty he jumps higher and hits harder than ever: the tighter the rally, the more dangerous he gets.",

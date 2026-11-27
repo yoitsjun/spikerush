@@ -302,7 +302,7 @@ function State.stamina(team)
 	return { value = v, max = m }
 end
 
--- Points the other team has this set (Rising Sun's level follows them).
+-- Points the other team has this set (Sunrise's level follows them).
 function State.enemyPoints(team)
 	local scores = State.match.scores or {}
 	return scores[team == "Home" and "Away" or "Home"] or 0

@@ -2245,7 +2245,7 @@ function HW.quietMoment()
 	end
 end
 
--- Rising Sun levels up: a pillar of light strikes the player out of the sky (the owner's
+-- Sunrise levels up: a pillar of light strikes the player out of the sky (the owner's
 -- reference: a tall orange-to-red column over them). Two camera-facing beams, a wide hot column
 -- and a white core, drop from the top in a blink, hold with a flicker, then flare and fade.
 local BEAM_H = 140

@@ -306,7 +306,7 @@ function Characters.derive(tier, build)
 	for name, curve in pairs(Config.StatCurve) do
 		local n = Characters.norm(build[curve.Stat])
 		if curve.Extrapolate then
-			-- boosted past the reference (Rally Cry, Rising Sun): keeps growing
+			-- boosted past the reference (Rally Cry, Sunrise): keeps growing
 			n = math.max(0, ((build[curve.Stat] or ST.Min) - ST.Min) / (ST.Ref - ST.Min))
 		end
 		n = n ^ (curve.Exp or 1)
@@ -331,7 +331,7 @@ function Characters.stats(tier, role, height)
 end
 
 -- The same character with stat points added (`add`: { Attack = n, ... }) and then every stat
--- multiplied (`mul`, default 1): Adrenaline, Rising Sun, Rally Cry. Cached like derive.
+-- multiplied (`mul`, default 1): Adrenaline, Sunrise, Rally Cry. Cached like derive.
 function Characters.boosted(stats, add, mul)
 	add = add or {}
 	mul = mul or 1

@@ -2320,7 +2320,7 @@ do
 			"Haeri's Turnabout off a bot jump set is a real spike into their court", tp and string.format("contact %.2f m, %.0f km/h, %s", HitLogic.meters(hit.ball.Y), tr.meta.kmh or 0, describe(tp)) or "no contact")
 	end
 
-	-- Rising Sun: a low A at 0 points; every 3rd point lost adds a level; at 12 it beats YeJun
+	-- Sunrise: a low A at 0 points; every 3rd point lost adds a level; at 12 it beats YeJun
 	local lv = {}
 	for _, pts in ipairs({ 0, 2, 3, 6, 9, 12, 20 }) do
 		table.insert(lv, HitLogic.sunLevel(pts))
@@ -2335,7 +2335,7 @@ do
 	-- now, still well under YeJun)
 	local soraA = Characters.derive(Characters.fromRoster(Roster.get("sora"), "max")) -- the A- wing spiker
 	check(table.concat(lv, ",") == "0,0,1,2,3,4,4" and beats and sun12.ContactMaxM > yejunS.ContactMaxM and sun0.Attack > soraA.Attack and sun0.Attack < yejunC.Attack - 15 and sun0.ContactMaxM < yejunS.ContactMaxM,
-		"Rising Sun: past an A- at 0 points but under YeJun, a level every 3 lost, and at 12 every stat beats a maxed YeJun", string.format("%.2f m at 0, %.2f m at 12 (YeJun %.2f m); ATK %d JMP %d DEF %d SPD %d", sun0.ContactMaxM, sun12.ContactMaxM, yejunS.ContactMaxM, sun12.Attack, sun12.Jump, sun12.Defense, sun12.Speed))
+		"Sunrise: past an A- at 0 points but under YeJun, a level every 3 lost, and at 12 every stat beats a maxed YeJun", string.format("%.2f m at 0, %.2f m at 12 (YeJun %.2f m); ATK %d JMP %d DEF %d SPD %d", sun0.ContactMaxM, sun12.ContactMaxM, yejunS.ContactMaxM, sun12.Attack, sun12.Jump, sun12.Defense, sun12.Speed))
 
 	-- Rally Cry: +12% to every stat of the team
 	local rally = HitLogic.effectiveStats(SP, nil, nil, { teamBoost = true })
@@ -2414,7 +2414,7 @@ do
 
 	-- the server re-tunes a humanoid only when its boosted stats change (TeamService.refreshBoosts
 	-- compares tables): no boost is the base table, the same boost the same cached table, and
-	-- boosts stack (Rising Sun's points, then Rally Cry's multiplier)
+	-- boosts stack (Sunrise's points, then Rally Cry's multiplier)
 	local b0 = HitLogic.effectiveStats(daon, "RisingSun", nil, { enemyPoints = 2 })
 	local b1 = HitLogic.effectiveStats(daon, "RisingSun", nil, { enemyPoints = 4 })
 	local b1b = HitLogic.effectiveStats(daon, "RisingSun", nil, { enemyPoints = 5 })

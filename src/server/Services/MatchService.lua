@@ -593,7 +593,7 @@ function MatchService.playSet()
 	MatchService.target = MatchService.rules.points
 	TS.resetSetAbilities()
 	for _, team in ipairs(Config.TeamOrder) do
-		TS.fillStamina(team) -- also re-reads the boosts (Rising Sun starts the set at level 0)
+		TS.fillStamina(team) -- also re-reads the boosts (Sunrise starts the set at level 0)
 	end
 	TS.resetTimeouts(MatchService.rules.timeouts)
 	MatchService.announce({ kind = "SetStart", setNumber = MatchService.setNumber, target = MatchService.target })

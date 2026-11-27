@@ -84,7 +84,7 @@ local function ready(e, name, now)
 	return now >= reg.TeamService.readyAtOf(e, name)
 end
 
--- The stats this bot plays with right now (Adrenaline, Rising Sun and Rally Cry boost them; the
+-- The stats this bot plays with right now (Adrenaline, Sunrise and Rally Cry boost them; the
 -- boost context carries every ability it plays, the same as its humanoid's: TeamService.refreshBoosts).
 local function statsOf(e)
 	local TS = reg.TeamService

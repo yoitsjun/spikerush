@@ -406,7 +406,7 @@ end
 
 -- What a character's stats depend on besides the team's stamina (HitLogic.effectiveStats'
 -- `extra`): every ability it plays (its own and its cards'), the other team's points this set
--- (Rising Sun), the Counter Edge meter, whether the AI plays it (Feral Leap) and its own team's
+-- (Sunrise), the Counter Edge meter, whether the AI plays it (Feral Leap) and its own team's
 -- Rally Cry.
 function TeamService.boostCtx(e, t)
 	local scores = reg.MatchService.scores or {}
@@ -445,7 +445,7 @@ function TeamService.boostCtx(e, t)
 	}
 end
 
--- Boosts change a character's real jump and run speed: Adrenaline (low stamina), Rising Sun
+-- Boosts change a character's real jump and run speed: Adrenaline (low stamina), Sunrise
 -- (the other team's points), Counter Edge (the meter) and Rally Cry (the team's pop). When a character's boosted stats
 -- change, its humanoid is re-tuned (HitLogic boosts the touches from the same inputs) and the
 -- character is flagged for everyone's effects (Adrenaline, SunLevel).
@@ -977,7 +977,7 @@ function TeamService.setPeak(e, m, y, z)
 	end
 end
 
--- A new set: meters that build over a set start again (Rising Sun follows the score), every one
+-- A new set: meters that build over a set start again (Sunrise follows the score), every one
 -- the character plays (a card's too).
 function TeamService.resetSetAbilities()
 	for _, e in pairs(TeamService.entities) do
@@ -1519,7 +1519,7 @@ function TeamService.swapCharacter(plr)
 	reg.ProfileService.applyActive(plr) -- the player's own attributes (the client predicts from them)
 	TeamService.dealHex(e) -- (the Halloween Match: the ability cards stack on the new character's own)
 	TeamService.applyToModel(e)
-	TeamService.fillStamina(e.team) -- re-applies the boosts (Rising Sun, Rally Cry) to the new build
+	TeamService.fillStamina(e.team) -- re-applies the boosts (Sunrise, Rally Cry) to the new build
 	reg.MatchService.broadcast()
 	return note
 end
