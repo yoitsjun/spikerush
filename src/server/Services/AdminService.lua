@@ -589,6 +589,25 @@ local function onAdmin(plr, op, a, b, c)
 			local list = cardOwners(a)
 			reply(plr, string.format("%d %s the %s card.", #list, #list == 1 and "player has" or "players have", cardName(a)), { owners = { card = a, list = list } })
 		end)
+	elseif op == "storyAll" then
+		-- every story stage cleared, for the username given (someone in this server) or yourself
+		local name = type(a) == "string" and string.match(a, "^%s*([%w_]+)%s*$") or nil
+		local target = plr
+		if name then
+			target = nil
+			for _, p2 in ipairs(Players:GetPlayers()) do
+				if string.lower(p2.Name) == string.lower(name) or tostring(p2.UserId) == name then
+					target = p2
+				end
+			end
+		end
+		if not target then
+			reply(plr, "They need to be in this server.")
+		elseif reg.ProfileService.completeStory(target) then
+			reply(plr, string.format("Story mode complete for %s: every stage cleared, three stars.", target.Name))
+		else
+			reply(plr, "Their profile hasn't loaded yet.")
+		end
 	elseif op == "wipe" or op == "rankReset" then
 		-- reset someone's match stats (wins, matches, kills, aces, blocks, MVPs, streaks) and take
 		-- them off those leaderboards; their VP, Gold, characters and purchases stay. rankReset: their

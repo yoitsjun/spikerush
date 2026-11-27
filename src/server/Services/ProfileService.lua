@@ -1676,6 +1676,27 @@ end
 -- Wipe a player's match stats (`rank`: reset their rank instead): at once if they're in this
 -- server, else through the mail (their server picks it up right away if they're online, or they
 -- get it when they next join). The leaderboards drop them either way. Returns ok and, if not, why.
+-- Every story stage cleared with three stars, for a player in this server (the admin panel's
+-- "Complete story"; the owner, 2026-11-27: "give me full story mode completion so i dont have to grind
+-- it all to see the cutscenes"). No first-clear rewards are paid; side chapters (Winter) too.
+function ProfileService.completeStory(plr)
+	local profile = profiles[plr]
+	if not profile then
+		return false
+	end
+	local stars = {}
+	for _, ch in ipairs(Config.Story.Chapters or {}) do
+		for _, st in ipairs(ch.Stages or {}) do
+			stars[st.Key] = 3
+		end
+	end
+	profile.story = profile.story or {}
+	profile.story.stars = Story.clean({ stars = stars }).stars
+	dirty[plr] = true
+	push(plr, "Story mode: every stage cleared")
+	return true
+end
+
 function ProfileService.wipeUser(userId, rank)
 	local id = (rank and "rank-" or "wipe-") .. HttpService:GenerateGUID(false)
 	if reg.LeaderboardService then

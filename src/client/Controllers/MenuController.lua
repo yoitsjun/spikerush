@@ -9769,6 +9769,12 @@ function Extra.buildAdmin()
 			end
 		end)
 	end)
+	-- every story stage cleared for the username (or yourself, with the box empty): the owner,
+	-- 2026-11-27, "give me full story mode completion so i dont have to grind it all to see the cutscenes"
+	local storyBtn = hairButton(right, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -180, 0, 4), Size = UDim2.fromOffset(170, 38) }, "Complete story", 17)
+	onClick(storyBtn, function()
+		Net.get("Admin"):FireServer("storyAll", user.Text)
+	end)
 	-- reset the username's rank (an alt farmer's climb: the owner, 2026-10-25): four presses too
 	local rankBtn, rankL = hairButton(right, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 4), Size = UDim2.fromOffset(170, 38) }, "Reset rank", 17)
 	onClick(rankBtn, function()
