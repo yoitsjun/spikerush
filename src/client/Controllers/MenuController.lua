@@ -4674,24 +4674,46 @@ local function buildPlayer()
 			pv.drag = nil
 		end
 	end)
-	-- your own avatar (and the menus' posed copy of it) hides behind it while the tab is open
-	local hiding = false
-	RunService.RenderStepped:Connect(function()
-		local want = preview.Visible and preview:IsDescendantOf(game) and pageRoot.Visible
-		if not want and not hiding then
-			return
+	-- the menus' posed copy of your avatar hides behind it while the tab is on screen. Only that copy:
+	-- hiding your real character too left you invisible in your next match (the owner: "now im
+	-- invisible after i character customized"), the menu's page still "visible" under a disabled gui
+	local function onScreen(g)
+		local x = g
+		while x do
+			if x:IsA("GuiObject") and not x.Visible then
+				return false
+			end
+			if x:IsA("LayerCollector") then
+				return x.Enabled
+			end
+			x = x.Parent
 		end
-		local home = mods.SceneController and mods.SceneController.homeAvatar and mods.SceneController.homeAvatar()
-		for _, model in ipairs({ player.Character or false, home or false }) do
-			if model then
-				for _, d in ipairs(model:GetDescendants()) do
-					if d:IsA("BasePart") or d:IsA("Decal") then
-						d.LocalTransparencyModifier = want and 1 or 0
-					end
+		return false
+	end
+	local hidden = nil -- the copy we hid
+	local function showHidden()
+		if hidden then
+			for _, d in ipairs(hidden:GetDescendants()) do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					d.LocalTransparencyModifier = 0
 				end
 			end
+			hidden = nil
 		end
-		hiding = want
+	end
+	RunService.RenderStepped:Connect(function()
+		local home = onScreen(preview) and mods.SceneController and mods.SceneController.homeAvatar and mods.SceneController.homeAvatar() or nil
+		if hidden and hidden ~= home then
+			showHidden()
+		end
+		if home then
+			for _, d in ipairs(home:GetDescendants()) do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					d.LocalTransparencyModifier = 1
+				end
+			end
+			hidden = home
+		end
 	end)
 
 	local avNames = {} -- userId -> username (looked up once)
