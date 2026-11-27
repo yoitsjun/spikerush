@@ -524,7 +524,7 @@ local function versus(r)
 		make("UIGradient", { Rotation = left and 0 or 180, Color = ColorSequence.new(T.Dark:Lerp(Color3.new(0, 0, 0), 0.3), T.Color:Lerp(T.Dark, 0.4)) }, half)
 		local plate = Gui.plate(layer, { AnchorPoint = Vector2.new(left and 1 or 0, 0.5), Position = UDim2.new(0.5, left and -70 or 70, 0.5, 0), Size = UDim2.fromOffset(math.min(640, W / 2 - 80), 150), ZIndex = 33 }, T.Color)
 		emblem(plate, team, 110, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 44, 0.5, 0) })
-		local nm = label(plate, { Text = string.upper(T.Name), display = true, weight = Enum.FontWeight.Heavy, TextScaled = true, TextColor3 = Gui.WHITE, Position = UDim2.fromOffset(170, 20), Size = UDim2.new(1, -210, 0, 110), ZIndex = 34 })
+		local nm = label(plate, { Text = string.upper(State.teamName(team)), display = true, weight = Enum.FontWeight.Heavy, TextScaled = true, TextColor3 = Gui.WHITE, Position = UDim2.fromOffset(170, 20), Size = UDim2.new(1, -210, 0, 110), ZIndex = 34 })
 		make("UITextSizeConstraint", { MaxTextSize = 96 }, nm)
 		make("UIStroke", { Color = T.Dark, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, nm)
 		local to = plate.Position

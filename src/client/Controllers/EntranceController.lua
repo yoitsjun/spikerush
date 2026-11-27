@@ -619,6 +619,142 @@ local function clawStrike(r, layer, rp, at2d, color)
 	task.delay(0.3, sound, "ScoreShockwave", 0.6)
 end
 
+-- Style "decree" (Gunwoo, the Emperor: the owner, 2026-11-26, of the default entrance on him: "thats
+-- the exact same as yejun switch it up"). Built from his own Emperor's Dictate: the court floods gold
+-- from below while four gold chains close in from the corners under a low choir; then his snap, his
+-- crown slamming down onto him in a gold flash, rings at his feet, the chains thrown off, and heavy
+-- gold lines raining straight down the screen: the Dictate pressing everyone.
+local function chain(layer, from, to, angle, color, z)
+	local holder = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(px(900), px(34)), Rotation = angle, BackgroundTransparency = 1, ZIndex = z }, layer)
+	local links = {}
+	local n = 22
+	for i = 0, n - 1 do
+		local tall = i % 2 == 1
+		local link = make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale((i + 0.5) / n, 0.5),
+			Size = tall and UDim2.fromOffset(px(40), px(14)) or UDim2.fromOffset(px(48), px(30)),
+			BackgroundTransparency = 1,
+			ZIndex = z,
+		}, holder)
+		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, link)
+		make("UIStroke", { Color = color, Thickness = px(tall and 5 or 6) }, link)
+		table.insert(links, link)
+	end
+	return holder, links
+end
+
+local function decreeBuild(r, layer, color)
+	local vs = viewport()
+	local glow = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.75), BackgroundColor3 = color, BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 8 }, layer.Parent)
+	make("UIGradient", { Rotation = -90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, glow)
+	tween(glow, (T.Strike - T.Bolts) * r.slow, { BackgroundTransparency = 0.3 }, Enum.EasingStyle.Quad)
+	r.decreeGlow = glow
+	-- four chains from the corners, closing in on the middle
+	r.chains = {}
+	local corners = { Vector2.new(0, 0), Vector2.new(vs.X, 0), Vector2.new(0, vs.Y), Vector2.new(vs.X, vs.Y) }
+	for i, c in ipairs(corners) do
+		local mid = vs / 2
+		local dir = (mid - c).Unit
+		local angle = math.deg(math.atan2(dir.Y, dir.X))
+		local start = c - dir * px(520)
+		local stopAt = c + dir * px(120)
+		local holder = chain(layer, start, stopAt, angle, color, layer.ZIndex + 2)
+		table.insert(r.chains, { holder = holder, dir = dir })
+		task.delay((i - 1) * 0.18 * r.slow, function()
+			if holder.Parent then
+				tween(holder, (T.Strike - T.Bolts - 0.5) * r.slow, { Position = UDim2.fromOffset(stopAt.X, stopAt.Y) }, Enum.EasingStyle.Quart)
+				sound("TyrantSnap", 0.25)
+			end
+		end)
+	end
+	sound("ScoreHoly", 0.35)
+end
+
+local function decreeStrike(r, layer, rp, at2d, color)
+	local vs = viewport()
+	local p = at2d or vs / 2
+	if r.decreeGlow then
+		tween(r.decreeGlow, 0.5 * r.slow, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
+		later(0.55 * r.slow, r.decreeGlow)
+	end
+	-- the snap, and a gold flash
+	sound("TyrantSnap", 1)
+	sound("Boom", 0.6)
+	sound("FloorHitHeavy", 0.8)
+	local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color:Lerp(WHITE, 0.7), BorderSizePixel = 0, ZIndex = layer.ZIndex + 2 }, layer)
+	tween(flash, 0.7 * r.slow, { BackgroundTransparency = 1, BackgroundColor3 = color }, Enum.EasingStyle.Quad)
+	later(0.75 * r.slow, flash)
+	-- his crown, dropping from the top of the screen onto him
+	local crown = make("ImageLabel", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromOffset(p.X, -px(60)),
+		Size = UDim2.fromOffset(px(420), px(420)),
+		BackgroundTransparency = 1,
+		Image = Assets.id(Assets.Images.AbilityTyrant) or "",
+		ImageColor3 = color:Lerp(WHITE, 0.15),
+		ZIndex = layer.ZIndex + 5,
+	}, layer)
+	local crownGlow = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromScale(1.6, 1.6), BackgroundTransparency = 1, Image = Assets.id(Assets.Fx.Flare) or "", ImageColor3 = color, ImageTransparency = 0.35, ZIndex = layer.ZIndex + 4 }, crown)
+	tween(crown, 0.22 * r.slow, { Position = UDim2.fromOffset(p.X, p.Y - px(40)), Size = UDim2.fromOffset(px(300), px(300)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.22 * r.slow, function()
+		if crown.Parent then
+			mods.CameraController.shake(1.2)
+			tween(crown, 0.25 * r.slow, { Size = UDim2.fromOffset(px(240), px(240)) }, Enum.EasingStyle.Back)
+			tween(crownGlow, 0.9 * r.slow, { Size = UDim2.fromScale(3.2, 3.2), ImageTransparency = 1, Rotation = 30 }, Enum.EasingStyle.Quad)
+		end
+	end)
+	task.delay(1.1 * r.slow, function()
+		if crown.Parent then
+			tween(crown, 0.5 * r.slow, { ImageTransparency = 1, Position = UDim2.fromOffset(p.X, p.Y - px(140)) }, Enum.EasingStyle.Quad)
+		end
+	end)
+	later(1.7 * r.slow, crown)
+	-- the chains thrown off
+	for _, c in ipairs(r.chains or {}) do
+		local h = c.holder
+		if h.Parent then
+			local out = h.AbsolutePosition + h.AbsoluteSize / 2 - c.dir * px(700)
+			tween(h, 0.35 * r.slow, { Position = UDim2.fromOffset(out.X, out.Y), Rotation = h.Rotation + (math.random() < 0.5 and -25 or 25) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			later(0.4 * r.slow, h)
+		end
+	end
+	-- three gold rings at his feet
+	local ground = rp.Y - 2.9
+	for k = 0, 2 do
+		task.delay(k * 0.14 * r.slow, function()
+			if not alive(r) then
+				return
+			end
+			local ring = Instance.new("Part")
+			ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
+			ring.Material = Enum.Material.Neon
+			ring.Color = k == 1 and color:Lerp(WHITE, 0.5) or color
+			ring.Shape = Enum.PartType.Cylinder
+			ring.Size = Vector3.new(0.15, 2, 2)
+			ring.CFrame = CFrame.new(rp.X, ground + 0.1 + k * 0.05, rp.Z) * CFrame.Angles(0, 0, math.rad(90))
+			ring.Parent = workspace
+			table.insert(r.parts, ring)
+			tween(ring, (0.7 + k * 0.25) * r.slow, { Size = Vector3.new(0.15, 26 + k * 16, 26 + k * 16), Transparency = 1 })
+		end)
+	end
+	-- the decree pressing down: heavy gold lines raining straight down the screen
+	task.spawn(function()
+		local t0 = os.clock()
+		while alive(r) and os.clock() - t0 < 1.3 * r.slow do
+			for _ = 1, 3 do
+				local x = math.random() * vs.X
+				local len = px(math.random(120, 260))
+				local line = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(px(math.random(3, 7)), len), BackgroundColor3 = color:Lerp(WHITE, math.random() * 0.5), BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = layer.ZIndex + 1 }, layer)
+				tween(line, 0.35 * r.slow, { Position = UDim2.fromOffset(x, vs.Y + len), BackgroundTransparency = 0.6 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				later(0.4 * r.slow, line)
+			end
+			task.wait(0.03)
+		end
+	end)
+	aura(r, rp, color)
+end
+
 -- The cut-in: bars, him big on the right with afterimages, his name and title.
 local function cutIn(r, layer, def, rival, model, school)
 	local vs = viewport()
@@ -806,6 +942,7 @@ function EntranceController.play(onDone)
 	local wave = def.Style == "wave"
 	local sun = def.Style == "sun"
 	local claw = def.Style == "claw"
+	local decree = def.Style == "decree"
 	sound(wave and "TsunamiRush" or "ScoreRumble", 0.5)
 	-- (sun: the light gathering high over the stands, warm, before it strikes; claw: his colour, a
 	-- double growl under it and flames up the screen's edges)
@@ -820,6 +957,9 @@ function EntranceController.play(onDone)
 		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }) }, glow)
 		tween(glow, (T.Strike - T.Bolts) * r.slow, { BackgroundTransparency = 0.25 }, Enum.EasingStyle.Quad)
 	end
+	if decree then
+		decreeBuild(r, flashLayer, def.Color or GOLD)
+	end
 
 	r.conn = RunService.Heartbeat:Connect(function()
 		if r.follow then
@@ -831,7 +971,7 @@ function EntranceController.play(onDone)
 		if not at(r, T.Bolts) then
 			return
 		end
-		if not wave and not sun and not claw then
+		if not wave and not sun and not claw and not decree then
 			flashes(r, flashLayer, r.rng)
 		end
 		if not at(r, wave and T.Strike - 0.9 or T.Strike) then
@@ -880,6 +1020,8 @@ function EntranceController.play(onDone)
 			else
 				sunStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)))
 			end
+		elseif decree then
+			decreeStrike(r, flashLayer, rp, onScreen(rp + Vector3.new(0, 1.5, 0)), def.Color or GOLD)
 		elseif not wave then
 			local p2 = onScreen(rp) or viewport() / 2
 			strike(r, flashLayer, r.rng, p2, onScreen(rp - Vector3.new(0, 2.8, 0)))
@@ -887,7 +1029,7 @@ function EntranceController.play(onDone)
 		if not at(r, T.Dust) then
 			return
 		end
-		local sparks = (not wave) and dustAndSparks(rp, r.parts, r, claw and def.Color or nil) or nil
+		local sparks = (not wave) and dustAndSparks(rp, r.parts, r, (claw or decree) and def.Color or nil) or nil
 		local line = quote(r, flashLayer, def.Quote or "", rootPart, def.Color)
 		sound("ScoreSparkle", 0.4)
 		if not at(r, T.CutIn) then
