@@ -377,7 +377,7 @@ Assets.Images = {
 	AbilityEnflamed = "74912170368284", -- our own: a roaring dragon's head, a mane of flame (decal 74429107187750; assets/icon, tools/generate_ability_icons.py)
 	-- the Winter collab's own (assets/ui, tools/generate_winter_icons.py; tools/winter_manifest.json)
 	AbilityJoker = "83270353215459", -- our own: a playing card with a jester's cap cut out of it, a second card behind (decal 127397131164566)
-	AbilityTidebreaker = "72494691776976", -- our own: a breaking wave curling over, spray off its lip (decal 123055207874671; assets/icon, tools/generate_ability_icons.py)
+	AbilityTidebreaker = "124004980231733", -- the crest of Hokusai's Great Wave (public domain), its foam in white (the owner, 2026-11-26: the drawn one was "pretty ugly"; decal 87556210157023; assets/icon, tools/generate_ability_icons.py)
 	IconSnowflake = "138369302391625", -- our own: a six-armed snowflake, the Winter event's currency (decal 113672591733367)
 	AbilityFallingStar = "138229616616420", -- our own: a star on three streaks (decal 99761296818435; assets/icon, tools/generate_ability_icons.py)
 	KuroMeterTop = "129356055360995", -- our own: Kuro's meter, the dragon's head and top jaw, hinge at the centre (assets/icon, tools/generate_ability_icons.py)
@@ -731,21 +731,22 @@ end
 -- The story's team jerseys (tools/jerseys/gen.py draws them; uploaded to the group 2026-11-26):
 -- classic shirt and pants images per team (Config.Story.Kits' keys) and role, one number each
 -- (a story team has one wing spiker, one middle and one setter), each with its team's line-art motif
--- (waves, tiger stripes, lightning...). StoryLook.dress puts them on.
+-- (waves, tiger stripes, lightning...), a kit maker's mark and, on the pro teams, a shirt sponsor
+-- (all invented). StoryLook.dress puts them on.
 Assets.Jerseys = {
-	Baekho = { WS = { Shirt = 81056099066005, Pants = 95842482398971 }, MB = { Shirt = 119734522366679, Pants = 92030184650724 }, SE = { Shirt = 109071584018841, Pants = 78053291710748 } },
-	Cheonghae = { WS = { Shirt = 82818014874916, Pants = 123302102775517 }, MB = { Shirt = 106772726410731, Pants = 91281693866034 }, SE = { Shirt = 90056672845143, Pants = 128997616424415 } },
-	Cheongun = { WS = { Shirt = 111275667303266, Pants = 116764582723500 }, MB = { Shirt = 91189240576950, Pants = 84175212754708 }, SE = { Shirt = 94591123586692, Pants = 108037407011056 } },
-	Foxes = { WS = { Shirt = 123874984348057, Pants = 128827019202725 }, MB = { Shirt = 73813495134903, Pants = 96094497357088 }, SE = { Shirt = 94505614325530, Pants = 77538528252745 } },
-	Garam = { WS = { Shirt = 129591394304992, Pants = 91274494491876 }, MB = { Shirt = 76279032702309, Pants = 139932000486944 }, SE = { Shirt = 99456558555768, Pants = 82312720863543 } },
-	Haeoreum = { WS = { Shirt = 79792868689733, Pants = 82331905164285 }, MB = { Shirt = 124352225218745, Pants = 102946215088921 }, SE = { Shirt = 128982597811403, Pants = 82046797101551 } },
-	Haeyang = { WS = { Shirt = 116637722060604, Pants = 97095368122918 }, MB = { Shirt = 103650962292709, Pants = 122935179691503 }, SE = { Shirt = 112040703382715, Pants = 97099623895572 } },
-	Herons = { WS = { Shirt = 74085820275485, Pants = 97690626469103 }, MB = { Shirt = 108381837954252, Pants = 92932623027340 }, SE = { Shirt = 111107783467048, Pants = 75066948889384 } },
-	Mariners = { WS = { Shirt = 128381516871059, Pants = 126706254422695 }, MB = { Shirt = 119895635637509, Pants = 98793444097017 }, SE = { Shirt = 120897958765705, Pants = 99593980980962 } }, -- (the owner's wave reference)
-	Ironworks = { WS = { Shirt = 86956388434568, Pants = 72231952693141 }, MB = { Shirt = 137255716407976, Pants = 77815444243358 }, SE = { Shirt = 90975150732447, Pants = 105175971080047 } },
-	Skyhawks = { WS = { Shirt = 114931647614398, Pants = 98123265416670 }, MB = { Shirt = 91595282451162, Pants = 115144012512686 }, SE = { Shirt = 100195375742119, Pants = 91596197324631 } },
-	Storm = { WS = { Shirt = 98383432778922, Pants = 116968062572545 }, MB = { Shirt = 125104974169703, Pants = 89408104067394 }, SE = { Shirt = 76941906925179, Pants = 135886869599425 } },
-	Thunder = { WS = { Shirt = 80312629197598, Pants = 136939833980202 }, MB = { Shirt = 122803993716362, Pants = 79725635692001 }, SE = { Shirt = 128015266515906, Pants = 137123714723825 } },
+	Baekho = { WS = { Shirt = 94335406449544, Pants = 73466330496659 }, MB = { Shirt = 125268865192976, Pants = 116657225295806 }, SE = { Shirt = 102789395118006, Pants = 132483193440026 } },
+	Cheonghae = { WS = { Shirt = 116220801250478, Pants = 86822407980214 }, MB = { Shirt = 129534082407871, Pants = 122469114754701 }, SE = { Shirt = 94242485965311, Pants = 133790604726059 } },
+	Cheongun = { WS = { Shirt = 103238916242353, Pants = 101298184468887 }, MB = { Shirt = 114300362965272, Pants = 121297857848230 }, SE = { Shirt = 73074006433925, Pants = 92014871826865 } },
+	Foxes = { WS = { Shirt = 83029675834245, Pants = 83462161835877 }, MB = { Shirt = 119499748910442, Pants = 107772837210610 }, SE = { Shirt = 81607480792753, Pants = 94195414936087 } },
+	Garam = { WS = { Shirt = 78327415437061, Pants = 119907725571246 }, MB = { Shirt = 87816479948913, Pants = 92864762455788 }, SE = { Shirt = 121275884928889, Pants = 99614929250553 } },
+	Haeoreum = { WS = { Shirt = 90376641629041, Pants = 123246797230156 }, MB = { Shirt = 117367588943111, Pants = 93317423359794 }, SE = { Shirt = 114016038947920, Pants = 89310955706266 } },
+	Haeyang = { WS = { Shirt = 115269508365806, Pants = 128563339666432 }, MB = { Shirt = 76195021523348, Pants = 77884174662875 }, SE = { Shirt = 78875733223978, Pants = 92250818461353 } },
+	Herons = { WS = { Shirt = 103198231448968, Pants = 137615265573849 }, MB = { Shirt = 92192491563351, Pants = 86380634583339 }, SE = { Shirt = 112175896469682, Pants = 80919536927299 } },
+	Ironworks = { WS = { Shirt = 99464404471301, Pants = 128512714939884 }, MB = { Shirt = 108787269225170, Pants = 105555251594406 }, SE = { Shirt = 108932987611104, Pants = 102570106383476 } },
+	Mariners = { WS = { Shirt = 82037247797229, Pants = 111450518397700 }, MB = { Shirt = 96258797257227, Pants = 77769648179786 }, SE = { Shirt = 94662995852545, Pants = 135659245323481 } }, -- (Hokusai's Great Wave)
+	Skyhawks = { WS = { Shirt = 71889916826201, Pants = 87855705460893 }, MB = { Shirt = 114268154714289, Pants = 128406588936114 }, SE = { Shirt = 110279010692493, Pants = 90767656779259 } },
+	Storm = { WS = { Shirt = 71735667363644, Pants = 136089232684331 }, MB = { Shirt = 84292664820669, Pants = 94395815402079 }, SE = { Shirt = 126795069183667, Pants = 98336794588066 } },
+	Thunder = { WS = { Shirt = 121524065785814, Pants = 137833045887435 }, MB = { Shirt = 74516343324446, Pants = 118226628412665 }, SE = { Shirt = 123997025957576, Pants = 83785701458212 } },
 }
 
 return Assets

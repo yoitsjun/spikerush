@@ -466,5 +466,11 @@
   "file": "tools/jerseys/out/Mariners_SE_pants.png",
   "type": "Decal",
   "name": "Shorts Mariners SE"
+ },
+ {
+  "old": "Tidebreaker_icon",
+  "file": "assets/icon/AbilityTidebreaker.png",
+  "type": "Decal",
+  "name": "AbilityTidebreaker Great Wave"
  }
 ]

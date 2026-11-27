@@ -195,44 +195,79 @@ def style_fade(t):
 
 
 def style_cloud(t):
-    """Reference 3: a plain light shirt under a coloured collar band with gold cloud scrolls;
-    coloured shorts with a gold cloud at the hem."""
+    """Reference 3, Haeoreum (sunrise): a warm white shirt under a red collar band scrolled in
+    gold, a sun rising from the hem with red rays fanning up behind the number, tone-on-tone
+    clouds in the cloth, red and gold piping and cuffs; red shorts with gold clouds and a stripe.
+    (the owner, 2026-11-26, of its first pass: "work on this one a bit")"""
     body, band, gold = t["body"], t["band"], t["gold"]
     tor = Strip(384)
-    tor.paste(vgrad(tor.w, tor.h, body, lerp(body, (0, 0, 0), 0.08)))
-    # the band: a yoke round the neck and over the shoulders, scalloped at its lower edge
+    tor.paste(vgrad(tor.w, tor.h, body, lerp(body, (230, 200, 170), 0.35)))
+    # tone-on-tone cloud scrolls in the cloth
+    tone = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tone)
+    ink = rgba(lerp(body, (200, 150, 110), 0.55), 255)
+    for row, y in enumerate(range(34, 128, 18)):
+        for x in range(-10 + (row % 2) * 16, 400, 32):
+            for dx, r in ((-5, 3.5), (0, 5), (5, 3.5)):
+                td.arc([(x + dx - r) * S, (y - r) * S, (x + dx + r) * S, (y + r) * S], 180, 360, fill=ink, width=int(0.9 * S))
+            td.line([(x - 9) * S, y * S, (x + 9) * S, y * S], fill=ink, width=int(0.9 * S))
+    tor.paste(tone)
+    # the rising sun: rays fanning from the hem behind the number, a red sun ringed in gold
+    sun = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sun)
+    for cx in (64 + 64, 256 + 64):
+        for k in range(14):
+            a0 = math.radians(180 + k * (180 / 14))
+            a1 = math.radians(180 + (k + 0.5) * (180 / 14))
+            R = 110
+            pts = [(cx, 132), (cx + math.cos(a0) * R, 132 + math.sin(a0) * R), (cx + math.cos(a1) * R, 132 + math.sin(a1) * R)]
+            sd.polygon([(x * S, y * S) for x, y in pts], fill=rgba(lerp(body, band, 0.22)))
+        sd.ellipse([(cx - 22) * S, (132 - 22) * S, (cx + 22) * S, (132 + 22) * S], fill=rgba(band))
+        sd.arc([(cx - 25) * S, (132 - 25) * S, (cx + 25) * S, (132 + 25) * S], 180, 360, fill=rgba(gold), width=int(1.6 * S))
+        sd.arc([(cx - 29) * S, (132 - 29) * S, (cx + 29) * S, (132 + 29) * S], 190, 350, fill=rgba(gold, 160), width=int(0.8 * S))
+    tor.paste(sun)
+    # piping down the sides: red, a gold thread in it
+    for sx in (32, 224):
+        tor.rect(sx - 3, 30, sx + 3, 128, rgba(band))
+        tor.rect(sx - 0.6, 30, sx + 0.6, 128, rgba(gold))
+    # the collar band, scalloped, its scallops edged in gold
     yoke = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
     yd = ImageDraw.Draw(yoke)
-    def scallops(x0, x1, y, r):
-        n = max(1, int((x1 - x0) / (r * 2)))
-        step = (x1 - x0) / n
-        for i in range(n):
-            cx = x0 + step * (i + 0.5)
-            yd.ellipse([(cx - step / 2) * S, (y - r) * S, (cx + step / 2) * S, (y + r) * S], fill=rgba(band))
     yd.rectangle([0, 0, tor.w, 20 * S], fill=rgba(band))
-    scallops(0, 384, 20, 8)
-    tor.paste(yoke)
-    # gold scroll line along the scallops
     for i in range(24):
         cx = i * 16 + 8
-        tor.d.arc([(cx - 8) * S, 12 * S, (cx + 8) * S, 28 * S], 0, 180, fill=rgba(gold), width=int(1.6 * S))
-        tor.d.arc([(cx - 4) * S, 8 * S, (cx + 4) * S, 16 * S], 180, 360, fill=rgba(gold), width=int(1.3 * S))
+        yd.ellipse([(cx - 8) * S, 12 * S, (cx + 8) * S, 28 * S], fill=rgba(band))
+    tor.paste(yoke)
+    for i in range(24):
+        cx = i * 16 + 8
+        tor.d.arc([(cx - 8) * S, 12 * S, (cx + 8) * S, 28 * S], 0, 180, fill=rgba(gold), width=int(1.4 * S))
+        # a little cloud scroll in each scallop
+        tor.d.arc([(cx - 4) * S, 10 * S, (cx + 1) * S, 15 * S], 180, 360, fill=rgba(gold), width=int(1.0 * S))
+        tor.d.arc([(cx - 1) * S, 9 * S, (cx + 5) * S, 15 * S], 180, 360, fill=rgba(gold), width=int(1.0 * S))
+        tor.line([(cx - 5, 15.5), (cx + 6, 15.5)], rgba(gold), 0.9)
     # a pointed shirt collar at the front
     tor.poly([(64 + 46, 0), (64 + 64, 14), (64 + 82, 0), (64 + 76, 0), (64 + 64, 8), (64 + 52, 0)], rgba(body))
     tor.line([(64 + 44, 0), (64 + 64, 16), (64 + 84, 0)], rgba(gold), 1.6)
     arm = Strip(256)
-    arm.paste(vgrad(arm.w, arm.h, body, lerp(body, (0, 0, 0), 0.06)))
+    arm.paste(vgrad(arm.w, arm.h, body, lerp(body, (230, 200, 170), 0.3)))
     arm.rect(0, 0, 256, 14, rgba(band))
+    arm.rect(0, 14, 256, 15.5, rgba(gold))
+    arm.rect(0, SLEEVE - 4, 256, SLEEVE + 4, rgba(band))  # the cuff
+    arm.rect(0, SLEEVE - 5.5, 256, SLEEVE - 4, rgba(gold))
+    for x in range(8, 256, 32):  # a scroll on each face of the cuff
+        arm.d.arc([(x - 4) * S, (SLEEVE - 1) * S, (x + 4) * S, (SLEEVE + 5) * S], 180, 360, fill=rgba(gold), width=int(0.9 * S))
     sleeve_mask(arm, SLEEVE + 4)
     leg = Strip(256)
     leg.paste(vgrad(leg.w, leg.h, band, lerp(band, (0, 0, 0), 0.25)))
-    for cx in (40, 170):  # a cloud scroll near the hem, front and back
+    for cx in (100, 170):  # a cloud scroll near the hem, inside and back (the front has the number)
         y = SHORTS - 16
         for dx, r in ((-12, 7), (0, 10), (12, 7)):
             leg.d.arc([(cx + dx - r) * S, (y - r) * S, (cx + dx + r) * S, (y + r) * S], 180, 360, fill=rgba(gold), width=int(1.8 * S))
         leg.line([(cx - 22, y), (cx + 22, y)], rgba(gold), 1.8)
         leg.d.arc([(cx + 14) * S, (y - 2) * S, (cx + 26) * S, (y + 10) * S], 270, 90, fill=rgba(gold), width=int(1.8 * S))
-    return tor, arm, leg, {"num": t.get("num", band), "numStroke": t.get("numStroke"), "upper": band}
+    leg.rect(218, 0, 224, SHORTS, rgba(gold))  # a gold stripe down the outer side
+    leg.rect(0, SHORTS - 4, 256, SHORTS - 2.5, rgba(gold))
+    return tor, arm, leg, {"num": band, "numStroke": gold, "upper": band, "numY": 72, "numPx": 66}
 
 
 def style_stripe(t):
@@ -436,20 +471,45 @@ def _great_wave(d, x0, base, w, h, fill, ink, flip=False):
         rr = 1.5 - (j % 2) * 0.5
         disk(cx + u * r, cy + v * r, rr, fill)
 
+GREAT_WAVE = os.path.join(HERE, "art", "great_wave.png")  # Hokusai's Great Wave (1831, public domain): its foam in white
+
+
+def wave_art(box, height, flip=False, tint=(255, 255, 255), fade=None):
+    """A piece of the Great Wave (box in the 1800-wide cut's pixels), `height` strip units tall;
+    `fade` ("left"/"right") softens the side where the print is cut off."""
+    art = Image.open(GREAT_WAVE).convert("RGBA")
+    k = art.width / 1800
+    piece = art.crop(tuple(int(v * k) for v in box))
+    if flip:
+        piece = piece.transpose(Image.FLIP_LEFT_RIGHT)
+    h = int(height * S)
+    piece = piece.resize((int(piece.width * h / piece.height), h), Image.LANCZOS)
+    tinted = Image.new("RGBA", piece.size, tint + (255,))
+    a = np.asarray(piece.split()[3]).astype(np.float32)
+    if fade:
+        n = max(1, int(piece.width * 0.22))
+        ramp = np.linspace(0, 1, n) ** 1.5
+        if fade == "left":
+            a[:, :n] *= ramp[None, :]
+        else:
+            a[:, -n:] *= ramp[::-1][None, :]
+    tinted.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return tinted
+
+
 def style_mariners(t):
     """The Busan Mariners (the owner, 2026-11-26: "we can take inspo from this wave one", the
-    marketplace's black #17 with a woodblock wave): black, a great white wave breaking across the
-    lower body front and back, a thin swoosh across the chest, the number high on the chest."""
-    body, wave, ink, acc = t["body"], t["wave"], t["ink"], t["accent"]
+    marketplace's black #17, then "this wave also is pretty ugly" of the one drawn here): black,
+    Hokusai's Great Wave in white breaking across the lower body front and back, a thin swoosh
+    across the chest, the number high on the chest."""
+    body, wave, acc = t["body"], t["wave"], t["accent"]
     tor = Strip(384)
     tor.paste(vgrad(tor.w, tor.h, lerp(body, (255, 255, 255), 0.06), lerp(body, (0, 0, 0), 0.3)))
-    lay = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    _great_wave(d, 64 - 24, 128, 176, 74, rgba(wave), rgba(body))
-    _great_wave(d, 256 - 6, 128, 170, 70, rgba(wave), rgba(body), flip=True)
-    _great_wave(d, -6, 128, 80, 34, rgba(wave), rgba(body), flip=True)  # smaller swells on the sides
-    _great_wave(d, 186, 128, 80, 34, rgba(wave), rgba(body))
-    tor.paste(lay)
+    front = wave_art((0, 90, 1120, 900), 92, tint=wave, fade="left")
+    tor.im.alpha_composite(front, (int(30 * S), int(tor.h - front.height)))
+    back = wave_art((0, 90, 1120, 900), 88, flip=True, tint=wave, fade="right")
+    tor.im.alpha_composite(back, (int(256 + 128 - 4) * S - back.width, int(tor.h - back.height)))
+    tor.d = ImageDraw.Draw(tor.im)
     # a thin swoosh across the chest, in the accent
     pts = [(0, 40), (64, 36), (64 + 40, 44), (64 + 96, 30), (192, 24), (256, 30), (256 + 64, 40), (384, 34)]
     tor.line(pts, rgba(acc), 1.6)
@@ -462,9 +522,9 @@ def style_mariners(t):
     sleeve_mask(arm, SLEEVE)
     leg = Strip(256)
     leg.paste(vgrad(leg.w, leg.h, body, lerp(body, (0, 0, 0), 0.2)))
-    ll = Image.new("RGBA", (leg.w, leg.h), (0, 0, 0, 0))
-    _great_wave(ImageDraw.Draw(ll), 150, SHORTS, 110, 30, rgba(wave), rgba(body))
-    leg.paste(ll)
+    swell = wave_art((1100, 760, 1800, 1200), SHORTS * 0.75, tint=wave, fade="left")
+    leg.im.alpha_composite(swell, (int(150 * S), int(SHORTS * S - swell.height)))
+    leg.d = ImageDraw.Draw(leg.im)
     return tor, arm, leg, {"num": wave, "numStroke": acc, "upper": body, "numY": 40, "numPx": 26, "numX": 64 + 98, "mark": None}
 
 
@@ -581,18 +641,83 @@ def stitches(strip, pts, color, every=2.4, length=1.2, wd=0.6):
         strip.line([(x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0), (x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1)], color, wd)
 
 
-def brand(color):
-    """Our own maker's mark: a little ball arc and RALLY."""
-    f = font(7 * S, "Bold")
-    txt = "RALLY"
+# (the owner, 2026-11-26: "we do need some new sponsers": all invented brands, no real company)
+# Kit makers: each team's supplier's mark on the chest, a little emblem and a name.
+MAKER = {"Garam": "RALLY", "Cheongun": "RALLY", "Foxes": "RALLY", "Thunder": "VANTA", "Storm": "VANTA",
+         "Skyhawks": "KITE", "Haeyang": "KITE", "Mariners": "KITE", "Haeoreum": "HANUL", "Cheonghae": "HANUL",
+         "Baekho": "HANUL", "Ironworks": "FORGE", "Herons": "FORGE"}
+
+
+def emblem(d, kind, x, cy, r, color):
+    """A maker's or sponsor's little emblem, `r` px across half, left edge at x."""
+    w = max(1, int(r * 0.3))
+    if kind == "RALLY":  # a ball with a seam
+        d.ellipse([x, cy - r, x + 2 * r, cy + r], outline=color, width=w)
+        d.arc([x + r * 0.35, cy - r * 1.5, x + r * 3, cy + r * 0.5], 120, 230, fill=color, width=w)
+    elif kind == "VANTA":  # a chevron
+        d.polygon([(x, cy - r), (x + r, cy + r * 0.3), (x + 2 * r, cy - r), (x + 2 * r, cy - r * 0.2), (x + r, cy + r), (x, cy - r * 0.2)], fill=color)
+    elif kind == "KITE":  # a diamond kite with a tail
+        d.polygon([(x + r, cy - r), (x + 2 * r, cy - r * 0.1), (x + r, cy + r * 0.7), (x, cy - r * 0.1)], fill=color)
+        d.line([(x + r, cy + r * 0.7), (x + r * 0.6, cy + r * 1.2)], fill=color, width=w)
+    elif kind == "HANUL":  # sky: a ring over a horizon line
+        d.ellipse([x + r * 0.3, cy - r, x + r * 1.7, cy + r * 0.4], outline=color, width=w)
+        d.line([(x, cy + r * 0.7), (x + 2 * r, cy + r * 0.7)], fill=color, width=w)
+    elif kind == "FORGE":  # an anvil
+        d.polygon([(x, cy - r * 0.6), (x + 2 * r, cy - r * 0.6), (x + 1.6 * r, cy), (x + 1.3 * r, cy), (x + 1.5 * r, cy + r), (x + 0.5 * r, cy + r), (x + 0.7 * r, cy), (x + 0.2 * r, cy - r * 0.2)], fill=color)
+    elif kind == "fish":
+        d.ellipse([x, cy - r * 0.55, x + 1.5 * r, cy + r * 0.55], fill=color)
+        d.polygon([(x + 1.3 * r, cy), (x + 2 * r, cy - r * 0.6), (x + 2 * r, cy + r * 0.6)], fill=color)
+    elif kind == "bolt":
+        d.polygon([(x + r * 1.2, cy - r), (x + r * 0.3, cy + r * 0.1), (x + r, cy + r * 0.1), (x + r * 0.6, cy + r), (x + r * 1.7, cy - r * 0.2), (x + r * 1.0, cy - r * 0.2)], fill=color)
+    elif kind == "wing":
+        for k in range(3):
+            d.polygon([(x, cy + r * 0.4), (x + 2 * r, cy - r + k * r * 0.45), (x + 2 * r, cy - r * 0.7 + k * r * 0.45)], fill=color)
+    elif kind == "anchor":
+        d.line([(x + r, cy - r), (x + r, cy + r)], fill=color, width=w)
+        d.line([(x + r * 0.4, cy - r * 0.5), (x + r * 1.6, cy - r * 0.5)], fill=color, width=w)
+        d.arc([x, cy - r * 0.2, x + 2 * r, cy + r * 1.1], 20, 160, fill=color, width=w)
+    elif kind == "nut":  # a hex nut
+        pts = [(x + r + math.cos(math.radians(a)) * r, cy + math.sin(math.radians(a)) * r) for a in range(0, 360, 60)]
+        d.polygon(pts, fill=color)
+        d.ellipse([x + r * 0.55, cy - r * 0.45, x + r * 1.45, cy + r * 0.45], fill=(0, 0, 0, 0))
+    elif kind == "flame":
+        d.polygon([(x + r, cy - r), (x + r * 1.7, cy + r * 0.2), (x + r * 1.3, cy + r), (x + r * 0.7, cy + r), (x + r * 0.3, cy + r * 0.2), (x + r * 0.8, cy - r * 0.2)], fill=color)
+
+
+def wordmark(txt, kind, px, color, style="Bold", track=0.6):
+    """A brand's name with its emblem in front, `px` tall (strip units)."""
+    f = font(px * S, style)
     bb = f.getbbox(txt)
-    w, h = bb[2] - bb[0] + 12 * S, max(bb[3] - bb[1], 8 * S) + 2 * S
-    im = Image.new("RGBA", (int(w), int(h)), (0, 0, 0, 0))
+    tw = bb[2] - bb[0] + int(track * S) * (len(txt) - 1)
+    r = px * 0.55 * S
+    h = int(max(bb[3] - bb[1], 2 * r) + 2 * S)
+    im = Image.new("RGBA", (int(2 * r + 3 * S + tw + 2 * S), h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.ellipse([0, h / 2 - 4 * S, 8 * S, h / 2 + 4 * S], outline=color, width=int(1.2 * S))
-    d.arc([1.5 * S, h / 2 - 6 * S, 12 * S, h / 2 + 2 * S], 120, 230, fill=color, width=int(1.0 * S))
-    d.text((11 * S - bb[0], (h - (bb[3] - bb[1])) / 2 - bb[1]), txt, font=f, fill=color)
-    return im
+    emblem(d, kind, 0, h / 2, r, color)
+    x = 2 * r + 3 * S
+    for ch in txt:
+        cb = f.getbbox(ch)
+        d.text((x - cb[0], (h - (bb[3] - bb[1])) / 2 - bb[1]), ch, font=f, fill=color)
+        x += (cb[2] - cb[0]) + int(track * S) if ch != " " else f.getlength(" ")
+    return im.crop(im.getbbox())
+
+
+def brand(color, team=None):
+    """The team's kit maker's mark (MAKER): its emblem and name, small."""
+    m = MAKER.get(team or "", "RALLY")
+    return wordmark(m, m, 6.5, color)
+
+
+# The pro teams' shirt sponsors (club volleyball's chest wordmark): invented, each with its emblem.
+# Front: across the chest over the number; back: across the shoulders.
+SPONSOR = {
+    "Herons": ("MOKPO FISH MARKET", "fish", "front"),  # (their gym's an old fish market)
+    "Storm": ("VOLTRA", "bolt", "back"),  # an energy drink
+    "Skyhawks": ("AERIS AIR", "wing", "front"),
+    "Mariners": ("BADA LOGISTICS", "anchor", "back"),  # (bada: the sea)
+    "Ironworks": ("IRONHILL STEEL", "nut", "back"),
+    "Foxes": ("FOXFIRE RAMEN", "flame", "front"),
+}
 
 
 def local_name(team, color):
@@ -652,13 +777,23 @@ def finish_torso(tor, spec, info):
         reg = np.asarray(tor.im.crop((int(x0 * S), int(y0 * S), int(x1 * S), int(y1 * S))).convert("RGB")).reshape(-1, 3).mean(0)
         return (240, 240, 240) if luma(reg) < 135 else (36, 36, 44)
 
+    # the shirt sponsor (pro teams): across the chest over the number, or the shoulders at the back
+    sp = SPONSOR.get(spec["team"])
+    if sp:
+        txt, kind, where = sp
+        cx, cy, maxw = (64 + 64, 50, 104) if where == "front" else (256 + 64, 22, 104)
+        ink = under(cx - 30, cx + 30, cy - 4, cy + 4)
+        wm = wordmark(txt, kind, 7.5, rgba(ink, 245))
+        if wm.width > maxw * S:
+            wm = wm.resize((int(maxw * S), int(wm.height * maxw * S / wm.width)), Image.LANCZOS)
+        tor.im.alpha_composite(wm, (int(cx * S - wm.width / 2), int(cy * S - wm.height / 2)))
     if spec["style"] == "mariners":
         ln = local_name(spec["team"], rgba(under(64 + 12, 64 + 40, 22, 36), 245))
         if ln:
             ln = ln.resize((int(ln.width * 1.5), int(ln.height * 1.5)), Image.LANCZOS)
             tor.im.alpha_composite(ln, (int((64 + 12) * S), int(22 * S)))
         return
-    b = brand(rgba(info.get("mark") or under(64 + 14, 64 + 42, 28, 38), 235))
+    b = brand(rgba(info.get("mark") or under(64 + 14, 64 + 42, 28, 38), 235), spec["team"])
     tor.im.alpha_composite(b, (int((64 + 14) * S), int(28 * S)))
     ln = local_name(spec["team"], rgba(info.get("local") or under(64 + 90, 64 + 112, 26, 38), 235))
     if ln and spec["style"] != "name":
@@ -824,7 +959,7 @@ MOTIFS = {"storm": motif_storm, "waves": motif_waves, "tiger": motif_tiger, "ray
           "river": motif_river, "feathers": motif_feathers, "bolts": motif_bolts, "gears": motif_gears, "flames": motif_flames, "ripples": motif_ripples}
 TEAM_MOTIF = {  # team -> (motif, its ink, how strong[, glow])
     "Storm": ("storm", (255, 226, 70), 230, True),
-    "Haeyang": ("waves", (24, 44, 92), 150), "Baekho": ("tiger", (70, 70, 78), 255), "Haeoreum": ("rays", (200, 40, 40), 70),
+    "Haeyang": ("waves", (24, 44, 92), 150), "Baekho": ("tiger", (70, 70, 78), 255), 
     "Cheongun": ("clouds", (36, 70, 190), 80), "Cheonghae": ("swirl", (245, 250, 250), 90), "Garam": ("river", (255, 124, 28), 70),
     "Skyhawks": ("feathers", (255, 255, 255), 110), "Thunder": ("bolts", (240, 190, 50), 170), "Ironworks": ("gears", (170, 70, 40), 150),
     "Foxes": ("flames", (255, 220, 120), 120), "Herons": ("ripples", (220, 255, 240), 130),
@@ -867,6 +1002,9 @@ def build(team, spec, number=None):
         outline = info.get("numStroke")
         if outline is None:
             outline = lerp(info["upper"], (0, 0, 0), 0.6) if luma(fill) > luma(info["upper"]) else (245, 245, 245)
+        sp = SPONSOR.get(team)
+        if sp and sp[2] == "front":
+            ny, npx = ny + 8, npx - 8
         place_center(tor, big_number(number, npx, fill, outline), info.get("numX", 64 + 64), ny)
         place_center(tor, big_number(number, npx + 16, fill, outline), 256 + 64, 66)
         if info.get("underline"):
