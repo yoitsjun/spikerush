@@ -153,10 +153,48 @@ function StoryLook.solveJoints(model)
 	if not root then
 		return
 	end
-	local joints = {}
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if hum then
+		pcall(function()
+			hum:BuildRigFromAttachments()
+		end)
+	end
+	local joints, jointed = {}, { [root] = true }
 	for _, j in ipairs(model:GetDescendants()) do
 		if (j:IsA("Motor6D") or j:IsA("Weld")) and j.Part0 and j.Part1 then
 			table.insert(joints, j)
+			jointed[j.Part0], jointed[j.Part1] = true, true
+		end
+	end
+	-- a body part joined to nothing (8bxf's head had no neck, even after BuildRigFromAttachments):
+	-- joined by the rig attachment it shares with a part that is, with a Motor6D of its own
+	local added = true
+	while added do
+		added = false
+		for _, part in ipairs(model:GetChildren()) do
+			if part:IsA("BasePart") and not jointed[part] then
+				for _, att in ipairs(part:GetChildren()) do
+					if att:IsA("Attachment") and string.find(att.Name, "RigAttachment$") then
+						for _, other in ipairs(model:GetChildren()) do
+							local oa = other ~= part and other:IsA("BasePart") and jointed[other] and other:FindFirstChild(att.Name)
+							if oa and oa:IsA("Attachment") then
+								local m6 = Instance.new("Motor6D")
+								m6.Name = (string.gsub(att.Name, "RigAttachment$", ""))
+								m6.Part0, m6.Part1 = other, part
+								m6.C0, m6.C1 = oa.CFrame, att.CFrame
+								m6.Parent = part
+								table.insert(joints, m6)
+								jointed[part] = true
+								added = true
+								break
+							end
+						end
+					end
+					if jointed[part] then
+						break
+					end
+				end
+			end
 		end
 	end
 	local placed = { [root] = true }
