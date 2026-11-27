@@ -4060,7 +4060,7 @@ Config.Story = {
 		-- spiky black hair; "intimidating ... evil ... a shady volleyball league")
 		dohwan = { Name = "Gunwoo", Skin = Color3.fromRGB(232, 196, 170), Hair = 105426922026188, Kit = "Crowns" }, -- the Ulsan Crowns' setter: black, half slicked back
 		kuro = { Name = "Kuro", Skin = Color3.fromRGB(96, 62, 44), Hair = 14649836917, Shirt = Color3.fromRGB(20, 20, 24), Shorts = Color3.fromRGB(14, 14, 18) }, -- in black
-		shoyo = { Name = "Riki", Skin = Color3.fromRGB(200, 150, 112), Hair = 13344413900, Kit = "Ironworks" }, -- the Ironworks' captain, thirty-one
+		shoyo = { Name = "Riki", Skin = Color3.fromRGB(200, 150, 112), Hair = 8696281057, Kit = "Ironworks" }, -- the Ironworks' captain, thirty-one
 		byeol = { Name = "Byeol", Skin = Color3.fromRGB(240, 206, 180), Kit = "Skyhawks" },
 		-- (Director Han, the Seoul Skyhawks' scout from 3-14's card; the owner: "give director han a
 		-- suit", then "a proper suit not a vest. just a black one with a white collared shirt": the
