@@ -508,5 +508,101 @@
   "file": "tools/jerseys/out/Crowns_SE_pants.png",
   "type": "Decal",
   "name": "Shorts Crowns SE"
+ },
+ {
+  "old": "Camp_aoi",
+  "file": "tools/jerseys/out/Camp_aoi.png",
+  "type": "Decal",
+  "name": "Jersey Camp aoi"
+ },
+ {
+  "old": "Camp_aoi_pants",
+  "file": "tools/jerseys/out/Camp_aoi_pants.png",
+  "type": "Decal",
+  "name": "Shorts Camp aoi"
+ },
+ {
+  "old": "Camp_arin",
+  "file": "tools/jerseys/out/Camp_arin.png",
+  "type": "Decal",
+  "name": "Jersey Camp arin"
+ },
+ {
+  "old": "Camp_arin_pants",
+  "file": "tools/jerseys/out/Camp_arin_pants.png",
+  "type": "Decal",
+  "name": "Shorts Camp arin"
+ },
+ {
+  "old": "Camp_ines",
+  "file": "tools/jerseys/out/Camp_ines.png",
+  "type": "Decal",
+  "name": "Jersey Camp ines"
+ },
+ {
+  "old": "Camp_ines_pants",
+  "file": "tools/jerseys/out/Camp_ines_pants.png",
+  "type": "Decal",
+  "name": "Shorts Camp ines"
+ },
+ {
+  "old": "Camp_kenji",
+  "file": "tools/jerseys/out/Camp_kenji.png",
+  "type": "Decal",
+  "name": "Jersey Camp kenji"
+ },
+ {
+  "old": "Camp_kenji_pants",
+  "file": "tools/jerseys/out/Camp_kenji_pants.png",
+  "type": "Decal",
+  "name": "Shorts Camp kenji"
+ },
+ {
+  "old": "Camp_soyeon",
+  "file": "tools/jerseys/out/Camp_soyeon.png",
+  "type": "Decal",
+  "name": "Jersey Camp soyeon"
+ },
+ {
+  "old": "Camp_soyeon_pants",
+  "file": "tools/jerseys/out/Camp_soyeon_pants.png",
+  "type": "Decal",
+  "name": "Shorts Camp soyeon"
+ },
+ {
+  "old": "Garam_Coach",
+  "file": "tools/jerseys/out/Garam_Coach.png",
+  "type": "Decal",
+  "name": "Jersey Garam Coach"
+ },
+ {
+  "old": "Garam_Coach_pants",
+  "file": "tools/jerseys/out/Garam_Coach_pants.png",
+  "type": "Decal",
+  "name": "Shorts Garam Coach"
+ },
+ {
+  "old": "Herons_Coach",
+  "file": "tools/jerseys/out/Herons_Coach.png",
+  "type": "Decal",
+  "name": "Jersey Herons Coach"
+ },
+ {
+  "old": "Herons_Coach_pants",
+  "file": "tools/jerseys/out/Herons_Coach_pants.png",
+  "type": "Decal",
+  "name": "Shorts Herons Coach"
+ },
+ {
+  "old": "Skyhawks_Coach",
+  "file": "tools/jerseys/out/Skyhawks_Coach.png",
+  "type": "Decal",
+  "name": "Jersey Skyhawks Coach"
+ },
+ {
+  "old": "Skyhawks_Coach_pants",
+  "file": "tools/jerseys/out/Skyhawks_Coach_pants.png",
+  "type": "Decal",
+  "name": "Shorts Skyhawks Coach"
  }
 ]

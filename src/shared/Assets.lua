@@ -732,20 +732,22 @@ end
 -- classic shirt and pants images per team (Config.Story.Kits' keys) and role, one number each
 -- (a story team has one wing spiker, one middle and one setter), each with its team's line-art motif
 -- (waves, tiger stripes, lightning...), a kit maker's mark and, on the pro teams, a shirt sponsor
--- (all invented). StoryLook.dress puts them on.
+-- (all invented). A team's Coach set is its coaches' track jacket and pants; Camp is per player.
+-- StoryLook.dress puts them on.
 Assets.Jerseys = {
 	Baekho = { WS = { Shirt = 94335406449544, Pants = 73466330496659 }, MB = { Shirt = 125268865192976, Pants = 116657225295806 }, SE = { Shirt = 102789395118006, Pants = 132483193440026 } },
 	Crowns = { WS = { Shirt = 96388475199217, Pants = 112358971675052 }, MB = { Shirt = 119963438379088, Pants = 71610497644654 }, SE = { Shirt = 122021694219273, Pants = 115133838030345 } }, -- (Gunwoo's Ulsan Crowns, chapter 7)
+	Camp = { ines = { Shirt = 109754515235761, Pants = 130837461805163 }, arin = { Shirt = 125518664399251, Pants = 132596926062009 }, soyeon = { Shirt = 86501779762192, Pants = 123967559293358 }, aoi = { Shirt = 86935825168241, Pants = 135082762610182 }, kenji = { Shirt = 106646575623044, Pants = 100753554148538 } }, -- (the Skyhawks' winter camp, chapter 5: a number each)
 	Cheonghae = { WS = { Shirt = 116220801250478, Pants = 86822407980214 }, MB = { Shirt = 129534082407871, Pants = 122469114754701 }, SE = { Shirt = 94242485965311, Pants = 133790604726059 } },
 	Cheongun = { WS = { Shirt = 103238916242353, Pants = 101298184468887 }, MB = { Shirt = 114300362965272, Pants = 121297857848230 }, SE = { Shirt = 73074006433925, Pants = 92014871826865 } },
 	Foxes = { WS = { Shirt = 83029675834245, Pants = 83462161835877 }, MB = { Shirt = 119499748910442, Pants = 107772837210610 }, SE = { Shirt = 81607480792753, Pants = 94195414936087 } },
-	Garam = { WS = { Shirt = 78327415437061, Pants = 119907725571246 }, MB = { Shirt = 87816479948913, Pants = 92864762455788 }, SE = { Shirt = 121275884928889, Pants = 99614929250553 } },
+	Garam = { WS = { Shirt = 78327415437061, Pants = 119907725571246 }, MB = { Shirt = 87816479948913, Pants = 92864762455788 }, SE = { Shirt = 121275884928889, Pants = 99614929250553 } , Coach = { Shirt = 96802033275328, Pants = 137611481142354 } },
 	Haeoreum = { WS = { Shirt = 88990781727693, Pants = 105965051088201 }, MB = { Shirt = 91943396663459, Pants = 122324098742982 }, SE = { Shirt = 120970807548983, Pants = 116706683777818 } }, -- (dawn behind clouds; never rays: the Sunrise flag)
 	Haeyang = { WS = { Shirt = 115269508365806, Pants = 128563339666432 }, MB = { Shirt = 76195021523348, Pants = 77884174662875 }, SE = { Shirt = 78875733223978, Pants = 92250818461353 } },
-	Herons = { WS = { Shirt = 126010420154307, Pants = 71426798406529 }, MB = { Shirt = 111167629098832, Pants = 127702765282094 }, SE = { Shirt = 129949203980566, Pants = 89487862452912 } }, -- (harbour teal, the owner's pick)
+	Herons = { WS = { Shirt = 126010420154307, Pants = 71426798406529 }, MB = { Shirt = 111167629098832, Pants = 127702765282094 }, SE = { Shirt = 129949203980566, Pants = 89487862452912 } , Coach = { Shirt = 130487802733677, Pants = 119320391778841 } }, -- (harbour teal, the owner's pick)
 	Ironworks = { WS = { Shirt = 99464404471301, Pants = 128512714939884 }, MB = { Shirt = 108787269225170, Pants = 105555251594406 }, SE = { Shirt = 108932987611104, Pants = 102570106383476 } },
 	Mariners = { WS = { Shirt = 82037247797229, Pants = 111450518397700 }, MB = { Shirt = 96258797257227, Pants = 77769648179786 }, SE = { Shirt = 94662995852545, Pants = 135659245323481 } }, -- (Hokusai's Great Wave)
-	Skyhawks = { WS = { Shirt = 71889916826201, Pants = 87855705460893 }, MB = { Shirt = 114268154714289, Pants = 128406588936114 }, SE = { Shirt = 110279010692493, Pants = 90767656779259 } },
+	Skyhawks = { WS = { Shirt = 71889916826201, Pants = 87855705460893 }, MB = { Shirt = 114268154714289, Pants = 128406588936114 }, SE = { Shirt = 110279010692493, Pants = 90767656779259 } , Coach = { Shirt = 111799678036653, Pants = 127766930260289 } },
 	Storm = { WS = { Shirt = 127477526592616, Pants = 127242934544395 }, MB = { Shirt = 101390655481849, Pants = 110856972315034 }, SE = { Shirt = 100779718141410, Pants = 132607758113194 } }, -- (the band kit, enhanced)
 	Thunder = { WS = { Shirt = 121524065785814, Pants = 137833045887435 }, MB = { Shirt = 74516343324446, Pants = 118226628412665 }, SE = { Shirt = 123997025957576, Pants = 83785701458212 } },
 }

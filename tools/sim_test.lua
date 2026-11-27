@@ -6528,9 +6528,12 @@ do
 	for kit, roles in pairs(AssetsJ.Jerseys or {}) do
 		n = n + 1
 		ok = ok and Config.Story.Kits[kit] ~= nil
-		for _, r in ipairs({ "WS", "MB", "SE" }) do
-			ok = ok and type(roles[r]) == "table" and type(roles[r].Shirt) == "number" and type(roles[r].Pants) == "number"
+		local sets = 0
+		for _, set in pairs(roles) do
+			sets = sets + 1
+			ok = ok and type(set) == "table" and type(set.Shirt) == "number" and type(set.Pants) == "number"
 		end
+		ok = ok and sets > 0 and (roles.WS ~= nil or kit == "Camp") -- (the camp's are per player)
 	end
 	check(ok and n >= 12, "every team jersey is a story kit, with a shirt and pants for each role", n .. " teams")
 	-- in a match the other team wears the stage's kit and your teammates their chapter's

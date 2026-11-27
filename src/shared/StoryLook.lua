@@ -93,13 +93,20 @@ end
 -- without jerseys (the camp's bibs, the one-off teams). `role` defaults to the roster's.
 function StoryLook.dress(model, kitKey, id, role)
 	local kit = model and kitKey and Assets.Jerseys and Assets.Jerseys[kitKey]
-	local r = Roster.get and id and Roster.get(id)
-	-- (players only: a coach or a scout belongs to a team's kit too, but wears their own clothes;
-	-- Coach Ryu came out in the Skyhawks' #7)
-	if not r and not role then
+	if not kit then
 		return false
 	end
-	local set = kit and kit[role or (r and r.Role) or "WS"]
+	local r = Roster.get and id and Roster.get(id)
+	local row = id and ST.Cast[id] or {}
+	-- a set of their own (the camp: a number each), a coach's track jacket (Cast's Coach), else their
+	-- role's jersey; anyone else (a scout) wears their own clothes (Coach Ryu came out in the Skyhawks' #7)
+	local set = (id and kit[id]) or (row.Coach and kit.Coach) or nil
+	if not set then
+		if not r and not role then
+			return false
+		end
+		set = kit[role or (r and r.Role) or "WS"]
+	end
 	if not set then
 		return false
 	end

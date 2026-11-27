@@ -4050,12 +4050,12 @@ Config.Story = {
 		soyeon = { Name = "Seol", Skin = Color3.fromRGB(240, 210, 186), Hair = 6536255505, Kit = "Camp", Scale = 1.05 }, -- long black hair, the tallest there
 		aoi = { Name = "Mirae", Skin = Color3.fromRGB(238, 204, 178), Hair = 8022071060, Kit = "Camp" }, -- messy pink hair
 		kenji = { Name = "Mateo", Skin = Color3.fromRGB(176, 120, 86), Hair = 121358086398510, Kit = "Camp" }, -- dark curls
-		ryu = { Name = "Coach Ryu", Skin = Color3.fromRGB(222, 178, 146), Hair = 128977425250405, Kit = "Skyhawks" }, -- grey, slicked back
+		ryu = { Name = "Coach Ryu", Skin = Color3.fromRGB(222, 178, 146), Hair = 128977425250405, Kit = "Skyhawks", Coach = true }, -- grey, slicked back
 		dante = { Name = "Valen", Skin = Color3.fromRGB(238, 222, 208), Hair = 8211989557, Kit = "Skyhawks" }, -- the Skyhawks' pros, as themselves (Valen, the owner's reference, 2026-11-26: grey hair spiked up and back, pale)
 		taesan = { Name = "Dongha", Skin = Color3.fromRGB(240, 206, 182), Hair = 14475672504, Kit = "Herons", Scale = 1.05, Grin = 26424652 }, -- chapter 6's genius rookie middle (the owner's reference, 2026-11-26: "a cheeky cocky red haired guy"): messy dark-red anime hair, and the Know-It-All Grin on his cocky lines
 		joon = { Name = "Beom", Skin = Color3.fromRGB(214, 170, 136), Kit = "Skyhawks", Scale = 1.04 }, -- the Skyhawks' middle
 		shion = { Name = "Pyo", Skin = Color3.fromRGB(206, 160, 128), Hair = 122559201360323, Kit = "Herons" }, -- the Herons' setter, thirty-four
-		nam = { Name = "Coach Nam", Skin = Color3.fromRGB(220, 176, 144), Bald = true, Kit = "Herons" }, -- the Herons' tired coach
+		nam = { Name = "Coach Nam", Skin = Color3.fromRGB(220, 176, 144), Bald = true, Kit = "Herons", Coach = true }, -- the Herons' tired coach
 		-- chapter 7's emperor and chapter 8's shadow (Kuro: the owner's reference, dark skin and wild
 		-- spiky black hair; "intimidating ... evil ... a shady volleyball league")
 		dohwan = { Name = "Gunwoo", Skin = Color3.fromRGB(232, 196, 170), Hair = 105426922026188, Kit = "Crowns" }, -- the Ulsan Crowns' setter: black, half slicked back
@@ -4067,7 +4067,7 @@ Config.Story = {
 		-- catalog's "Black suit +" (Byte's suits: black jacket, white collar, thin tie) and Roblox's
 		-- Black Slacks)
 		han = { Name = "Director Han", Skin = Color3.fromRGB(226, 180, 148), Hair = 343584973, Shirt = Color3.fromRGB(20, 20, 24), Shorts = Color3.fromRGB(20, 20, 24), Accessories = { Shirt = 7185409467, Pants = 129459077 } },
-		teacher = { Name = "Mr. Bae", Skin = Color3.fromRGB(224, 172, 140), Hair = 402302859, Kit = "Teacher" },
+		teacher = { Name = "Mr. Bae", Skin = Color3.fromRGB(224, 172, 140), Hair = 402302859, Kit = "Garam", Coach = true }, -- (Garam's coach: its track jacket)
 		-- the Winter side story's (Snowed In): Jaja as his own avatar; the other teams by their roster
 		-- names, in their stage's kit
 		jaja = { Name = "Jaja", UserId = 449474966, Skin = Color3.fromRGB(240, 196, 160), Hair = 62234425, Kit = "Joker" }, -- (the owner: "this is jaja avatar use this": his Roblox avatar; the rest only if it can't load)

@@ -809,7 +809,126 @@ def style_crown(t):
     return tor, arm, leg, {"num": gold, "numStroke": (24, 10, 12), "upper": body, "numY": 86, "numPx": 50, "mark": gold, "local": gold}
 
 
-STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop, "mariners": style_mariners, "stormphoto": style_storm_photo, "heron": style_heron, "crown": style_crown}
+def style_camp(t):
+    """The Skyhawks' winter camp (chapter 5's new faces; the owner, 2026-11-26: "make up a jersey for
+    them", with a pink reference): magenta at the shoulders fading through a warm mosaic of little
+    triangles into white, magenta side panels and sleeves, a white collar; magenta shorts with a swoosh;
+    the number underlined."""
+    top, mid, bottom, edge = t["top"], t["mid"], t["bottom"], t["edge"]
+    tor = Strip(384)
+    tor.paste(vgrad(tor.w, tor.h, top, bottom, mid, 1.0))
+    # the mosaic: triangles in the fade's middle, thinning out toward the white
+    import random
+    rnd = random.Random(3)
+    lay = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    step = 5
+    for gy in range(28, 118, step):
+        dens = 1 - abs((gy - 70) / 48.0)
+        for gx in range(0, 384, step):
+            if rnd.random() > 0.25 + dens * 0.55:
+                continue
+            light = rnd.random() < 0.5
+            c = (255, 255, 255, int(70 + 60 * rnd.random())) if light else rgba(lerp(top, (0, 0, 0), 0.15), int(60 + 70 * rnd.random()))
+            x, y = gx, gy
+            pts = [(x, y), (x + step, y), (x, y + step)] if rnd.random() < 0.5 else [(x + step, y), (x + step, y + step), (x, y + step)]
+            d.polygon([(px_ * S, py_ * S) for px_, py_ in pts], fill=c)
+    tor.paste(lay)
+    for c in (32, 224, 32 + 384):  # side panels
+        tor.poly([(c - 12, 0), (c + 12, 0), (c + 9, 128), (c - 9, 128)], rgba(edge))
+    tor.line([(64 + 44, 0), (64 + 64, 12), (64 + 84, 0)], rgba((250, 250, 250)), 3.2)
+    tor.poly([(64 + 50, 0), (64 + 58, 0), (64 + 62, 8)], rgba((250, 250, 250)))  # the collar's tips
+    tor.poly([(64 + 78, 0), (64 + 70, 0), (64 + 66, 8)], rgba((250, 250, 250)))
+    arm = Strip(256)
+    arm.paste(vgrad(arm.w, arm.h, edge, lerp(edge, (0, 0, 0), 0.2)))
+    arm.rect(0, SLEEVE - 4, 256, SLEEVE, rgba((250, 250, 250)))
+    sleeve_mask(arm, SLEEVE)
+    leg = Strip(256)
+    leg.paste(vgrad(leg.w, leg.h, edge, lerp(edge, (0, 0, 0), 0.3)))
+    sw = Image.new("RGBA", (leg.w, leg.h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sw)
+    for k in range(3):
+        sd.arc([(150 + k * 6) * S, (8 + k * 4) * S, (260 + k * 6) * S, (90 + k * 4) * S], 180, 260, fill=rgba(lerp(edge, (255, 255, 255), 0.35 - k * 0.08)), width=int((3 - k * 0.6) * S))
+    leg.paste(sw)
+    return tor, arm, leg, {"num": (255, 255, 255), "numStroke": lerp(edge, (0, 0, 0), 0.2), "upper": top, "underline": (255, 255, 255), "numY": 74}
+
+
+def style_jacket(t):
+    """Coaching gear (the owner, 2026-11-26: "give the coaches like coaching gear like an athletic
+    jacket"): a zip-up track jacket in the team's colour, a contrasting yoke and stand collar, two stripes
+    down each full sleeve, ribbed cuffs and hem, COACH across the back; long track pants with two
+    stripes down the side and ribbed ankles."""
+    body, yoke, stripe = t["body"], t["yoke"], t["stripe"]
+    tor = Strip(384)
+    tor.paste(vgrad(tor.w, tor.h, lerp(body, (255, 255, 255), 0.06), lerp(body, (0, 0, 0), 0.3)))
+    tor.rect(0, 0, 384, 18, rgba(yoke))  # the yoke over the shoulders
+    tor.line([(0, 18), (384, 18)], rgba(stripe), 1.2)
+    tor.rect(64 + 38, 0, 64 + 90, 6, rgba(lerp(yoke, (0, 0, 0), 0.3)))  # the stand collar
+    tor.rect(256 + 38, 0, 256 + 90, 6, rgba(lerp(yoke, (0, 0, 0), 0.3)))
+    tor.rect(64 + 63.2, 6, 64 + 64.8, 120, rgba((210, 210, 215)))  # the zip
+    tor.rect(64 + 61.5, 9, 64 + 66.5, 16, rgba((230, 230, 235)))  # its pull
+    tor.rect(0, 120, 384, 128, rgba(lerp(body, (0, 0, 0), 0.35)))  # the ribbed hem
+    for x in range(0, 384, 3):
+        tor.line([(x, 120), (x, 128)], rgba(lerp(body, (0, 0, 0), 0.5)), 0.5)
+    for c in (32, 224):  # stripes down the sides
+        tor.rect(c - 4, 18, c - 2, 120, rgba(stripe))
+        tor.rect(c + 2, 18, c + 4, 120, rgba(stripe))
+    coach = text_img("COACH", 15, rgba(stripe), style="Bold", track=1.5)
+    place_center(tor, coach, 256 + 64, 44)
+    arm = Strip(256)
+    arm.paste(vgrad(arm.w, arm.h, body, lerp(body, (0, 0, 0), 0.25)))
+    arm.rect(0, 0, 256, 18, rgba(yoke))
+    for c in (224,):  # two stripes down the outside of the sleeve, the whole way
+        arm.rect(c - 5, 18, c - 2, 116, rgba(stripe))
+        arm.rect(c + 2, 18, c + 5, 116, rgba(stripe))
+    arm.rect(0, 116, 256, 128, rgba(lerp(body, (0, 0, 0), 0.35)))  # ribbed cuff
+    leg = Strip(256)
+    leg.paste(vgrad(leg.w, leg.h, lerp(body, (0, 0, 0), 0.15), lerp(body, (0, 0, 0), 0.4)))
+    leg.rect(219, 0, 222, 116, rgba(stripe))
+    leg.rect(226, 0, 229, 116, rgba(stripe))
+    leg.rect(0, 116, 256, 128, rgba(lerp(body, (0, 0, 0), 0.45)))
+    return tor, arm, leg, {"num": stripe, "numStroke": None, "upper": yoke, "full": True, "legLen": 128, "noSponsor": True}
+
+
+def style_training(t):
+    """The Skyhawks' winter camp (chapter 5; the owner, 2026-11-26: "make up a jersey for them", then
+    "for training camp, dont use the pink one"): club training gear. A heathered grey shirt with the
+    Skyhawks' sky blue over the shoulders in a raglan cut, U19 CAMP across the chest, the number white
+    outlined in blue; navy shorts with a sky-blue side panel."""
+    grey, blue, navy = t["grey"], t["blue"], t["navy"]
+    tor = Strip(384)
+    tor.paste(vgrad(tor.w, tor.h, lerp(grey, (255, 255, 255), 0.08), lerp(grey, (0, 0, 0), 0.12)))
+    # the heather: fine flecks, light and dark
+    import random
+    rnd = random.Random(9)
+    lay = Image.new("RGBA", (tor.w, tor.h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    for _ in range(5200):
+        x, y = rnd.uniform(0, 384), rnd.uniform(0, 128)
+        c = (255, 255, 255, rnd.randint(30, 70)) if rnd.random() < 0.5 else (40, 44, 56, rnd.randint(25, 55))
+        d.line([(x * S, y * S), ((x + rnd.uniform(0.6, 1.6)) * S, y * S)], fill=c, width=max(1, int(0.5 * S)))
+    tor.paste(lay)
+    for fx in (64, 256):  # raglan shoulders in sky blue
+        tor.poly([(fx, 0), (fx + 42, 0), (fx, 36)], rgba(blue))
+        tor.poly([(fx + 128, 0), (fx + 86, 0), (fx + 128, 36)], rgba(blue))
+        tor.line([(fx + 42, 0), (fx, 36)], rgba(navy), 1.2)
+        tor.line([(fx + 86, 0), (fx + 128, 36)], rgba(navy), 1.2)
+    tor.rect(0, 0, 64, 36, rgba(blue))
+    tor.rect(192, 0, 256, 36, rgba(blue))
+    tor.d.chord([(64 + 44) * S, -12 * S, (64 + 84) * S, 10 * S], 0, 180, fill=rgba(navy))  # crew neck
+    label = text_img("U19 CAMP", 12, rgba(navy), style="Bold", track=1.2)
+    place_center(tor, label, 64 + 64, 44)
+    arm = Strip(256)
+    arm.paste(vgrad(arm.w, arm.h, blue, lerp(blue, (0, 0, 0), 0.15)))
+    arm.rect(0, SLEEVE - 4, 256, SLEEVE, rgba(navy))
+    sleeve_mask(arm, SLEEVE)
+    leg = Strip(256)
+    leg.paste(vgrad(leg.w, leg.h, navy, lerp(navy, (0, 0, 0), 0.25)))
+    leg.rect(214, 0, 230, SHORTS, rgba(blue))
+    return tor, arm, leg, {"num": (255, 255, 255), "numStroke": blue, "upper": blue, "numY": 82, "numPx": 52, "mark": navy, "local": navy}
+
+
+STYLES = {"panels": style_panels, "fade": style_fade, "cloud": style_cloud, "stripe": style_stripe, "name": style_name, "bolt": style_bolt, "split": style_split, "raglan": style_raglan, "hoop": style_hoop, "mariners": style_mariners, "stormphoto": style_storm_photo, "heron": style_heron, "crown": style_crown, "camp": style_camp, "jacket": style_jacket, "training": style_training}
 
 # ---------------------------------------------------------------------------------------------
 # the teams (colours match Config.Story.Kits where the team already had one)
@@ -842,6 +961,14 @@ TEAMS = {
     "Mariners": {"style": "mariners", "body": (16, 18, 26), "wave": (240, 244, 248), "ink": (16, 18, 26), "accent": (30, 170, 190), "numbers": [10, 5, 7]},
     # the Ulsan Crowns, Gunwoo's league leaders: a king's crimson, black panels, gold lattice and a crown
     "Crowns": {"style": "crown", "body": (150, 18, 34), "dark": (22, 14, 18), "gold": (240, 190, 60), "jewel": (60, 200, 230), "numbers": [8, 4, 1]},
+    # the Skyhawks' winter camp (chapter 5): club training gear, a number each (players)
+    "Camp": {"style": "training", "grey": (170, 174, 184), "blue": (60, 150, 230), "navy": (22, 30, 56),
+             "players": {"ines": 1, "arin": 9, "soyeon": 12, "aoi": 5, "kenji": 14}},
+    # (style "camp", the owner's pink reference, is kept for a team later: "save that for a team for later")
+    # coaching gear: track jackets and pants in the team's colours (Coach Ryu, Coach Nam, Mr. Bae)
+    "SkyhawksCoach": {"style": "jacket", "as": "Skyhawks", "coach": True, "body": (52, 26, 104), "yoke": (246, 246, 250), "stripe": (246, 246, 250)},
+    "HeronsCoach": {"style": "jacket", "as": "Herons", "coach": True, "body": (14, 62, 74), "yoke": (8, 30, 44), "stripe": (200, 48, 44)},
+    "GaramCoach": {"style": "jacket", "as": "Garam", "coach": True, "body": (26, 32, 64), "yoke": (255, 124, 28), "stripe": (255, 124, 28)},
     # the Jeonju Foxes: the split cut in orange and white
     "Foxes": {"style": "split", "dark": (220, 100, 30), "light": (248, 246, 240), "trim": (160, 60, 20), "numbers": [11, 3, 6, 9]},
 }
@@ -928,7 +1055,7 @@ def stitches(strip, pts, color, every=2.4, length=1.2, wd=0.6):
 # Kit makers: each team's supplier's mark on the chest, a little emblem and a name.
 MAKER = {"Garam": "RALLY", "Cheongun": "RALLY", "Foxes": "RALLY", "Thunder": "VANTA", "Storm": "VANTA",
          "Skyhawks": "KITE", "Haeyang": "KITE", "Mariners": "KITE", "Haeoreum": "HANUL", "Cheonghae": "HANUL",
-         "Baekho": "HANUL", "Ironworks": "FORGE", "Herons": "FORGE", "Crowns": "VANTA"}
+         "Baekho": "HANUL", "Ironworks": "FORGE", "Herons": "FORGE", "Crowns": "VANTA", "Camp": "KITE"}
 
 
 def emblem(d, kind, x, cy, r, color):
@@ -1064,7 +1191,7 @@ def finish_torso(tor, spec, info):
         return (240, 240, 240) if luma(reg) < 135 else (36, 36, 44)
 
     # the shirt sponsor (pro teams): across the chest over the number, or the shoulders at the back
-    sp = SPONSOR.get(spec["team"])
+    sp = None if info.get("noSponsor") else SPONSOR.get(spec["team"])
     if sp:
         txt, kind, where = sp
         cx, cy, maxw = (64 + 64, 50, 104) if where == "front" else (256 + 64, 22, 104)
@@ -1282,7 +1409,7 @@ def draw_motif(tor, team):
 
 
 def build(team, spec, number=None):
-    spec = dict(spec, team=team)
+    spec = dict(spec, team=spec.get("as", team))
     tor, arm, leg, info = STYLES[spec["style"]](spec)
     draw_motif(tor, team)
     # numbers: big and outlined on the front and back, small on the shorts
@@ -1344,7 +1471,7 @@ def build(team, spec, number=None):
     pants.alpha_composite(Image.new("RGBA", (128 * S, 64 * S), base), (TORSO_UP[0] * S, TORSO_UP[1] * S))
     pants.alpha_composite(Image.new("RGBA", (128 * S, 64 * S), base), (TORSO_DOWN[0] * S, TORSO_DOWN[1] * S))
     m = Image.new("L", leg.im.size, 0)
-    ImageDraw.Draw(m).rectangle([0, 0, leg.w, SHORTS * S], fill=255)
+    ImageDraw.Draw(m).rectangle([0, 0, leg.w, info.get("legLen", SHORTS) * S], fill=255)
     leg.im.putalpha(Image.composite(leg.im.split()[3], m, m))
     lleg = Strip(256)
     lleg.im = leg.im.copy()
@@ -1366,6 +1493,19 @@ def main(names):
         spec = TEAMS[team]
         # one kit per role: a story team has one wing spiker, one middle and one setter, and
         # its numbers list goes in that order
+        if spec.get("players"):  # one each, by the story character's id
+            for pid, n in spec["players"].items():
+                shirt, pants = build(team, spec, n)
+                shirt.save(os.path.join(OUT, "%s_%s.png" % (team, pid)))
+                pants.save(os.path.join(OUT, "%s_%s_pants.png" % (team, pid)))
+            print(team, "ok")
+            continue
+        if spec.get("coach"):  # the jacket, under its team's name: <Team>_Coach
+            shirt, pants = build(team, spec, None)
+            shirt.save(os.path.join(OUT, "%s_Coach.png" % spec["as"]))
+            pants.save(os.path.join(OUT, "%s_Coach_pants.png" % spec["as"]))
+            print(team, "ok")
+            continue
         for role, n in zip(ROLES, spec["numbers"]):
             shirt, pants = build(team, spec, n)
             shirt.save(os.path.join(OUT, "%s_%s.png" % (team, role)))
