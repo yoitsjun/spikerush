@@ -1045,7 +1045,7 @@ end
 -- burst of gold and blue, and both name cards come in, Kaien's left and Laith's right.
 -- (quick: about as long as the others; the owner, "this should be quick and snappy", "right now its the
 -- longest animation by far")
-local SUNSEA = { Fly = 0.3, Pass = 1.15, Fall = 1.25, Land = 2.15, Meet = 2.6, Bump = 3.55, CutIn = 4.05, Out = 6.85, Done = 7.15 }
+local SUNSEA = { Fly = 0.3, Pass = 1.15, Fall = 1.25, Land = 2.15, Bump = 2.6, CutIn = 3.1, Out = 5.9, Done = 6.2 }
 local SEA = Color3.fromRGB(40, 150, 230)
 
 local function sunTrail(r, root, color)
@@ -1148,9 +1148,7 @@ local function skyFlight(r, root, model, color, dur)
 	-- where the sun is, in the viewport's world: he leaps for it
 	local sunRay = cam:ViewportPointToRay(sunAt.X, sunAt.Y)
 	local goal = sunRay.Origin + sunRay.Direction * 90
-	-- (from the lower left, arcing up across into the sun: the owner, "make laith fly in from the left";
-	-- the camera looks along +Z, so the screen's left is +X)
-	local start = Vector3.new(4.6, -4.4, 11)
+	local start = Vector3.new(0.6, -4.2, 9)
 	local launch = nil
 	local t0 = os.clock()
 	local conn
@@ -1162,13 +1160,9 @@ local function skyFlight(r, root, model, color, dur)
 		local k = math.clamp((os.clock() - t0) / (dur * r.slow), 0, 1)
 		-- fast off the ground, slowing as he nears the sun
 		local e = 1 - (1 - k) ^ 3
-		-- an arc: out to the left first, then up and across into the sun
-		local via = Vector3.new(start.X + 2, (start.Y + goal.Y) * 0.35, (start.Z + goal.Z) * 0.3)
-		local p = start:Lerp(via, e):Lerp(via:Lerp(goal, e), e)
-		local ahead = (via:Lerp(goal, e) - start:Lerp(via, e))
-		ahead = ahead.Magnitude > 0.01 and ahead.Unit or Vector3.new(0, 1, 0)
-		-- head first along the arc, the reaching arm leading
-		rig.model:PivotTo(CFrame.lookAt(p, p + ahead) * CFrame.Angles(math.rad(-70), 0, math.rad(10 * math.sin(k * 4))))
+		local p = start:Lerp(goal, e)
+		-- his back to us, leaning up into the leap, turning slowly
+		rig.model:PivotTo(CFrame.new(p) * CFrame.Angles(0, math.rad(180 + 20 * k), 0) * CFrame.Angles(math.rad(35 - 25 * k), 0, math.rad(-8)))
 		local sp = cam:WorldToViewportPoint(p)
 		launch = launch or Vector2.new(sp.X, vs.Y + px(40))
 		local d = launch - Vector2.new(sp.X, sp.Y)
@@ -1218,12 +1212,12 @@ local function sunSea(r, def, stage, laith, kaien, root, flashLayer)
 	r.shot = "wide"
 	mods.CameraController.override = function(now)
 		if r.shot == "wide" then
-			local e = math.clamp((now - r.t0 - SUNSEA.Fall * r.slow) / ((SUNSEA.Meet - SUNSEA.Fall) * r.slow), 0, 1)
+			local e = math.clamp((now - r.t0 - SUNSEA.Fall * r.slow) / ((SUNSEA.Bump - SUNSEA.Fall) * r.slow), 0, 1)
 			return Vector3.new(mid.X - 44 + e * 8, mid.Y + 10 - e * 4, mid.Z + back.Z * 4), mid + Vector3.new(0, 9 - e * 7, 0), 52, true
 		end
 		-- the two-shot: side on, close, the meeting point between them
 		local m = r.meetAt or mid
-		local e = math.clamp((now - r.t0 - SUNSEA.Meet * r.slow) / ((SUNSEA.Bump - SUNSEA.Meet) * r.slow), 0, 1)
+		local e = math.clamp((now - r.t0 - (SUNSEA.Bump - 0.3) * r.slow) / (0.6 * r.slow), 0, 1)
 		return Vector3.new(m.X - 17 + e * 4, m.Y + 2.4, m.Z + back.Z * 3), m + Vector3.new(0, 1, 0), 38, true
 	end
 	-- sun above, sea below: a gold glow down from the top of the screen, a blue one up from the bottom
@@ -1257,75 +1251,61 @@ local function sunSea(r, def, stage, laith, kaien, root, flashLayer)
 		if not at(r, SUNSEA.Fall) then
 			return
 		end
-		-- 3. the fall and the wave, together
+		-- 3. the fall and the wave, together. They come in to the middle between their spots, side by
+		-- side, and bump fists the moment they land (the owner: "he launches from the top left of the
+		-- screen into the court to fistbump"); stop() puts them back on their spots after
 		r.shot = "wide"
-		-- (under the Arena's roof: it's indoors; down from the screen's left, the net's side, as he went
-		-- up across it)
-		local fallFrom = L + toNet * 20 + Vector3.new(0, 28, 0)
-		local fallVia = L + toNet * 7 + Vector3.new(0, 16, 0)
+		local across = Vector3.new(K.X - L.X, 0, K.Z - L.Z)
+		local dir = across.Magnitude > 0.1 and across.Unit or Vector3.new(1, 0, 0)
+		local m = (L + K) / 2
+		r.meetAt = m
+		local lTo, kTo = m - dir * 1.35, m + dir * 1.35
+		-- (under the Arena's roof: it's indoors; down out of the top left of the screen, the net's side)
+		local fallFrom = lTo + toNet * 20 + Vector3.new(0, 28, 0)
+		local fallVia = lTo + toNet * 7 + Vector3.new(0, 16, 0)
 		lh.cf = CFrame.new(fallFrom)
 		mods.AnimationController.playAction(laith.id, "SunFall")
-		pcall(mods.VFXController.diveStart, laith.id, fallFrom, fallVia, L)
+		pcall(mods.VFXController.diveStart, laith.id, fallFrom, fallVia, lTo)
 		local ground = L.Y - 2.9
 		if kRoot then
-			local kGround = K.Y - 2.9
-			mods.VFXController.previewEffect(Vector3.new(K.X, kGround + 0.2, K.Z), "Tsunami", SEA, toNet.Z, 1)
-		end
-		local spin = 0
-		local landed = {}
-		task.spawn(function()
-			if kh then
-				glide(r, kh, kStart, Vector3.new(K.X, K.Y + 9, (kStart.Z + K.Z) / 2), K, SUNSEA.Land - SUNSEA.Fall, function()
+			mods.VFXController.previewEffect(Vector3.new(kTo.X, K.Y - 2.9 + 0.2, kTo.Z), "Tsunami", SEA, toNet.Z, 1)
+			task.spawn(function()
+				glide(r, kh, kStart, Vector3.new(kTo.X, K.Y + 9, (kStart.Z + kTo.Z) / 2), kTo, SUNSEA.Land - SUNSEA.Fall, function()
 					return CFrame.lookAt(Vector3.zero, toNet)
 				end)
-			end
-			landed.k = true
-		end)
-		glide(r, lh, fallFrom, fallVia, L, SUNSEA.Land - SUNSEA.Fall, function(k)
+			end)
+		end
+		glide(r, lh, fallFrom, fallVia, lTo, SUNSEA.Land - SUNSEA.Fall, function(k)
 			-- tumbling a turn and a half, righting himself at the last
-			spin = (1 - k) * 540
-			return CFrame.lookAt(Vector3.zero, toNet) * CFrame.Angles(math.rad(spin), 0, 0)
+			return CFrame.lookAt(Vector3.zero, toNet) * CFrame.Angles(math.rad((1 - k) * 540), 0, 0)
 		end)
 		if not alive(r) then
 			return
 		end
 		flames.Enabled = false
-		-- 4. the landing: his sun bursting on the floor, the wave breaking under Kaien
-		lh.cf = CFrame.lookAt(L, L + toNet)
-		mods.AnimationController.setStance(laith.id, "Crouch", 0.8)
-		pcall(mods.VFXController.sunBlast, Vector3.new(L.X, ground, L.Z), 1)
-		goldRing(r, Vector3.new(L.X, ground + 0.12, L.Z), gold, 30, 0.8)
+		-- 4. the landing, together: his sun bursting on the floor, the wave breaking under Kaien, and
+		-- they turn to each other
+		lh.cf = CFrame.lookAt(lTo, lTo + dir)
+		mods.AnimationController.setStance(laith.id, "Crouch", 0.3)
+		pcall(mods.VFXController.sunBlast, Vector3.new(lTo.X, ground, lTo.Z), 1)
+		goldRing(r, Vector3.new(lTo.X, ground + 0.12, lTo.Z), gold, 30, 0.8)
 		sound("SunBlast", 0.9)
 		sound("FloorHitHeavy", 1)
 		mods.CameraController.shake(1.4)
 		if kRoot then
-			kh.cf = CFrame.lookAt(K, K + toNet)
-			pcall(mods.VFXController.tide.crash, Vector3.new(K.X, K.Y - 2.9, K.Z), 1.2)
+			kh.cf = CFrame.lookAt(kTo, kTo - dir)
+			pcall(mods.VFXController.tide.crash, Vector3.new(kTo.X, K.Y - 2.9, kTo.Z), 1.2)
 			sound("TsunamiCrash", 0.8)
 		end
 		local f2 = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = gold:Lerp(WHITE, 0.5), BorderSizePixel = 0, BackgroundTransparency = 0.3, ZIndex = flashLayer.ZIndex + 2 }, flashLayer)
 		tween(f2, 0.5 * r.slow, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
 		later(0.55 * r.slow, f2)
-		dustAndSparks(L, r.parts, r, gold)
-		if not at(r, SUNSEA.Meet) then
-			return
-		end
-		-- 5. to each other: a few easy steps to the middle, facing
+		dustAndSparks(lTo, r.parts, r, gold)
 		if kRoot then
-			local across = Vector3.new(K.X - L.X, 0, K.Z - L.Z)
-			local dir = across.Magnitude > 0.1 and across.Unit or Vector3.new(1, 0, 0)
-			local m = (L + K) / 2
-			r.meetAt = m
+			if not at(r, SUNSEA.Bump - 0.3) then
+				return
+			end
 			r.shot = "pair"
-			local lTo, kTo = m - dir * 1.35, m + dir * 1.35
-			task.spawn(function()
-				glide(r, kh, K, (K + kTo) / 2, kTo, 0.75, function()
-					return CFrame.lookAt(Vector3.zero, -dir)
-				end)
-			end)
-			glide(r, lh, L, (L + lTo) / 2, lTo, 0.75, function()
-				return CFrame.lookAt(Vector3.zero, dir)
-			end)
 			if not at(r, SUNSEA.Bump - 0.12) then
 				return
 			end
