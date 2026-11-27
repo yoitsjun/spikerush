@@ -3863,7 +3863,7 @@ Config.Story = {
 			Color = Color3.fromRGB(200, 150, 40),
 			School = "Mokpo Herons",
 			Kit = "Herons",
-			CastKits = { riku = "Herons", yejun = "Storm", kaien = "Mariners" },
+			CastKits = { riku = "Herons", yejun = "Storm", kaien = "Mariners", laith = "Mariners" },
 			FoeLevel = { 0.8, 0.97 },
 			FoeBlock = { 0.7, 0.95 },
 			Face = "dohwan",
@@ -3878,8 +3878,13 @@ Config.Story = {
 				{ Key = "7-7", Name = "Go Last", Kind = "Story", First = { VP = 280, Gold = 6500 } },
 				{ Key = "7-8", Name = "A Beat Late", Kind = "Match", Lock = true, MateTier = "A-", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { ryusei = { Level = 0.85 }, kaori = { Level = 0.85 }, mio = { Level = 0.85 } }, Versus = "Jeonju Foxes", Kit = "Foxes", As = "riku", Mates = { "taesan", "shion" }, Foes = { "ryusei", "kaori", "mio" }, Bots = "A", Points = 15, Court = "Arena", First = { VP = 320, Gold = 7000 }, Three = { VP = 190, Gold = 5000 } },
 				{ Key = "7-9", Name = "Playoffs", Kind = "Story", First = { VP = 280, Gold = 6500 } },
-				{ Key = "7-10", Name = "Last Match", Kind = "Match", Lock = true, Gold = true, Entrance = "dohwan", MateTier = "A", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { dohwan = { Level = 1 }, seora = { Level = 0.9 } }, FoeTiers = { yuna = "A+" }, Score = { 5, 10, 13 }, Versus = "Ulsan Crowns", Kit = "Crowns", As = "riku", Mates = { "taesan", "shion" }, Foes = { "seora", "yuna", "dohwan" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 420, Gold = 9000, Lucky = 2 }, Three = { VP = 260, Gold = 6500 } },
-				{ Key = "7-11", Name = "The Black Card", Kind = "Story", First = { VP = 300, Gold = 7000, Lucky = 1 } },
+				-- the quarterfinal: the Busan Mariners, two S+ wing spikers and no middle (the owner, 2026-11-26:
+				-- "kaien and laith are a dual s+ team with no middle blocker all wingspikers. they get along really well",
+				-- "mariners are like a wild card team, free spirited"). AnyRoles: three wing spikers; whoever's next
+				-- takes the empty spot (Lobbies.pickFor), so Laith plays the middle's place
+				{ Key = "7-10", Name = "Sun and Sea", Kind = "Match", Lock = true, AnyRoles = true, Gold = true, Entrance = "kaien", MateTier = "A", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { kaien = { Level = 0.9 }, laith = { Level = 0.9 } }, FoeTiers = { rei = "A+" }, Score = { 5, 10, 13 }, Versus = "Busan Mariners", Kit = "Mariners", As = "riku", Mates = { "taesan", "shion" }, Foes = { "kaien", "laith", "rei" }, Bots = "S", Points = 15, Court = "Arena", First = { VP = 380, Gold = 8000, Lucky = 1 }, Three = { VP = 230, Gold = 6000 } },
+				{ Key = "7-11", Name = "Last Match", Kind = "Match", Lock = true, Gold = true, Entrance = "dohwan", MateTier = "A", MateAbilities = { taesan = "Ironclad" }, MateWeak = -1, FoeHold = { dohwan = { Level = 1 }, seora = { Level = 0.9 } }, FoeTiers = { yuna = "A+" }, Score = { 5, 10, 13 }, Versus = "Ulsan Crowns", Kit = "Crowns", As = "riku", Mates = { "taesan", "shion" }, Foes = { "seora", "yuna", "dohwan" }, Bots = "S", Points = 15, Court = "Colosseum", First = { VP = 420, Gold = 9000, Lucky = 2 }, Three = { VP = 260, Gold = 6500 } },
+				{ Key = "7-12", Name = "The Black Card", Kind = "Story", First = { VP = 300, Gold = 7000, Lucky = 1 } },
 			},
 		},
 		-- the Winter event's side story (the owner, 2026-11-16: "a christmas theme mini-story? maybe
@@ -4034,9 +4039,10 @@ Config.Story = {
 		-- (the owner: "make kaien look like my friend dinobiz"; "theres too many cool calm characters
 		-- already"), copied piece by piece as it was on 2026-11-25 so it doesn't follow their account
 		kaien = { Name = "Kaien", Skin = Color3.fromRGB(248, 248, 248), Hair = 16630147, Kit = "Haeyang", Accessories = { HatAccessory = "5797139950", Shirt = 9487915610, Pants = 5882995868 } },
-		-- Kaien's twin, the sun to his sea (the owner, 2026-11-26: "laith is kaien's twin"; he'd had a
-		-- default's long hair: "yk laith is a dude right"): Kaien's face, golden hair
-		laith = { Name = "Laith", Skin = Color3.fromRGB(248, 248, 248), Hair = 18622213527 },
+		-- the Busan Mariners' foreign signing, Kaien's best friend: the sun to his sea (the owner, 2026-11-26,
+		-- after twins were weighed and dropped: "ok thats good your look"; he'd had a default's long hair:
+		-- "yk laith is a dude right"): sun-warm skin, golden hair
+		laith = { Name = "Laith", Skin = Color3.fromRGB(196, 138, 98), Hair = 18622213527, Kit = "Mariners" },
 		-- Sae, Haeoreum's setter (he: nonchalant, calculated, very smart): the catalog's Sae Itoshi hair (the owner: "there is itoshi sae hair on the
 		-- market just use that")
 		haeri = { Name = "Sae", Skin = Color3.fromRGB(240, 208, 186), Hair = 89964471534523, Kit = "Haeoreum" },

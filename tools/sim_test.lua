@@ -5598,7 +5598,9 @@ do
 				end
 				for _, id in ipairs(s.Foes) do
 					local c2 = Roster.get(id)
-					if not c2 or roles.Away[c2.Role] then table.insert(bad, s.Key .. " foe " .. id) else roles.Away[c2.Role] = true end
+					-- (AnyRoles: a wild-card side, the Mariners' wing spikers and no middle; Lobbies.pickFor puts the
+					-- next one in the empty spot)
+					if not c2 or (roles.Away[c2.Role] and not s.AnyRoles) then table.insert(bad, s.Key .. " foe " .. id) else roles.Away[c2.Role] = true end
 				end
 				if not Config.Courts.List[s.Court] then table.insert(bad, s.Key .. " court") end
 				if not Characters.isTier(s.Bots) then table.insert(bad, s.Key .. " bots") end

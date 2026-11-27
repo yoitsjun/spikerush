@@ -2604,7 +2604,55 @@ StoryScript["7-9"] = {
 		{ on = { "riku", "shion" } },
 		{ "shion", "Once. You got me there once.", pose = "Idle", emote = "spark" },
 		{ "riku", "Not done.", pose = "Fist" },
-		{ note = "In the quarterfinal they knock out fifth-placed Cheonan in four sets. The fish market sings until two in the morning." },
+		{ note = "The draw comes in on Coach Nam's phone. The quarterfinal: third-placed Busan." },
+		{ on = { "riku", "nam", "taesan" } },
+		{ "nam", "The Mariners. Two wing spikers and no middle. They lead the league in kills.", pose = "Think" },
+		{ "taesan", "No middle? Then who blocks?", pose = "Cross", emote = "?" },
+		{ "nam", "Whoever feels like it. The wild card of the league. Nobody knows what they'll do next. Including them.", pose = "Shrug" },
+		{ "riku", "Kaien. And their new signing. Laith.", pose = "Idle" },
+		{ "riku", "(Busan.)", pose = "Think", think = true },
+	},
+}
+
+-- The quarterfinal: Kaien and Laith (the owner, 2026-11-26). Laith is the Mariners' foreign signing,
+-- Kaien's best friend: the sun to his sea, warm and all-in, the older-sounding one, protective of Kaien;
+-- he burns brightest even when it burns him out, and Kaien cools him down. Rui wins by staying quiet
+-- until the sun goes down: chapter 7's lesson turned outward. And Busan, for chapter 8.
+StoryScript["7-10"] = {
+	bark = { "kaien", "RUI! Best day ever! The PLAYOFFS!" },
+	intro = {
+		{ bg = "black" },
+		{ note = "The quarterfinal. Busan, in the rain. The Mariners' hall smells like the sea." },
+		{ bg = "arena" },
+		{ on = { "riku", "kaien" } },
+		{ "kaien", "RUI!! You came! Best day ever! The sea's right there! You can hear it!", pose = "Cheer", emote = "spark" },
+		{ "riku", "Hi, Kaien.", pose = "Shy", emote = "note" },
+		{ on = { "riku", "kaien", "laith" } },
+		{ "kaien", "This is {Laith}! He came from SO far away and he's my best friend and he hits the ball SO hard!", pose = "Point" },
+		{ "laith", "Laith. I watched your tapes. You go quiet when it gets hard.", pose = "Idle" },
+		{ "laith", "I don't.", pose = "Fist", emote = "spark" },
+		{ on = { "riku", "taesan", "kaien" } },
+		{ "taesan", "Where's your middle?", pose = "Think", emote = "?" },
+		{ "kaien", "We don't have one! Whoever's closer blocks!", pose = "Cheer" },
+		{ "laith", "Usually me. I'm usually closer.", pose = "Hips" },
+		{ "kaien", "Laith only has one speed!", pose = "Point", emote = ":3" },
+		{ "laith", "Fast is a speed.", pose = "Cross" },
+		{ "riku", "(Full power from the first point. Then he'll have to come down. Wait for it.)", pose = "Think", think = true },
+	},
+	outro = {
+		{ bg = "arena" },
+		{ note = "Five sets. Laith hits like the sun for four of them. In the fifth he's a step slow, and Rui is still quiet." },
+		{ on = { "riku", "laith" } },
+		{ "laith", "You waited me out. Nobody's ever waited me out.", pose = "Slump", emote = "sweat" },
+		{ "riku", "I learned it this year. From a lot of people.", pose = "Idle" },
+		{ on = { "kaien", "laith" } },
+		{ note = "Kaien hands Laith a water bottle without looking." },
+		{ "kaien", "Told you. Even the sun goes down.", pose = "Idle", emote = "note" },
+		{ "laith", "...Tomorrow it comes back up.", pose = "Point", emote = "spark" },
+		{ on = { "riku", "kaien" } },
+		{ "kaien", "Rui! Come back to Busan in the off-season! I'll show you the whole harbour! The good fish! The night market!", pose = "Wave", emote = "spark" },
+		{ "riku", "...Maybe I will.", pose = "Shy" },
+		{ bg = "gym" },
 		{ on = { "riku", "nam" } },
 		{ "nam", "The semifinal. Ulsan. The Crowns.", pose = "Think" },
 		{ "taesan", "Good. Unfinished.", pose = "Cross", grin = true },
@@ -2614,7 +2662,7 @@ StoryScript["7-9"] = {
 	},
 }
 
-StoryScript["7-10"] = {
+StoryScript["7-11"] = {
 	bark = { "dohwan", "Pyo. One last time." },
 	intro = {
 		{ bg = "black" },
@@ -2641,7 +2689,7 @@ StoryScript["7-10"] = {
 	},
 }
 
-StoryScript["7-11"] = {
+StoryScript["7-12"] = {
 	intro = {
 		{ bg = "gym" },
 		{ note = "Mokpo. The last practice of the season. Pyo hands Rui a ball with every Herons season written on it in marker." },
