@@ -31,6 +31,7 @@ local MessagingService = game:GetService("MessagingService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Funnel = require(script.Parent.Funnel)
 local Config = require(Shared.Config)
+local Roster = require(Shared.Roster)
 local Lobbies = require(Shared.Lobbies)
 local Tutorial = require(Shared.Tutorial)
 local Cups = require(Shared.Cups)
@@ -1360,11 +1361,17 @@ function LobbyService.quick(plr, mode, localOnly, ranked)
 			table.insert(counts, n)
 			most = math.max(most, n)
 		end
+		if RunService:IsStudio() and workspace:GetAttribute("ForceTrial") == true then
+			counts, most = { 0 }, 0 -- (tests: the trial's first match for a developer: ProfileService.trialDue)
+		end
 		local tier = Lobbies.newPlayerTier(counts)
 		if tier then
-			local easy = LobbyService.create(plr, { mode = mode, privacy = "Public", fill = true, botTier = tier }, false)
+			-- the very first match is the trial (Config.Trial): a short one, as its character
+			local trial = most == 0 and reg.ProfileService.trialDue(plr)
+			local easy = LobbyService.create(plr, { mode = mode, privacy = "Public", fill = true, botTier = tier, points = trial and Config.Trial.Points or nil }, false)
 			if easy then
 				easy.hidden = true -- (nobody else joins it)
+				easy.trial = trial or nil
 				local side = Lobbies.teamOf(easy, plr.UserId)
 				for i = 2, #party do
 					LobbyService.leave(party[i])
@@ -1374,7 +1381,7 @@ function LobbyService.quick(plr, mode, localOnly, ranked)
 				end
 				markDirty()
 				for _, p in ipairs(party) do
-					notify(p, most == 0 and "Your first match: easy bots to warm up on." or "Still new: this one's against " .. tier .. "-tier bots.")
+					notify(p, (easy.trial and string.format("Your first match: play as %s, the S+ ace, for one match. First to %d.", Roster.get(Config.Trial.Char).Name, Config.Trial.Points)) or (most == 0 and "Your first match: easy bots to warm up on.") or ("Still new: this one's against " .. tier .. "-tier bots."))
 				end
 				LobbyService.launch(easy)
 				return easy

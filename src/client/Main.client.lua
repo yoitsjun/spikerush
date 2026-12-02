@@ -58,6 +58,7 @@ local order = {
 	"StoryCutscene",
 	"StoryMenu",
 	"MissionMenu",
+	"TrialScreen",
 	"WinterMenu",
 	"WinterCards",
 	"WinterSkins",

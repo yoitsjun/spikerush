@@ -407,10 +407,20 @@ end
 local resetSets = { Normal = tierSet(PITY.Normal.ResetTiers), Top = tierSet(PITY.Top.ResetTiers), Lucky = tierSet(PITY.Lucky.ResetTiers) }
 
 -- A fresh pity state: { normal, top, lucky } recruits counted since the last reset (normal
--- recruits count toward both normal and top), owed (no longer used) and pick (the S+ you chose:
--- every lucky pity gives it).
+-- recruits count toward both normal and top), owed (no longer used), pick (the S+ you chose:
+-- every lucky pity and every S+ pity gives it) and hadS (an S+ has come to you from a recruit:
+-- the S+ pity is Pity.Top.First until then, Every after).
 function Spins.newPity()
-	return { normal = 0, top = 0, lucky = 0, owed = false, pick = nil }
+	return { normal = 0, top = 0, lucky = 0, owed = false, pick = nil, hadS = false }
+end
+
+-- Recruits from one S+ pity to the next for this pity state: the first S+ comes sooner.
+function Spins.topEvery(pity)
+	local T = PITY.Top
+	if pity and pity.hadS then
+		return T.Every
+	end
+	return T.First or T.Every
 end
 
 -- A saved pity state made safe.
@@ -423,6 +433,7 @@ function Spins.cleanPity(data)
 	out.top = math.clamp(math.floor(tonumber(data.top) or 0), 0, PITY.Top.Every - 1)
 	out.lucky = math.clamp(math.floor(tonumber(data.lucky) or 0), 0, PITY.Lucky.Every - 1)
 	out.owed = data.owed == true
+	out.hadS = data.hadS == true
 	if Spins.isPityPick(data.pick) then
 		out.pick = data.pick
 	end
@@ -447,7 +458,16 @@ end
 -- How many recruits until each pity: normal, lucky and top (1 = the very next one).
 function Spins.pityLeft(pity)
 	pity = pity or Spins.newPity()
-	return PITY.Normal.Every - (pity.normal or 0), PITY.Lucky.Every - (pity.lucky or 0), PITY.Top.Every - (pity.top or 0)
+	return PITY.Normal.Every - (pity.normal or 0), PITY.Lucky.Every - (pity.lucky or 0), math.max(1, Spins.topEvery(pity) - (pity.top or 0))
+end
+
+local function inPool(pool, key)
+	for _, k in ipairs(pool) do
+		if k == key then
+			return true
+		end
+	end
+	return false
 end
 
 -- A random character from a pity pool, weighted by Boost and Lower.
@@ -485,8 +505,13 @@ function Spins.pityRoll(pity, rng, lucky, favor, weights)
 			end
 			pity.owed = false -- (no longer used: it was the first-random-then-your-pick rule)
 		end
-	elseif pity.top + 1 >= PITY.Top.Every and #pityPools.Top > 0 then
-		key, how = pityPoolPick(pityPools.Top, rng, favor), "pity" -- the S+ one comes first
+	elseif pity.top + 1 >= Spins.topEvery(pity) and #pityPools.Top > 0 then
+		-- the S+ one comes first, and it's your pick (2026-12-02; a random S+ until you pick)
+		if Spins.isPityPick(pity.pick) and inPool(pityPools.Top, pity.pick) then
+			key, how = pity.pick, "pick"
+		else
+			key, how = pityPoolPick(pityPools.Top, rng, favor), "pity"
+		end
 	elseif pity.normal + 1 >= PITY.Normal.Every and #pityPools.Normal > 0 then
 		key, how = pityPoolPick(pityPools.Normal, rng, favor), "pity"
 	end
@@ -495,6 +520,9 @@ function Spins.pityRoll(pity, rng, lucky, favor, weights)
 		key = Spins.rollItem("Char", rng, weights or (lucky and Spins.LuckyWeights or nil), favor)
 	end
 	local tier = Spins.item("Char", key).Char.Tier
+	if tier == "S+" then
+		pity.hadS = true -- (the first S+ pity's cut is spent)
+	end
 	local function counted(kind, count)
 		return resetSets[kind][tier] and 0 or count + 1
 	end

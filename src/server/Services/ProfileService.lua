@@ -478,6 +478,9 @@ local function sanitizeProfile(data)
 	-- lucky spins, the codes used, the daily streak, Robux spent, the gifts already delivered
 	out.lucky = math.clamp(math.floor(tonumber(data.lucky) or 0), 0, 1000000)
 	out.pity = Spins.cleanPity(data.pity) -- the Characters banner's pity counters and lucky pick
+	-- the first-match trial (Config.Trial): played, and its screen seen
+	out.trialDone = data.trialDone == true or nil
+	out.trialSeen = data.trialSeen == true or nil
 	out.favor = Spins.cleanFavor(data.favor) -- the characters whose odds you boosted or lowered
 	if type(data.codes) == "table" then
 		for k, v in pairs(data.codes) do
@@ -656,6 +659,15 @@ local function load(plr)
 		profile.gold = math.max(profile.gold, Config.Developers.TestFunds)
 	end
 	profile.dev = isDeveloper(plr)
+	-- the first S+ pity's cut (Spins.topEvery) is only for someone who has never had an S+
+	if not profile.pity.hadS then
+		for _, c in ipairs(Roster) do
+			if c.Tier == "S+" and not c.Story and owns(profile, "Char", c.Id) then
+				profile.pity.hadS = true
+				break
+			end
+		end
+	end
 	-- a player with no match yet: where they get to is counted (Funnel)
 	if ok and not profile.dev and ((profile.record and profile.record.matches) or 0) == 0 then
 		Funnel.newPlayer(plr)
@@ -745,6 +757,8 @@ local function save(plr, force)
 		clanColor = profile.clanColor,
 		bestClanRank = profile.bestClanRank,
 		pity = profile.pity,
+		trialDone = profile.trialDone,
+		trialSeen = profile.trialSeen,
 		favor = profile.favor,
 		fragments = profile.fragments,
 		breaks = profile.breaks,
@@ -820,6 +834,66 @@ end
 -- can be chosen"): player -> roster id, for that practice only (LobbyService sets it, PracticeService
 -- clears it); with no upgrades of yours on it unless you own it.
 local practiceAs = setmetatable({}, { __mode = "k" })
+-- The first-match trial (Config.Trial): player -> roster id for that one match (MatchService sets
+-- it as the match starts, ends it after the results).
+local trialAs = setmetatable({}, { __mode = "k" })
+
+-- Whether this player's next match is the trial: a non-developer who has never finished a match
+-- and hasn't had it yet.
+function ProfileService.trialDue(plr)
+	local profile = profiles[plr]
+	if not (Config.Trial and Config.Trial.Enabled) or not profile then
+		return false
+	end
+	if RunService:IsStudio() and workspace:GetAttribute("ForceTrial") == true then
+		return Roster.get(Config.Trial.Char) ~= nil -- (tests: a developer gets it every time)
+	end
+	if profile.dev or profile.trialDone then
+		return false
+	end
+	return ((profile.record and profile.record.matches) or 0) == 0 and Roster.get(Config.Trial.Char) ~= nil
+end
+
+-- Start the trial for this match: they play Config.Trial.Char, who also becomes their S+ pity pick
+-- if they have none.
+function ProfileService.startTrial(plr)
+	if not ProfileService.trialDue(plr) then
+		return false
+	end
+	local profile = profiles[plr]
+	trialAs[plr] = Config.Trial.Char
+	if RunService:IsStudio() and workspace:GetAttribute("ForceTrial") == true then
+		profile.pity.hadS = false -- (tests: see the first S+ pity's cut as a new player does)
+	end
+	if not Spins.isPityPick(profile.pity.pick) and Spins.isPityPick(Config.Trial.Char) then
+		profile.pity.pick = Config.Trial.Char
+	end
+	dirty[plr] = true
+	ProfileService.applyActive(plr)
+	return true
+end
+
+function ProfileService.inTrial(plr)
+	return trialAs[plr] ~= nil
+end
+
+-- The match is over: back to their own character, and the trial's screen is owed.
+function ProfileService.endTrial(plr)
+	if not trialAs[plr] then
+		return
+	end
+	trialAs[plr] = nil
+	local profile = profiles[plr]
+	if profile then
+		profile.trialDone = true
+		if RunService:IsStudio() and workspace:GetAttribute("ForceTrial") == true then
+			profile.trialSeen = nil -- (tests: the screen every time)
+		end
+		dirty[plr] = true
+		ProfileService.applyActive(plr)
+		ProfileService.pushTo(plr)
+	end
+end
 function ProfileService.setPracticeAs(plr, id)
 	local c = type(id) == "string" and Roster.get(id) or nil
 	practiceAs[plr] = c and c.Id or nil
@@ -847,7 +921,7 @@ end
 -- The roster character this player plays.
 function ProfileService.character(plr)
 	local profile = ProfileService.get(plr)
-	local forced = practiceAs[plr] and Roster.get(practiceAs[plr])
+	local forced = (practiceAs[plr] and Roster.get(practiceAs[plr])) or (trialAs[plr] and Roster.get(trialAs[plr]))
 	if forced then
 		return forced
 	end
@@ -1271,7 +1345,9 @@ function ProfileService.snapshot(plr)
 		sTickets = profile.sTickets or 0, -- selection tickets (Config.Retired)
 		-- the Characters banner's pity: recruits counted toward each, whether the next lucky pity is
 		-- your pick, and the pick
-		pity = { normal = profile.pity.normal, top = profile.pity.top, lucky = profile.pity.lucky, owed = profile.pity.owed, pick = profile.pity.pick },
+		pity = { normal = profile.pity.normal, top = profile.pity.top, lucky = profile.pity.lucky, owed = profile.pity.owed, pick = profile.pity.pick, hadS = profile.pity.hadS },
+		-- the first-match trial's screen waits for the menu (client TrialScreen)
+		trialShow = (profile.trialDone and not profile.trialSeen) and Config.Trial.Char or nil,
 		favor = profile.favor, -- boosted ("up") and lowered ("down") characters
 		favorited = profile.favorited == true or RunService:IsStudio(), -- codes and daily rewards need it
 		liked = profile.liked == true or RunService:IsStudio(), -- and the like (their word)
@@ -2127,7 +2203,7 @@ function ProfileService.matchProgress(plr, info)
 	end
 	local state = ProfileService.missionsOf(profile)
 	Missions.add(state, Missions.matchEvents(info))
-	if type(info.char) == "string" then
+	if type(info.char) == "string" and not trialAs[plr] then
 		Missions.addMastery(profile.mastery, info.char, info.kind, Missions.masteryScore(info))
 	end
 	-- and toward the Winter event's daily quests and missions while it runs (any match counts)
@@ -3714,11 +3790,17 @@ local function onRequest(plr, kind, a, b, c)
 			push(plr, "Tutorial skipped. Play it any time from How to play.")
 		end
 	elseif kind == "pityPick" then
-		-- the S+ every lucky pity gives you
+		-- the S+ every lucky pity and every S+ pity gives you
 		if Spins.isPityPick(a) then
 			profile.pity.pick = a
 			dirty[plr] = true
-			push(plr, Spins.item("Char", a).Name .. " is your lucky pity pick.")
+			push(plr, Spins.item("Char", a).Name .. " is your S+ pick: every S+ pity gives them.")
+		end
+	elseif kind == "trialSeen" then
+		if profile.trialDone and not profile.trialSeen then
+			profile.trialSeen = true
+			dirty[plr] = true
+			push(plr)
 		end
 	elseif kind == "missionCheckin" or kind == "missionClaim" or kind == "masteryClaim" then
 		ProfileService.missionRequest(plr, kind, a)

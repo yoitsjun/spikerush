@@ -516,6 +516,16 @@ function MenuController.kit()
 				task.spawn(Extra.playSequence, reveal)
 			end
 		end,
+		-- the Characters banner (TrialScreen) and its pity card
+		openRecruit = function()
+			MenuController.openRecruit()
+		end,
+		pityCard = function()
+			return ui.recruit and ui.recruit.pityCard
+		end,
+		inMatch = function()
+			return State.match and State.match.inMatch == true
+		end,
 	}
 end
 
@@ -576,6 +586,9 @@ local function goRecruit()
 	banner = "Char"
 	recruitTab = "Player"
 	MenuController.go("recruit")
+end
+function MenuController.openRecruit() -- (TrialScreen's button)
+	goRecruit()
 end
 
 -- The currencies in a row: icon, amount, and a "+" to the Shop for each (V Points and Gold).
@@ -1613,7 +1626,8 @@ local function buildRecruit()
 	-- pity (Config.Spins.Pity), on the Characters banner: how far along each is, and the S+ every
 	-- lucky pity gives you
 	local pityCard = Gui.card(p, { Name = "Pity", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -M, 1, -M - 290), Size = UDim2.fromOffset(582, 62) }, Color3.fromRGB(70, 20, 70))
-	local pityL = Gui.label(pityCard, { Text = "", display = true, TextSize = 17, RichText = true, TextWrapped = true, TextStrokeTransparency = 0.6, Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -170, 1, 0) })
+	local pityL = Gui.label(pityCard, { Text = "", display = true, TextSize = 17, RichText = true, TextWrapped = true, TextScaled = true, TextStrokeTransparency = 0.6, Position = UDim2.fromOffset(16, 4), Size = UDim2.new(1, -170, 1, -8) })
+	make("UITextSizeConstraint", { MaxTextSize = 17 }, pityL) -- (the first S+ pity's longer line shrinks to fit)
 	local pityBtn = hairButton(pityCard, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(140, 32) }, "Pick S+", 15)
 	onClick(pityBtn, function()
 		MenuController.openPityPick()
@@ -1742,8 +1756,15 @@ local function refreshRecruit(prof)
 	local pick = pity.pick and Roster.get(pity.pick)
 	local nextLucky = pick and pick.Name or "a random one: pick yours"
 	local gold, red = Spins.rarityColor("Legendary"):ToHex(), Spins.rarityColor("Mythic"):ToHex()
-	R.pityL.Text = string.format('Pity: S tier <font color="#%s">%d/%d</font>   S+ <font color="#%s">%d/%d</font>\nLucky pity: S+ <font color="#%s">%d/%d</font> (%s)',
-		gold, pity.normal or 0, PT.Normal.Every, red, pity.top or 0, PT.Top.Every, red, pity.lucky or 0, PT.Lucky.Every, nextLucky)
+	-- the S+ pity gives your pick too, and your first comes sooner (2026-12-02: shown loud, struck-out
+	-- old number and all, until you've had an S+)
+	local topEvery = Spins.topEvery(pity)
+	local topText = string.format('<font color="#%s">%d/%d</font>', red, pity.top or 0, topEvery)
+	if topEvery < PT.Top.Every then
+		topText = string.format('<font color="#%s"><s>%d</s></font> %s <font color="#%s">FIRST S+: %d OFF</font>', Gui.DIM:ToHex(), PT.Top.Every, topText, Gui.GOLD:ToHex(), PT.Top.Every - topEvery)
+	end
+	R.pityL.Text = string.format('S tier <font color="#%s">%d/%d</font>   S+ %s (%s)\nLucky pity: S+ <font color="#%s">%d/%d</font> (%s)',
+		gold, pity.normal or 0, PT.Normal.Every, topText, nextLucky, red, pity.lucky or 0, PT.Lucky.Every, nextLucky)
 	if ui.pityPick and ui.pityPick.modal.root.Visible then
 		Extra.refreshPityPick(prof)
 	end
@@ -1769,7 +1790,7 @@ function Extra.buildPityPick()
 	local pool = Spins.pityPool("Lucky")
 	local cols = math.min(math.max(#pool, 1), 3)
 	local rowsN = math.ceil(math.max(#pool, 1) / cols)
-	local m = modal("PityPick", "Lucky pity pick", 120 + cols * 250, 240 + rowsN * 150, true)
+	local m = modal("PityPick", "Your S+ pick", 120 + cols * 250, 240 + rowsN * 150, true)
 	local sub = Gui.label(m.panel, { Text = "", TextSize = 17, TextColor3 = Gui.DIM, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -56, 0, 48), Position = UDim2.fromOffset(28, 84), ZIndex = 21 })
 	local cards = {}
 	for i, key in ipairs(pool) do
@@ -1797,7 +1818,7 @@ function Extra.refreshPityPick(prof)
 	end
 	local pity = prof.pity or {}
 	local pickName = pity.pick and Roster.get(pity.pick) and Roster.get(pity.pick).Name
-	PP.sub.Text = pickName and ("Every lucky pity gives your pick. Picked: " .. pickName .. ".") or "Every lucky pity gives your pick. Pick one below (until then it's a random S+)."
+	PP.sub.Text = pickName and ("Every S+ pity and every lucky pity gives your pick. Picked: " .. pickName .. ".") or "Every S+ pity and every lucky pity gives your pick. Pick one below (until then it's a random S+)."
 	for key, c in pairs(PP.cards) do
 		local picked = pity.pick == key
 		c.edge.Transparency = picked and 0 or 1

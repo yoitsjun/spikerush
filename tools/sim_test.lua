@@ -3029,6 +3029,34 @@ do
 	local clean = Spins.cleanPity({ normal = 9999, lucky = -3, owed = true, pick = "riku" })
 	check(tierOf(nk) == "S+" and nh == "pity" and clean.normal == PT.Normal.Every - 1 and clean.lucky == 0 and clean.pick == nil and Spins.isPityPick("yejun") and not Spins.isPityPick("hayun"),
 		"with no pick chosen a lucky pity is a random S+; saved pity is made safe (only an S+ can be the pick)")
+	-- the S+ pity gives your pick, and your first comes at Top.First (the owner, 2026-12-02: "make
+	-- the pity pull the s+ you choose, and cut the s+ pity by like 75 or something on your first s+")
+	local fp = Spins.newPity()
+	fp.pick = "yejun"
+	local _, _, left0 = Spins.pityLeft(fp)
+	fp.top = PT.Top.First - 1
+	local fk, fh = Spins.pityRoll(fp, rng, false)
+	local firstOk = left0 == PT.Top.First and fk == "yejun" and fh == "pick" and fp.hadS == true and fp.top == 0
+	-- after the first, the usual count: First no longer pays, Every does (and still your pick)
+	fp.top = PT.Top.First - 1
+	local _, _, leftAfter = Spins.pityLeft(fp)
+	local ek = nil
+	fp.top = PT.Top.Every - 1
+	local ek2, eh2 = Spins.pityRoll(fp, rng, false)
+	local saved = Spins.cleanPity({ top = 10, hadS = true, pick = "yejun" })
+	check(PT.Top.First < PT.Top.Every and firstOk and leftAfter == PT.Top.Every - PT.Top.First + 1 and ek2 == "yejun" and eh2 == "pick" and saved.hadS == true and Spins.cleanPity({}).hadS == false,
+		"S+ pity: the first comes at 175 and is your pick; later ones at 250, your pick too; hadS is saved", string.format("%s %s %d %s", tostring(fk), tostring(fh), leftAfter, tostring(ek2)))
+	-- a fresh run never waits past First for its first S+
+	local fr = Spins.newPity()
+	local firstAt = nil
+	for i = 1, PT.Top.First do
+		local key = Spins.pityRoll(fr, rng, false)
+		if tierOf(key) == "S+" then
+			firstAt = i
+			break
+		end
+	end
+	check(firstAt ~= nil and firstAt <= PT.Top.First, "a new player's first S+ comes by recruit 175", tostring(firstAt))
 end
 
 print("== recruits land on a tier first ==")

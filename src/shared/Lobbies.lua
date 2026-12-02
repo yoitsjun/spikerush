@@ -504,7 +504,7 @@ end
 
 -- The lobby as plain data for a teleport to its own server.
 function Lobbies.export(l)
-	local out = { mode = l.mode, privacy = l.privacy, password = l.password, fill = l.fill, botTier = l.botTier, court = l.court, points = l.points, winBy = l.winBy, sets = l.sets, timeouts = l.timeouts, mutators = l.mutators, host = l.host, hostName = l.hostName, quick = l.quick == true, ranked = l.ranked == true, practice = l.practice == true, tutorial = l.tutorial == true, drill = l.drill, cup = l.cup and { key = l.cup.key, round = l.cup.round, mods = l.cup.mods } or nil, event = Lobbies.exportEvent(l.event), story = l.story and { key = l.story.key } or nil, winter = l.winter and { diff = l.winter.diff, rival = l.winter.rival } or nil, picks = l.picks, Home = {}, Away = {} }
+	local out = { mode = l.mode, privacy = l.privacy, password = l.password, fill = l.fill, botTier = l.botTier, court = l.court, points = l.points, winBy = l.winBy, sets = l.sets, timeouts = l.timeouts, mutators = l.mutators, host = l.host, hostName = l.hostName, quick = l.quick == true, ranked = l.ranked == true, practice = l.practice == true, tutorial = l.tutorial == true, drill = l.drill, cup = l.cup and { key = l.cup.key, round = l.cup.round, mods = l.cup.mods } or nil, event = Lobbies.exportEvent(l.event), story = l.story and { key = l.story.key } or nil, trial = l.trial == true or nil, winter = l.winter and { diff = l.winter.diff, rival = l.winter.rival } or nil, picks = l.picks, Home = {}, Away = {} }
 	for _, side in ipairs(SIDES) do
 		for _, u in ipairs(l[side]) do
 			table.insert(out[side], u)
@@ -527,6 +527,11 @@ function Lobbies.import(data, id)
 	end
 	local l = Lobbies.new(id, tonumber(data.host), type(data.hostName) == "string" and data.hostName:sub(1, 40) or "Host", s)
 	l.quick = data.quick == true
+	-- the first-match trial (each player is checked again as it starts: ProfileService.trialDue)
+	l.trial = data.trial == true or nil
+	if l.trial then
+		l.hidden = true
+	end
 	l.ranked = data.ranked == true or nil -- (no bots in a ranked match: its fill stays off)
 	if l.ranked then
 		l.fill = false

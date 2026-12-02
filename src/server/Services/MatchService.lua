@@ -8,6 +8,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
@@ -873,6 +874,17 @@ function MatchService.playMatch()
 	ReplicatedStorage:SetAttribute("TeamShortAway", as)
 	reg.ArenaBuilder.teamBanners(hn, an)
 	TS.winter = lobby.winter and lobby.winter.diff or nil -- (a Winter Match: Jaja's strength across the net)
+	-- a new player's first match is the trial (Config.Trial): they play its character this once
+	if lobby.trial then
+		for _, side in ipairs({ "Home", "Away" }) do
+			for _, u in ipairs(lobby[side] or {}) do
+				local p = Players:GetPlayerByUserId(u)
+				if p then
+					reg.ProfileService.startTrial(p)
+				end
+			end
+		end
+	end
 	TS.assign(lobby.mode, reg.LobbyService.plan(lobby), Lobbies.botPicks(lobby))
 	TS.resetStats()
 	MatchService.rankedDone = {}
@@ -1214,6 +1226,12 @@ function MatchService.start()
 					MatchService.playMatch()
 				end
 			end)
+			-- the trial's over once its match is (its screen waits in the menu: client TrialScreen)
+			for _, p in ipairs(Players:GetPlayers()) do
+				if reg.ProfileService.inTrial(p) then
+					pcall(reg.ProfileService.endTrial, p)
+				end
+			end
 			if MatchService.lobby then
 				reg.LobbyService.finished(MatchService.lobby)
 				MatchService.lobby = nil

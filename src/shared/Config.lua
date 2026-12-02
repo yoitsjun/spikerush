@@ -632,7 +632,11 @@ Config.Spins = {
 	LuckEvent = { Double = { "Epic", "Legendary", "Mythic" } },
 	Pity = {
 		Normal = { Every = 200, Tiers = { "S-", "S" }, ResetTiers = { "S-", "S", "S+" } },
-		Top = { Every = 250, Tiers = { "S+" }, ResetTiers = { "S+" } }, -- (was 350: the owner, 2026-10-17, "buff the pity to only 250 on normal spins")
+		-- (was 350: the owner, 2026-10-17, "buff the pity to only 250 on normal spins"). Since
+		-- 2026-12-02 it gives the S+ you picked (the same pick as the lucky pity; a random S+ until
+		-- you pick), and your first S+ comes at First (the owner: "make the pity pull the s+ you
+		-- choose, and cut the s+ pity by like 75 or something on your first s+")
+		Top = { Every = 250, First = 175, Tiers = { "S+" }, ResetTiers = { "S+" } },
 		Lucky = { Every = 50, Tiers = { "S+" }, ResetTiers = { "S+" } },
 	},
 	-- Boost and Lower (the owner: "slightly boost and slightly lower the chances of getting a
@@ -2419,6 +2423,19 @@ Config.Roles = {
 	SE = { Name = "Setter", Short = "SE", Blurb = "Runs the offence: quick feet and a solid defence, and every second touch goes up for a hitter." },
 	MB = { Name = "Middle blocker", Short = "MB", Blurb = "Guards the net: the tallest player, first to the block and fast on quick sets." },
 	Solo = { Name = "Solo", Short = "SO", Blurb = "Covers the whole court alone in 1v1." },
+}
+
+-- The first-match trial (the owner, 2026-12-02, after the funnel showed 88% of new players
+-- leaving during their first match: "implement a trial on like yejun to really snatch their
+-- attention, and then take it away"): a new player's very first match is played as Char, to
+-- Points, against the usual new-player bots (Match.NewPlayerTiers). He's set as their S+ pity
+-- pick if they have none, and once the match is over a full screen (client TrialScreen) says the
+-- trial is over and sends them to Recruit, where the pity card shows the first S+ pity's cut
+-- (Spins.Pity.Top.First).
+Config.Trial = {
+	Enabled = true,
+	Char = "yejun",
+	Points = 7,
 }
 
 Config.Match = {
