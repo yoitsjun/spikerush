@@ -886,6 +886,7 @@ function MatchService.playMatch()
 		end
 	end
 	TS.assign(lobby.mode, reg.LobbyService.plan(lobby), Lobbies.botPicks(lobby))
+	reg.WatchService.matchStart(lobby)
 	TS.resetStats()
 	MatchService.rankedDone = {}
 	MatchService.rankedAvg = nil
@@ -970,6 +971,7 @@ function MatchService.playMatch()
 			end
 			local list, mvp = results(overall, forfeit)
 			MatchService.forfeitTeam = nil -- let the results screen run its course
+			reg.WatchService.matchOver(forfeit)
 			MatchService.setPhase("MatchEnd", M.MatchEndTime)
 			MatchService.announce({
 				kind = "MatchEnd",
@@ -1221,11 +1223,16 @@ function MatchService.start()
 			local ok, err = pcall(function()
 				MatchService.intermission()
 				if MatchService.lobby.practice then
+					reg.WatchService.matchStart(MatchService.lobby)
 					reg.PracticeService.run(MatchService.lobby)
+					if not MatchService.lobby.tutorial or MatchService.lobby.tutorialDone then
+						reg.WatchService.matchOver(false)
+					end
 				else
 					MatchService.playMatch()
 				end
 			end)
+			reg.WatchService.matchClosed()
 			-- the trial's over once its match is (its screen waits in the menu: client TrialScreen)
 			for _, p in ipairs(Players:GetPlayers()) do
 				if reg.ProfileService.inTrial(p) then

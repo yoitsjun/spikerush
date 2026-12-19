@@ -175,6 +175,12 @@ local function activeRoot()
 	return best, bo
 end
 
+-- The name of the screen showing: the root that would take a controller (WatchController).
+function PadNav.showing()
+	local root = activeRoot()
+	return root and root.Name or nil
+end
+
 -- The tab rows showing in a root, top to bottom (Gui.tabGroups: tabs, chips, segmented, plates).
 local function tabRows(root)
 	local list = {}

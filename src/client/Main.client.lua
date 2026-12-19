@@ -71,6 +71,7 @@ local order = {
 	"PadNav",
 	"QuickChat",
 	"CourtMoments",
+	"WatchController",
 }
 
 local mods = { State = State }

@@ -30,6 +30,7 @@ local order = {
 	"PracticeService",
 	"LoungeService",
 	"QuickChatService",
+	"WatchService",
 }
 
 for _, name in ipairs(order) do

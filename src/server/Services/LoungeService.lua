@@ -142,6 +142,7 @@ function move(plr, to)
 				opts.ReservedServerAccessCode = TeleportService:ReserveServer(game.PlaceId)
 				opts:SetTeleportData({ lounge = true, loungeServer = true })
 			end
+			reg.WatchService.hop({ plr })
 			TeleportService:TeleportAsync(game.PlaceId, { plr }, opts)
 		end)
 		if not ok then

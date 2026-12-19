@@ -422,6 +422,7 @@ local function teleportPlayers(list, code, export)
 	options.ReservedServerAccessCode = code
 	-- (the code too: the reserved server lists its match for spectators with it)
 	options:SetTeleportData({ spikeRushLobby = export, spikeRushCode = code })
+	reg.WatchService.hop(list)
 	return pcall(function()
 		TeleportService:TeleportAsync(game.PlaceId, list, options)
 	end)
@@ -2165,6 +2166,7 @@ local function onRequest(plr, op, a, b)
 			options.ServerInstanceId = left.job
 		end
 		options:SetTeleportData({ spikeRushRejoin = left.key })
+		reg.WatchService.hop({ plr })
 		notify(plr, "Taking you back to your match...")
 		local ok = pcall(function()
 			TeleportService:TeleportAsync(game.PlaceId, { plr }, options)
@@ -2233,6 +2235,7 @@ local function onRequest(plr, op, a, b)
 		local options = Instance.new("TeleportOptions")
 		options.ReservedServerAccessCode = e.wc
 		options:SetTeleportData({ spikeRushWatch = true })
+		reg.WatchService.hop({ plr })
 		local ok = pcall(function()
 			TeleportService:TeleportAsync(game.PlaceId, { plr }, options)
 		end)
@@ -2244,6 +2247,7 @@ local function onRequest(plr, op, a, b)
 		-- a spectator done watching in a reserved server goes back to a public one
 		if LobbyService.reserved and plr:GetAttribute("Watching") and not LobbyService.lobbyOf(plr) then
 			reg.ProfileService.save(plr)
+			reg.WatchService.hop({ plr })
 			local ok = pcall(function()
 				TeleportService:TeleportAsync(game.PlaceId, { plr })
 			end)

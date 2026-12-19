@@ -6604,6 +6604,57 @@ do
 		"a story match names its teams: the chapter's school against the stage's opponent", hs .. " v " .. as .. ", " .. gs .. " v " .. tostring(ss))
 end
 
+print("== watch: what players use and ignore ==")
+do
+	local W = require("Watch")
+	local day = W.day(1797681600)
+	-- the day turns at 10:00 UTC
+	check(W.day(day * 86400 + W.DayStart) == day and W.day(day * 86400 + W.DayStart - 1) == day - 1 and W.day(day * 86400 + W.DayStart + 86399) == day, "watch: a day runs from 10:00 UTC to 10:00 UTC")
+	-- a new player on day 1, back on day 2: what they touched is credited with it, once
+	local d1, d2 = W.newDoc(), W.newDoc()
+	local w = W.visit(d1, nil, day, true)
+	check(W.touch(d1, w, "mode:Ranked") and not W.touch(d1, w, "mode:Ranked") and W.touch(d1, w, "screen:Shop"), "watch: a key counts once a player a day")
+	check(W.visit(d1, w, day, false) == w and d1.n.players == 1 and d1.n.playersNew == 1, "watch: a change of server the same day isn't another player")
+	local w2 = W.visit(d2, W.clean(w), day + 1, false)
+	check(d2.n.returned == 1 and d2.n.returnedNew == 1 and d2.back["mode:Ranked"] == 1 and d2.backNew["screen:Shop"] == 1 and next(w2.s) == nil and not w2.n, "watch: back the next day credits what they touched the day before")
+	local d4 = W.newDoc()
+	W.visit(d4, w2, day + 3, false)
+	check(d4.n.players == 1 and d4.n.returned == 0, "watch: back two days later isn't a next-day return")
+	-- storing: two servers' counts add up, whatever the store held before
+	W.add(d1, "time", "screen:Shop", 12.6)
+	local m = W.merge(W.merge(nil, d1), d1)
+	check(m.time["screen:Shop"] == 26 and m.reach["mode:Ranked"] == 2 and m.n.players == 2 and not W.empty(m) and W.empty(W.newDoc()), "watch: servers' counts add up", tostring(m.time["screen:Shop"]))
+	check(W.empty(W.merge({ n = "x", reach = { a = "b", c = 0 / 0 } }, W.newDoc())), "watch: a broken stored document is read as nothing")
+	-- names from a client: plain ones only, and no flooding
+	check(W.screen("shop") == "screen:Shop" and W.screen("a/b") == nil and W.screen(string.rep("a", 33)) == nil and W.screen(5) == nil and W.request("Profile", "get") == nil and W.request("Profile", {}) == nil and W.request("Profile", "spin") == "do:Recruit", "watch: only plain names from a client count")
+	local f, fw = W.newDoc(), { d = day, s = {} }
+	for i = 1, 1000 do
+		W.touch(f, fw, "screen:x" .. i)
+		W.add(f, "opens", "screen:x" .. i)
+	end
+	local n, o = 0, 0
+	for _ in pairs(f.reach) do
+		n = n + 1
+	end
+	for _ in pairs(f.opens) do
+		o = o + 1
+	end
+	check(n == W.MaxSeen and o == W.MaxKeys, "watch: made-up names can't flood the store", n .. " / " .. o)
+	check(W.mode({ practice = true, tutorial = true }) == "mode:Tutorial drills" and W.mode({ trial = true, quick = true }) == "mode:Trial match" and W.mode({ ranked = true, quick = true }) == "mode:Ranked" and W.mode({ quick = true }) == "mode:Quick match" and W.mode({}) == "mode:Custom lobby", "watch: each lobby is the mode it plays")
+	-- every request the profile and the lobbies answer has a name in the report
+	local missing = {}
+	for remote, path in pairs({ Profile = "ProfileService", Lobby = "LobbyService" }) do
+		local src = io.open(ROOT .. "/src/server/Services/" .. path .. ".lua"):read("a")
+		local from = string.find(src, "local function onRequest", 1, true)
+		for op in string.gmatch(string.sub(src, from), (remote == "Profile" and "kind" or "op") .. ' == "(%a+)"') do
+			if not W.known(remote, op) then
+				table.insert(missing, remote .. "." .. op)
+			end
+		end
+	end
+	check(#missing == 0, "watch: every request has a name in the report", table.concat(missing, ", "))
+end
+
 print("== determinism ==")
 do
 	local root = apexRoot(SP, 4 * K)

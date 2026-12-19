@@ -86,6 +86,7 @@ local Story = require(Shared.Story)
 local Missions = require(Shared.Missions)
 local Winter = require(Shared.Winter)
 local Funnel = require(script.Parent.Funnel)
+local Watch = require(Shared.Watch)
 local FreshStart = require(Shared.FreshStart)
 local Net = require(Shared.Net)
 
@@ -576,6 +577,8 @@ local function sanitizeProfile(data)
 			end
 		end
 	end
+	-- what they touched on the last day they played (Watch)
+	out.watch = Watch.clean(data.watch)
 	-- the Fresh Start it has been through (FreshStart; a profile from before it has none)
 	out.fresh = math.max(0, math.floor(tonumber(data.fresh) or 0))
 	return out
@@ -698,6 +701,9 @@ local function load(plr)
 	-- a player who left while the DataStore answered must not be cached (nothing would clear it)
 	if plr.Parent then
 		profiles[plr] = profile
+		if ok and reg and reg.WatchService then
+			reg.WatchService.loaded(plr, profile)
+		end
 	end
 	return profile
 end
@@ -777,6 +783,7 @@ local function save(plr, force)
 		rooms = profile.rooms,
 		grave = profile.grave,
 		lounge = profile.lounge,
+		watch = profile.watch,
 	}
 	local success = pcall(function()
 		store:UpdateAsync(key(plr), function()
